@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Choose Signup Type</title>
+    <style>
+        body {
+            background-color: #f1f1f1;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            text-align: center;
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+        .btn {
+            background-color: #EE495C;
+            color: white;
+            padding: 12px 25px;
+            margin: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background-color: #D83A4D;
+        }
+        .forgot {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            text-decoration: none;
+        }
+        .forgot:hover {
+            color: #EE495C;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Choose Signup Type</h2>
+        <a href="/signup/employee" class="btn">Employee Signup</a>
+        <a href="/signup/dean" class="btn">Dean / Vice Dean Signup</a>
+        <a href="/" class="forgot">Back to Home</a>
+    </div>
+</body>
+</html>

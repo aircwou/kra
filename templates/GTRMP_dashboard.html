@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTRMP Platform - Faculty Success Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.js"></script>
+    <style>
+        .sidebar-item.active {
+            background-color: #2563eb;
+        }
+
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            transition: transform 0.2s ease;
+        }
+
+        .data-collection-form {
+            display: none;
+        }
+
+        .data-collection-form.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <div id="app"></div>
+
+    <script>
+
+
+        // Add academic year handling
+        function setAcademicYear(year) {
+            // Update the URL to include the selected academic year
+            const currentUrl = new URL(window.location);
+            currentUrl.searchParams.set('academic_year', year);
+            window.location.href = currentUrl.toString();
+        }
+
+        function renderAcademicYearSelector() {
+            const availableYears = JSON.parse('{{ available_academic_years | tojson | default("[]") | safe }}');
+            const currentYear = `{{ (selected_academic_year if selected_academic_year else '') | tojson | safe }}`;
+
+            return `
+            <div class="mb-6 bg-white p-4 rounded-lg shadow-lg">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-gray-800">Academic Year</h3>
+                    <div class="flex items-center space-x-2">
+                        <label class="text-sm font-medium text-gray-600">Select Year:</label>
+                        <select 
+                            onchange="setAcademicYear(this.value)" 
+                            class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                            ${availableYears.map(year =>
+                `<option value="${year}" ${year === currentYear ? 'selected' : ''}>${year}</option>`
+            ).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-2 text-sm text-gray-600">
+                    Showing data for academic year: <span class="font-semibold text-blue-600">${currentYear}</span>
+                </div>
+            </div>
+        `;
+        }
+
+
+        // GTRMP Areas Configuration
+        const GTRMP_AREAS = [
+            { key: 'teaching', label: 'Teaching', icon: 'book-open', color: 'bg-blue-500' },
+            { key: 'research', label: 'Research', icon: 'award', color: 'bg-green-500' },
+            { key: 'grants', label: 'Grants', icon: 'dollar-sign', color: 'bg-yellow-500' },
+            { key: 'media', label: 'Media', icon: 'mic', color: 'bg-purple-500' },
+            { key: 'policy', label: 'Policy', icon: 'file-text', color: 'bg-red-500' }
+        ];
+
+        function getIconSVG(iconName, size = 20) {
+            const icons = {
+                'book-open': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+                'award': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><path d="m8.21 13.89 7.58 7.58"/><path d="M13 8V6"/><path d="M9 8V6"/><path d="m8.21 13.89 7.58 7.58"/></svg>`,
+                'dollar-sign': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+                'mic': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`,
+                'file-text': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>`,
+                'bar-chart-3': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>`,
+                'target': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+                'calendar': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+                'trending-up': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,7 13.5,15.5 8.5,10.5 2,17"/><polyline points="16,7 22,7 22,13"/></svg>`,
+                'settings': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>`,
+                'plus': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+                'database': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
+                'x': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+            };
+            return icons[iconName] || '';
+        }
+
+        function renderSidebar() {
+            const menuItems = [
+                { key: 'dashboard', label: 'Dashboard', icon: 'bar-chart-3' },
+                { key: 'datacollection', label: 'Data Collection', icon: 'database' },
+                { key: 'goals', label: 'Goals & Actions', icon: 'calendar' },
+                { key: 'progress', label: 'Progress Tracking', icon: 'trending-up' },
+                // { key: 'admin', label: 'Admin Panel', icon: 'settings' }
+            ];
+
+            return `
+                <div class="w-64 bg-gray-900 text-white h-screen flex flex-col">
+                    <div class="p-6 border-b border-gray-700">
+                        <h2 class="text-xl font-bold">GTRMP Platform</h2>
+                        <p class="text-gray-400 text-sm mt-1">Faculty Success Tracker</p>
+                    </div>
+                    <nav class="flex-1 p-4">
+                        ${menuItems.map(item => `
+                            <button
+                                onclick="setCurrentView('${item.key}')"
+                                class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg mb-2 transition-colors hover:bg-gray-800 ${state.currentView === item.key ? 'active' : ''}"
+                            >
+                                ${getIconSVG(item.icon, 20)}
+                                <span>${item.label}</span>
+                            </button>
+                        `).join('')}
+                    </nav>
+                    <div class="p-4 border-t border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                                <span class="text-white font-semibold">{{ user[7].split() | map(attribute=0) | join('') | upper }}</span>
+                            </div>
+                            <div>
+                                <p class="font-medium">{{ user[7] }}</p>
+                                <p class="text-gray-400 text-sm">${userCategory}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDashboard() {
+            return `
+                <div class="space-y-6">
+                    <!-- Academic Year Selector -->
+                ${renderAcademicYearSelector()}
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-3xl font-bold text-gray-800">Welcome to GTRMP Platform!</h1>
+                        <div class="text-right">
+                            <p class="font-medium">{{ user[7] }}</p>
+                            <p class="text-sm text-gray-600">${userCategory}</p>
+                        </div>
+                    </div>
+
+                    <!-- Overall Score -->
+                    <div class="bg-gradient-to-r from-green-500 to-teal-600 text-white p-8 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-2xl font-bold mb-2">Overall GTRMP Score</h2>
+                                <p class="text-green-100">Based on your documented activities and achievements</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-5xl font-bold">${calculatedScores.overall.toFixed(1)}</div>
+                                <div class="text-green-200 text-lg">out of 10</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GTRMP Areas Grid -->
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+    ${GTRMP_AREAS.map((area, index) => {
+                const score = calculatedScores[area.key] || 0; // Get the score for the current area
+                const percentage = (score / 10) * 100; // Calculate the percentage for the progress bar
+                return `
+            <div class="bg-white p-6 rounded-lg shadow-lg border metric-card">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="${area.color} p-3 rounded-lg text-white">
+                        ${getIconSVG(area.icon, 24)}
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-gray-800">${score.toFixed(1)}</div> <!-- Display the score -->
+                        <div class="text-sm text-gray-500">out of 10</div>
+                    </div>
+                </div>
+                <h3 class="font-semibold text-gray-800 mb-2">${area.label}</h3>
+                <div class="space-y-2">
+                    <div class="bg-gray-200 rounded-full h-3">
+                        <div class="${area.color} h-3 rounded-full progress-bar" style="width: ${percentage}%"></div> <!-- Set the width based on the percentage -->
+                    </div>
+                    <div class="text-xs text-gray-600">
+                                        Performance for ${state.selectedAcademicYear}
+                                    </div>
+                </div>
+            </div>
+        `;
+            }).join('')}
+</div>
+
+                                        <!-- Quick Actions -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                            <div class="space-y-3">
+                                <button
+                                    onclick="setCurrentView('datacollection')"
+                                    class="w-full flex items-center space-x-3 p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors"
+                                >
+                                    ${getIconSVG('database', 20)}
+                                    <span>Add Data</span>
+                                </button>
+                                <button
+                                    onclick="setCurrentView('goals')"
+                                    class="w-full flex items-center space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
+                                >
+                                    ${getIconSVG('calendar', 20)}
+                                    <span>Set Goals</span>
+                                </button>
+                                <button
+                                    onclick="setCurrentView('progress')"
+                                    class="w-full flex items-center space-x-3 p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+                                >
+                                    ${getIconSVG('trending-up', 20)}
+                                    <span>View Progress</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h3 class="text-lg font-semibold mb-4">Recent Activities</h3>
+                            <div class="space-y-2 text-sm">
+                                {% if recent_titles and recent_titles|length > 0 %}
+                                    {% for title in recent_titles %}
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-2 h-2 
+                                                {% set color = ['bg-blue-500','bg-green-500','bg-purple-500','bg-yellow-500'][loop.index0 % 4] %}
+                                                {{ color }} rounded-full"></div>
+                                            <span class="text-gray-700">{{ title }}</span>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-gray-400">No recent activities</div>
+                                {% endif %}
+                            </div>
+                        </div>
+${typeof renderPerformanceSummary === 'function' ? renderPerformanceSummary() : ''}
+
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+    <h3 class="text-lg font-semibold mb-4">Data Completeness</h3>
+    <div class="space-y-3">
+        ${GTRMP_AREAS.map((area) => {
+                const completeness = (calculatedScores[area.key] || 0) * 10; // Calculate completeness as a percentage
+                return `
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="capitalize">${area.label}</span>
+                        <span>${completeness.toFixed(0)}%</span> <!-- Display completeness as a whole number -->
+                    </div>
+                    <div class="bg-gray-200 rounded-full h-2">
+                        <div class="${area.color} h-2 rounded-full progress-bar" style="width: ${completeness.toFixed(0)}%"></div> <!-- Set the width based on completeness -->
+                    </div>
+                </div>
+            `;
+            }).join('')}
+    </div>
+</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Fill activities for each area
+        function fillActivities() {
+            const areaData = {
+                teaching: teachingActivities,
+                research: researchActivities,
+                grants: grantsActivities,
+                media: mediaActivities,
+                policy: policyActivities
+            };
+            for (const area of GTRMP_AREAS) {
+                const ul = document.getElementById(area.key + '-list');
+                if (!ul) continue;
+                const acts = areaData[area.key];
+                if (acts && acts.length > 0) {
+                    ul.innerHTML = acts.map(a => `<li>• ${a[10] || a[1] || 'Untitled'} <span class="text-xs text-gray-400 ml-2">${a[14] ? a[14] + ' pts' : ''}</span></li>`).join('');
+                } else {
+                    ul.innerHTML = '<li class="text-gray-400">No activities</li>';
+                }
+            }
+        }
+
+        function renderDataCollection() {
+            return `
+                <div class="space-y-6">
+                    <!-- Academic Year Selector -->
+                ${renderAcademicYearSelector()}
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-3xl font-bold text-gray-800">Data Collection</h1>
+                        <div class="flex space-x-2">
+                            ${GTRMP_AREAS.map(area => `
+                                <button
+                                    onclick="setSelectedArea('${area.key}')"
+                                    class="px-4 py-2 rounded-lg ${area.color} text-white hover:opacity-80 transition-opacity ${state.selectedArea === area.key ? 'ring-2 ring-offset-2 ring-gray-500' : ''}"
+                                >
+                                    ${area.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ${renderDataCollectionSection(state.selectedArea)}
+                </div>
+            `;
+        }
+
+        function renderDataCollectionSection(area) {
+            switch (area) {
+                case 'teaching':
+                    return renderTeachingDataCollection();
+                case 'research':
+                    return renderResearchDataCollection();
+                case 'grants':
+                    return renderGrantsDataCollection();
+                case 'media':
+                    return renderMediaDataCollection();
+                case 'policy':
+                    return renderPolicyDataCollection();
+                default:
+                    return '<div>Select an area to view data collection forms.</div>';
+            }
+        }
+
+        function renderTeachingDataCollection() {
+            return `
+        <div class="space-y-8">
+            <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                <h3 class="font-semibold text-blue-800 mb-2">Teaching Activities for ${state.selectedAcademicYear}</h3>
+                <p class="text-blue-700 text-sm">Review and manage your teaching activities for the selected academic year.</p>
+            </div>
+            
+            <!-- Courses Section -->
+            {% if teaching_activities and teaching_activities|length > 0 %}
+                {% for title in teaching_activities %}
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2 mb-3">
+                                    <div class="w-2 h-2
+                                        {% set color = ['bg-blue-500','bg-green-500','bg-purple-500','bg-yellow-500'][loop.index0 % 4] %}
+                                        {{ color }} rounded-full">
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-600">Academic Year: {{ title[4] if title[4] else "Not specified" }}</span>
+                                </div>
+                                <!-- Rest of the existing content -->
+                                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 text-sm">
+                                    <div class="text-gray-700">{{ title[0] if title[0] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[5] if title[5] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[6] if title[6] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[7] if title[7] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[8] if title[8] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[9] if title[9] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[10] if title[10] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[11] if title[11] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[12] if title[12] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[15] if title[15] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[16] if title[16] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[17] if title[17] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[18] if title[18] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[19] if title[19] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[22] if title[22] else "" }}</div>
+                                    <div class="text-gray-700">{{ title[23] if title[23] else "" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-gray-400 text-center py-8">
+                    <p>No teaching activities found for ${state.selectedAcademicYear}</p>
+                    <p class="text-sm mt-2">Try selecting a different academic year or add new activities.</p>
+                </div>
+            {% endif %}
+        </div>
+    `;
+        }
+
+        function renderResearchDataCollection() {
+            return `
+                <div class="space-y-8">
+                    <!-- Publications Section -->
+                    {% if research_activities and research_activities|length > 0 %}
+                        {% for title in research_activities %}
+                            <div class="bg-white p-6 rounded-lg shadow-lg">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-3">
+                                            <div class="w-2 h-2
+                                                {% set color = ['bg-blue-500','bg-green-500','bg-purple-500','bg-yellow-500'][loop.index0 % 4] %}
+                                                {{ color }} rounded-full">
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 text-sm">
+                                            <div class="text-gray-700">{{ title[0] if title[0] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[5] if title[5] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[6] if title[6] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[7] if title[7] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[8] if title[8] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[9] if title[9] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[10] if title[10] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[11] if title[11] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[12] if title[12] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[15] if title[15] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[16] if title[16] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[17] if title[17] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[18] if title[18] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[19] if title[19] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[22] if title[22] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[23] if title[23] else "" }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-gray-400">No recent activities</div>
+                    {% endif %}
+                </div>
+            `;
+        }
+
+        function renderGrantsDataCollection() {
+            return `
+                <div class="space-y-8">
+                    <!-- Grant Applications Section -->
+                    {% if grants_activities and grants_activities|length > 0 %}
+                        {% for title in grants_activities %}
+                            <div class="bg-white p-6 rounded-lg shadow-lg">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-3">
+                                            <div class="w-2 h-2
+                                                {% set color = ['bg-blue-500','bg-green-500','bg-purple-500','bg-yellow-500'][loop.index0 % 4] %}
+                                                {{ color }} rounded-full">
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 text-sm">
+                                            <div class="text-gray-700">{{ title[0] if title[0] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[5] if title[5] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[6] if title[6] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[7] if title[7] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[8] if title[8] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[9] if title[9] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[10] if title[10] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[11] if title[11] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[12] if title[12] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[15] if title[15] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[16] if title[16] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[17] if title[17] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[18] if title[18] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[19] if title[19] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[22] if title[22] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[23] if title[23] else "" }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-gray-400">No recent activities</div>
+                    {% endif %}
+                </div>
+            `;
+        }
+
+        function renderMediaDataCollection() {
+            return `
+                <div class="space-y-8">
+                    <!-- Media Interviews Section -->
+                    {% if media_activities and media_activities|length > 0 %}
+                        {% for title in media_activities %}
+                            <div class="bg-white p-6 rounded-lg shadow-lg">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-3">
+                                            <div class="w-2 h-2
+                                                {% set color = ['bg-blue-500','bg-green-500','bg-purple-500','bg-yellow-500'][loop.index0 % 4] %}
+                                                {{ color }} rounded-full">
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 text-sm">
+                                            <div class="text-gray-700">{{ title[0] if title[0] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[5] if title[5] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[6] if title[6] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[7] if title[7] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[8] if title[8] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[9] if title[9] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[10] if title[10] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[11] if title[11] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[12] if title[12] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[15] if title[15] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[16] if title[16] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[17] if title[17] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[18] if title[18] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[19] if title[19] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[22] if title[22] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[23] if title[23] else "" }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-gray-400">No recent activities</div>
+                    {% endif %}
+                </div>
+            `;
+        }
+
+        function renderPolicyDataCollection() {
+            return `
+                <div class="space-y-8">
+                    <!-- Committee Memberships Section -->
+                    {% if policy_activities and policy_activities|length > 0 %}
+                        {% for title in policy_activities %}
+                            <div class="bg-white p-6 rounded-lg shadow-lg">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-3">
+                                            <div class="w-2 h-2
+                                                {% set color = ['bg-blue-500','bg-green-500','bg-purple-500','bg-yellow-500'][loop.index0 % 4] %}
+                                                {{ color }} rounded-full">
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 text-sm">
+                                            <div class="text-gray-700">{{ title[0] if title[0] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[5] if title[5] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[6] if title[6] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[7] if title[7] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[8] if title[8] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[9] if title[9] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[10] if title[10] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[11] if title[11] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[12] if title[12] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[15] if title[15] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[16] if title[16] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[17] if title[17] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[18] if title[18] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[19] if title[19] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[22] if title[22] else "" }}</div>
+                                            <div class="text-gray-700">{{ title[23] if title[23] else "" }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-gray-400">No recent activities</div>
+                    {% endif %}
+                </div>
+            `;
+        }
+
+
+        function renderGoals() {
+            return `
+        <div class="space-y-6">
+            <!-- Academic Year Selector -->
+                ${renderAcademicYearSelector()}
+            <div class="flex items-center justify-between">
+                <h1 class="text-3xl font-bold text-gray-800">Goals & Action Plans</h1>
+            </div>
+            <div class="bg-amber-50 p-4 rounded-lg">
+                <h3 class="font-semibold text-amber-800 mb-2">Goal Setting Strategy</h3>
+                <p class="text-amber-700 text-sm">Focus on 2 areas at a time. Set specific 3-month and 90-day targets with concrete actions based on your data-driven scores.</p>
+            </div>
+            <div class="grid gap-6">
+                ${GTRMP_AREAS.map((area) => {
+                const goal = userGoals[area.key];
+                const hasGoal = goal !== undefined;
+                const currentScore = calculatedScores[area.key] || 0;
+                const targetScore = hasGoal ? goal.targetScore : 0;
+                const progressPercentage = targetScore > 0 ? (currentScore / targetScore) * 100 : 0;
+                return `
+                        <div class="bg-white p-6 rounded-lg shadow-lg border">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-4">
+                                    <div class="${area.color} p-3 rounded-lg text-white">
+                                        ${getIconSVG(area.icon, 24)}
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-semibold text-gray-800">${area.label}</h3>
+                                        <p class="text-gray-600 text-sm">Current Score: ${currentScore.toFixed(1)}/10</p>
+                                    </div>
+                                </div>
+                                ${hasGoal ? `
+                                    <button
+                                        onclick="toggleEditGoal('${area.key}')"
+                                        class="flex items-center space-x-2 bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700"
+                                    >
+                                        ${getIconSVG('target', 16)}
+                                        <span>Edit Goal</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+                            ${hasGoal
+                        ? (state.editingGoalArea === area.key
+                            ? renderAddGoalForm(area.key, true)
+                            : renderGoalDetails(goal, currentScore, targetScore, progressPercentage, area.color))
+                        : renderAddGoalForm(area.key)
+                    }
+                        </div>
+                    `;
+            }).join('')}
+            </div>
+        </div>
+    `;
+        }
+
+        function renderAddGoalForm(areaKey, isEdit = false) {
+            const goal = userGoals[areaKey];
+            return `
+        <div id="${areaKey}-goal-form">
+            <h4 class="font-medium text-gray-700 mb-2">${isEdit ? 'Edit Goal:' : 'Add Goal:'}</h4>
+            <input type="number" id="${areaKey}-target" value="${goal ? goal.targetScore : ''}" placeholder="Target Score (out of 10)" class="border rounded p-2 mb-2 w-full" min="0" max="10" />
+            <textarea id="${areaKey}-actions" placeholder="Action Items (comma separated)" class="border rounded p-2 mb-2 w-full">${goal ? goal.actionItems.join(', ') : ''}</textarea>
+            <button id="${areaKey}-goal-save-btn" onclick="${isEdit ? `saveGoal('${areaKey}')` : `addGoal('${areaKey}')`}" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">${isEdit ? 'Save Goal' : 'Add Goal'}</button>
+            ${isEdit ? `<button onclick="cancelEditGoal()" class="ml-2 px-4 py-2 rounded-lg bg-gray-300 hover:bg-gray-400">Cancel</button>` : ''}
+        </div>
+    `;
+        }
+
+        function cancelEditGoal() {
+            state.editingGoalArea = null;
+            render();
+        }
+
+        function renderGoalDetails(goal, currentScore, targetScore, progressPercentage, color) {
+            return `
+        <div>
+            <h4 class="font-medium text-gray-700 mb-2">Current Goal:</h4>
+            <p>Target Score: ${targetScore}/10</p>
+            <p>Action Items: ${goal.actionItems.join(', ')}</p>
+            <div class="mt-4">
+                <div class="flex justify-between text-sm mb-1">
+                    <span>Progress to Target</span>
+                    <span>${Math.min(progressPercentage, 100).toFixed(0)}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="h-3 rounded-full ${color} progress-bar" style="width: ${Math.min(progressPercentage, 100).toFixed(0)}%"></div>
+                </div>
+            </div>
+        </div>
+    `;
+        }
+        function renderProgress() {
+            // Count how many categories have goals set
+            const activeGoals = GTRMP_AREAS.filter(area => userGoals[area.key]).length;
+            const totalAreas = GTRMP_AREAS.length;
+            // Calculate data completeness as percentage of areas with goals
+            const completeness = (activeGoals / totalAreas) * 100;
+
+            return `
+        <div class="space-y-6">
+            <!-- Academic Year Selector -->
+                ${renderAcademicYearSelector()}
+            <h1 class="text-3xl font-bold text-gray-800">Progress Tracking</h1>
+
+            <!-- Overall Progress Summary -->
+            <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-xl border">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Overall GTRMP Performance</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div class="text-4xl font-bold text-blue-600">${calculatedScores.overall ? calculatedScores.overall.toFixed(1) : '0.0'}</div>
+                        <div class="text-gray-600">Overall Score</div>
+                        <div class="text-xs text-gray-500 mt-1">Data-based calculation</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-4xl font-bold text-green-600">${completeness.toFixed(0)}%</div>
+                        <div class="text-gray-600">Data Completeness</div>
+                        <div class="text-xs text-gray-500 mt-1">Areas with goals set</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-4xl font-bold text-purple-600">${activeGoals}</div>
+                        <div class="text-gray-600">Active Goals</div>
+                        <div class="text-xs text-gray-500 mt-1">Areas with targets</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                ${GTRMP_AREAS.map(area => {
+                const goal = userGoals[area.key];
+                const currentScore = calculatedScores[area.key] || 0;
+                const targetScore = goal ? goal.targetScore : null;
+                const progress = targetScore ? (currentScore / targetScore) * 100 : 0;
+                const pointsToGoal = targetScore ? Math.max(0, (targetScore - currentScore)).toFixed(1) : null;
+
+                return `
+                        <div class="bg-white p-6 rounded-lg shadow-lg border">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <div class="${area.color} p-3 rounded-lg text-white">
+                                    ${getIconSVG(area.icon, 24)}
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-800">${area.label}</h3>
+                                    <p class="text-gray-600 text-sm">
+                                        Current: ${currentScore.toFixed(1)} | Target: ${targetScore !== null ? targetScore : 'Not set'}
+                                    </p>
+                                </div>
+                            </div>
+
+                            ${targetScore !== null ? `
+                                <div class="space-y-3">
+                                    <div class="flex justify-between text-sm">
+                                        <span>Progress to Target</span>
+                                        <span>${Math.min(progress, 100).toFixed(0)}%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-3">
+                                        <div
+                                            class="h-3 rounded-full ${area.color} progress-bar"
+                                            style="width: ${Math.min(progress, 100)}%"
+                                        ></div>
+                                    </div>
+                                    <div class="text-xs text-gray-600">
+                                        ${currentScore >= targetScore ?
+                            '🎉 Target achieved! Consider setting a higher goal.' :
+                            `${pointsToGoal} points to reach your target`
+                        }
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="bg-gray-50 p-4 rounded-lg text-center">
+                                    <div class="text-gray-500 mb-2">No target set</div>
+                                    <button
+                                        onclick="setCurrentView('goals')"
+                                        class="text-blue-600 hover:text-blue-800 text-sm underline"
+                                    >
+                                        Set goal for ${area.label} →
+                                    </button>
+                                </div>
+                            `}
+                        </div>
+                    `;
+            }).join('')}
+            </div>
+        </div>
+    `;
+        }
+
+        // Event Handlers - UI Only Functions
+        function setCurrentView(view) {
+            state.currentView = view;
+            render();
+        }
+
+        function setSelectedArea(area) {
+            state.selectedArea = area;
+            render();
+        }
+
+        function showAddForm(formType) {
+            const formMap = {
+                'course': 'addCourseForm',
+                'award': 'addAwardForm',
+                'publication': 'addPublicationForm',
+                'collaboration': 'addCollaborationForm',
+                'grant': 'addGrantForm',
+                'interview': 'addInterviewForm',
+                'committee': 'addCommitteeForm'
+            };
+            const formId = formMap[formType];
+            if (formId) {
+                const form = document.getElementById(formId);
+                if (form) {
+                    form.classList.add('active');
+                }
+            }
+        }
+
+        function hideAddForm(formType) {
+            const formMap = {
+                'course': 'addCourseForm',
+                'award': 'addAwardForm',
+                'publication': 'addPublicationForm',
+                'collaboration': 'addCollaborationForm',
+                'grant': 'addGrantForm',
+                'interview': 'addInterviewForm',
+                'committee': 'addCommitteeForm'
+            };
+            const formId = formMap[formType];
+            if (formId) {
+                const form = document.getElementById(formId);
+                if (form) {
+                    form.classList.remove('active');
+                }
+            }
+        }
+
+        // Placeholder functions for form actions
+        // function addCourseData() {
+        //     alert('Course data would be saved here');
+        //     hideAddForm('course');
+        // }
+
+        // function addAwardData() {
+        //     alert('Award data would be saved here');
+        //     hideAddForm('award');
+        // }
+
+        // function addPublicationData() {
+        //     alert('Publication data would be saved here');
+        //     hideAddForm('publication');
+        // }
+
+        // function addCollaborationData() {
+        //     alert('Collaboration data would be saved here');
+        //     hideAddForm('collaboration');
+        // }
+
+        // function addGrantData() {
+        //     alert('Grant data would be saved here');
+        //     hideAddForm('grant');
+        // }
+
+        // function addInterviewData() {
+        //     alert('Interview data would be saved here');
+        //     hideAddForm('interview');
+        // }
+
+        // function addCommitteeData() {
+        //     alert('Committee data would be saved here');
+        //     hideAddForm('committee');
+        // }
+
+        // function removeCourseData(index) {
+        //     alert('Course would be removed');
+        // }
+
+        // function removeAwardData(index) {
+        //     alert('Award would be removed');
+        // }
+
+        // function removePublicationData(index) {
+        //     alert('Publication would be removed');
+        // }
+
+        // function removeCollaborationData(index) {
+        //     alert('Collaboration would be removed');
+        // }
+
+        // function removeGrantData(index) {
+        //     alert('Grant would be removed');
+        // }
+
+        // function removeInterviewData(index) {
+        //     alert('Interview would be removed');
+        // }
+
+        // function removeCommitteeData(index) {
+        //     alert('Committee would be removed');
+        // }
+
+        // function updateSocialMedia(platform) {
+        //     alert(`Update ${platform} metrics`);
+        // }
+
+        // function addGoal(area) {
+        //     alert(`Add goal for ${area}`);
+        // }
+
+        // function toggleEditGoal(area) {
+        //     alert(`Edit goal for ${area}`);
+        // }
+
+        // function saveGoals() {
+        //     alert('Goals would be saved');
+        // }
+
+        // Main Render Function
+        function render() {
+            const app = document.getElementById('app');
+
+            let content;
+            switch (state.currentView) {
+                case 'dashboard':
+                    content = renderDashboard();
+                    break;
+                case 'datacollection':
+                    content = renderDataCollection();
+                    break;
+                case 'goals':
+                    content = renderGoals();
+                    break;
+                case 'progress':
+                    content = renderProgress();
+                    break;
+                // case 'admin':
+                //     content = renderAdminPanel();
+                //     break;
+                default:
+                    content = renderDashboard();
+            }
+
+            app.innerHTML = `
+                <div class="flex h-screen bg-gray-100">
+                    ${renderSidebar()}
+                    <div class="flex-1 overflow-auto">
+                        <div class="p-8">
+                            ${content}
+                        </div>
+                    </div>
+                </div>
+            `;
+            fillActivities();
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function () {
+            render();
+        });
+    </script>
+    <script>
+        let state = {
+            currentView: 'dashboard',
+            selectedArea: 'teaching',
+            editingGoalArea: null,
+            selectedAcademicYear: '{{ selected_academic_year }}'
+        };
+
+        let calculatedScores = {
+            overall: 0,
+            grants: 0,
+            teaching: 0,
+            research: 0,
+            media: 0,
+            policy: 0
+        };
+
+        // Pass backend data to JS
+        // const gtrmpCounts = `{{ gtrmp_counts if gtrmp_count else None |tojson }}`;
+        // const userCategory = `{{category}}`;
+        const teachingActivities = `{{ teaching_activities | tojson | default('[]') | safe }}`;
+        const researchActivities = `{{ research_activities | tojson | default('[]') | safe }}`;
+        const grantsActivities = `{{ grants_activities | tojson | default('[]') | safe }}`;
+        const mediaActivities = `{{ media_activities | tojson | default('[]') | safe }}`;
+        const policyActivities = `{{ policy_activities | tojson | default('[]') | safe }}`;
+
+        const gtrmpCounts = `{{ gtrmp_counts if gtrmp_count else None |tojson }}`;
+        const userCategory = `{{category}}`;
+    </script>
+
+    <script>
+        class GTRMPCalculator {
+            constructor() {
+                this.weights = {
+                    grants: {
+                        funding_diversity: 0.30,
+                        success_rate: 0.25,
+                        multiyear_ratio: 0.20,
+                        industry_partnerships: 0.15,
+                        funding_volume: 0.10
+                    },
+                    teaching: {
+                        innovation_index: 0.30,
+                        student_satisfaction: 0.20,
+                        mentee_success: 0.25,
+                        course_innovation: 0.15,
+                        recognition: 0.10
+                    },
+                    research: {
+                        identity_clarity: 0.25,
+                        h_index: 0.20,
+                        citation_diversity: 0.20,
+                        collaboration_quality: 0.20,
+                        publication_rate: 0.15
+                    },
+                    media: {
+                        visibility_quotient: 0.30,
+                        media_mentions: 0.25,
+                        social_reach: 0.20,
+                        expert_commentary: 0.15,
+                        speaking_events: 0.10
+                    },
+                    policy: {
+                        influence_measure: 0.30,
+                        policy_citations: 0.25,
+                        advisory_roles: 0.20,
+                        gov_consultations: 0.15,
+                        implementation_impact: 0.10
+                    }
+                };
+            }
+
+            // Extract funding information from text
+            extractFundingInfo(text) {
+                const info = {};
+                console.log('Funding text input:', text);
+
+                // Initialize counters and arrays
+                let totalPoints = 0;
+                let totalActivities = 0;
+                let fundingDiversity = new Set();
+                let fundingAmounts = [];
+                let fundingTypes = [];
+
+                // Split text by activity ID to process each activity separately
+                const activities = text.split('|').map(s => s.trim()).filter(s => s.length > 0);
+
+                for (let activityText of activities) {
+                    if (!activityText || activityText.trim().length < 5) continue;
+
+                    console.log('Processing funding activity:', activityText);
+
+                    let activityType = 'unknown';
+                    let fundingAmount = 0;
+
+                    // Extract activity ID from the text
+                    const activityIdMatch = activityText.match(/Activity ID (\d+):/);
+                    if (!activityIdMatch) continue;
+
+                    const activityId = parseInt(activityIdMatch[1]);
+
+                    // Extract actual points from the text (from approved_activities table)
+                    const pointsMatch = activityText.match(/Points:\s*(\d+)/i);
+                    let activityPoints = 0;
+                    if (pointsMatch) {
+                        activityPoints = parseInt(pointsMatch[1]);
+                        totalPoints += activityPoints;
+                    }
+
+                    // 1. Government Funding
+                    if (/govt funding|government funding|project sanctioned|project.*ongoing/i.test(activityText)) {
+                        activityType = 'Government Funding';
+                        fundingDiversity.add('government');
+
+                        if (/project sanctioned.*applicable only.*project sanctioned year/i.test(activityText)) {
+                            fundingTypes.push('Project Sanctioned');
+                        } else if (/project.*ongoing/i.test(activityText)) {
+                            fundingTypes.push('Project Ongoing');
+                        }
+                    }
+
+                    // 2. School Endowment (Up to Rs.2 Cr)
+                    else if (/school endowment.*up to rs.*2 cr|school endowment.*rs.*2.*cr.*below/i.test(activityText)) {
+                        activityType = 'School Endowment (Up to Rs.2 Cr)';
+                        fundingAmount = 20000000; // 2 crore in rupees
+                        fundingDiversity.add('endowment');
+                        fundingTypes.push('School Endowment Small');
+                    }
+
+                    // 3. School Endowment (Rs.2 Cr – Rs.5 Cr)
+                    else if (/school endowment.*rs.*2 cr.*rs.*5 cr|school endowment.*2.*5.*cr/i.test(activityText)) {
+                        activityType = 'School Endowment (Rs.2 Cr – Rs.5 Cr)';
+                        fundingAmount = 35000000; // Average 3.5 crore
+                        fundingDiversity.add('endowment');
+                        fundingTypes.push('School Endowment Medium');
+                    }
+
+                    // 4. School Endowment (Rs. 5 Cr & Above)
+                    else if (/school endowment.*rs.*5 cr.*above|school endowment.*5.*cr.*above/i.test(activityText)) {
+                        activityType = 'School Endowment (Rs. 5 Cr & Above)';
+                        fundingAmount = 75000000; // Assume 7.5 crore average
+                        fundingDiversity.add('endowment');
+                        fundingTypes.push('School Endowment Large');
+                    }
+
+                    // 5. Faculty Intrapreneurship
+                    else if (/faculty intrapreneurship.*revenue generation.*minimum inr 3,00,000|faculty intrapreneurship.*3.*lakh/i.test(activityText)) {
+                        activityType = 'Faculty Intrapreneurship';
+                        fundingAmount = 300000; // 3 lakh minimum
+                        fundingDiversity.add('entrepreneurship');
+                        fundingTypes.push('Faculty Intrapreneurship');
+                    }
+
+                    // Extract any funding amounts mentioned in the text
+                    const amountMatches = activityText.match(/(?:rs\.?|inr\.?)\s*(\d+(?:,\d{2,3})*(?:\.\d+)?)\s*(lakh|crore|cr)?/gi) || [];
+                    amountMatches.forEach(match => {
+                        const numberMatch = match.match(/(\d+(?:,\d{2,3})*(?:\.\d+)?)/);
+                        if (numberMatch) {
+                            let amount = parseFloat(numberMatch[1].replace(/,/g, ''));
+                            if (/lakh/i.test(match)) {
+                                amount *= 100000; // Convert lakh to rupees
+                            } else if (/crore|cr/i.test(match)) {
+                                amount *= 10000000; // Convert crore to rupees
+                            }
+                            if (amount > fundingAmount) {
+                                fundingAmount = amount;
+                            }
+                        }
+                    });
+
+                    if (fundingAmount > 0) {
+                        fundingAmounts.push(fundingAmount);
+                    }
+
+                    if (activityPoints > 0) {
+                        totalActivities++;
+                    }
+
+                    console.log(`Funding activity type: ${activityType}, Points: ${activityPoints}, Amount: ${fundingAmount}`);
+                }
+
+                // Calculate funding metrics using actual points from approved_activities
+                info.totalActivities = totalActivities;
+                info.totalPoints = totalPoints; // This comes from approved_activities table
+                info.fundingDiversity = fundingDiversity.size;
+                info.totalFundingAmount = fundingAmounts.reduce((sum, amount) => sum + amount, 0);
+                info.averageFundingAmount = fundingAmounts.length > 0 ? info.totalFundingAmount / fundingAmounts.length : 0;
+                info.largestGrant = fundingAmounts.length > 0 ? Math.max(...fundingAmounts) : 0;
+                info.fundingTypes = [...new Set(fundingTypes)]; // Unique funding types
+                info.fundingSources = Array.from(fundingDiversity);
+
+                // Quality indicators
+                info.hasLargeGrants = info.largestGrant >= 20000000; // 2 crore or more
+                info.hasDiverseFunding = fundingDiversity.size >= 2;
+                info.hasHighValueFunding = info.totalFundingAmount >= 50000000; // 5 crore total
+                info.isActiveGrantSeeker = totalActivities >= 3;
+
+                console.log('Final funding info:', info);
+                console.log(`Funding diversity areas: ${Array.from(fundingDiversity).join(', ')}`);
+
+                return info;
+            }
+
+
+            // Extract teaching information
+            extractTeachingInfo(text) {
+                const info = {};
+
+                // Initialize counters and arrays
+                let totalPoints = 0;
+                let totalActivities = 0;
+                let innovations = 0;
+                let hoursData = [];
+                let ratingsData = [];
+                let subjectData = [];
+
+                // Split text by activity ID to process each activity separately
+                const activities = text.split('|').map(s => s.trim()).filter(s => s.length > 0);
+
+                for (let activityText of activities) {
+                    if (!activityText || activityText.trim().length < 5) continue;
+
+                    console.log('Processing activity:', activityText);
+
+                    // Extract hours from titles, descriptions, and categories
+                    const hoursMatches = activityText.match(/(\d+)\s*hours?/gi);
+                    if (hoursMatches) {
+                        hoursMatches.forEach(match => {
+                            const hours = parseInt(match.match(/(\d+)/)[1]);
+                            hoursData.push(hours);
+                            console.log('Found hours:', hours);
+                        });
+                    }
+
+                    // Extract ratings (X/5 format)
+                    const ratingMatch = activityText.match(/(\d+(?:\.\d+)?)\s*\/\s*5/i);
+                    if (ratingMatch) {
+                        const rating = parseFloat(ratingMatch[1]);
+                        ratingsData.push(rating);
+                        console.log('Found rating:', rating);
+                    }
+
+                    // Extract subject names from both "Subject:" and "Subject Code:" fields
+                    let subjectName = null;
+
+                    // First try to get from "Subject:" field
+                    const subjectNameMatch = activityText.match(/Subject:\s*([^.]+)/i);
+                    if (subjectNameMatch) {
+                        subjectName = subjectNameMatch[1].trim();
+                    }
+
+                    // If no subject name, try to derive from title or use subject code
+                    if (!subjectName) {
+                        const titleMatch = activityText.match(/Title:\s*([^.]+)/i);
+                        const subjectCodeMatch = activityText.match(/Subject Code:\s*([^.]+)/i);
+
+                        if (titleMatch && titleMatch[1].trim() !== 'rtv' && titleMatch[1].trim() !== 'ferf') {
+                            subjectName = titleMatch[1].trim();
+                        } else if (subjectCodeMatch) {
+                            subjectName = subjectCodeMatch[1].trim();
+                        }
+                    }
+
+                    if (subjectName) {
+                        subjectData.push({
+                            name: subjectName,
+                            code: activityText.match(/Subject Code:\s*([^.]+)/i)?.[1]?.trim() || null
+                        });
+                        console.log('Found subject:', subjectName);
+                    }
+
+                    // Categorize and count activities by type (limit submissions per year)
+                    let activityPoints = 0;
+                    let activityType = 'unknown';
+
+                    // 1. 60/75 Hours per subject/lab/studio module (limit to 8-10 per year)
+                    if (/60.*hours.*subject|75.*hours.*subject|subject.*lab.*studio.*module/i.test(activityText)) {
+                        totalActivities++;
+                        activityType = '60/75 Hours module';
+
+                        // Extract rating for this specific activity
+                        if (ratingMatch) {
+                            const rating = parseFloat(ratingMatch[1]);
+                            if (rating >= 4.5) {
+                                activityPoints = 400;
+                            } else if (rating >= 4.0) {
+                                activityPoints = 250;
+                            } else {
+                                activityPoints = 150;
+                            }
+                        } else {
+                            activityPoints = 250; // Default points
+                        }
+                    }
+
+                    // 2. Partner university activities (in-person, minimum 4 hours)
+                    else if (/partner.*university.*4.*hours.*in.*person|in.*person.*partner.*university/i.test(activityText)) {
+                        totalActivities++;
+                        activityType = 'Partner university (in-person)';
+                        activityPoints = 600;
+                    }
+
+                    // 3. Partner university e-content (online, minimum 3 hours)
+                    else if (/partner.*university.*3.*hours.*online|e.*content.*partner.*university|minimum 3 hours, online/i.test(activityText)) {
+                        totalActivities++;
+                        activityType = 'Partner university (online)';
+                        activityPoints = 375;
+                    }
+
+                    // 4. E-learning on Woxsen Metaverse platform
+                    else if (/woxsen.*metaverse|metaverse.*platform|e.*woxsen.*portal/i.test(activityText)) {
+                        totalActivities++;
+                        activityType = 'Woxsen Metaverse e-learning';
+                        activityPoints = 500;
+                    }
+
+                    // 5. E-learning on external platforms
+                    else if (/udemy|coursera|swayam|external.*platforms/i.test(activityText)) {
+                        totalActivities++;
+                        activityType = 'External platform e-learning';
+                        activityPoints = 300;
+                    }
+
+                    // 6. E-learning Coordinator role
+                    else if (/e.*learning.*coordinator|coordinator.*e.*learning/i.test(activityText)) {
+                        totalActivities++;
+                        activityType = 'E-learning Coordinator';
+                        activityPoints = 800;
+                    }
+
+                    totalPoints += activityPoints;
+                    console.log(`Activity type: ${activityType}, Points: ${activityPoints}`);
+
+                    // Check for innovations
+                    if (/innovative|new\s+course|creative|novel|interdisciplinary/i.test(activityText)) {
+                        innovations++;
+                    }
+                }
+
+                // Cap total activities at 10 per year (as per your requirement)
+                const maxActivitiesPerYear = 10;
+                const effectiveActivities = Math.min(totalActivities, maxActivitiesPerYear);
+                const activityReductionFactor = effectiveActivities / totalActivities;
+
+                // Adjust points based on activity cap
+                const adjustedPoints = totalPoints * activityReductionFactor;
+
+                // Calculate average values
+                info.averageHours = hoursData.length > 0 ? hoursData.reduce((a, b) => a + b, 0) / hoursData.length : 0;
+                info.averageRating = ratingsData.length > 0 ? ratingsData.reduce((a, b) => a + b, 0) / ratingsData.length : 0;
+                info.totalHours = hoursData.reduce((a, b) => a + b, 0);
+                info.highestRating = ratingsData.length > 0 ? Math.max(...ratingsData) : 0;
+                info.lowestRating = ratingsData.length > 0 ? Math.min(...ratingsData) : 0;
+
+                // Store all extracted data
+                info.hoursData = hoursData;
+                info.ratingsData = ratingsData;
+                info.subjectData = subjectData;
+                info.totalActivities = effectiveActivities; // Capped at 10
+                info.originalActivities = totalActivities; // Original count
+                info.totalPoints = adjustedPoints; // Adjusted points
+                info.originalPoints = totalPoints; // Original points
+                info.innovations = innovations;
+                info.activityReductionApplied = totalActivities > maxActivitiesPerYear;
+
+                // Quality assessment based on ratings
+                let qualityScore = 0;
+                if (info.averageRating >= 4.5) {
+                    qualityScore = 400;
+                } else if (info.averageRating >= 4.0) {
+                    qualityScore = 250;
+                } else if (info.averageRating > 0) {
+                    qualityScore = 150;
+                }
+                info.qualityScore = qualityScore;
+
+                return info;
+            }
+
+            // Extract research information
+            extractResearchInfo(text) {
+                const info = {};
+                console.log('Research text input:', text);
+
+                // Initialize counters and arrays
+                let totalPoints = 0;
+                let totalActivities = 0;
+                let publicationCount = 0;
+                let highImpactCount = 0;
+                let researchDiversity = new Set();
+
+                // Split text by activity ID to process each activity separately
+                const activities = text.split('|').map(s => s.trim()).filter(s => s.length > 0);
+
+                for (let activityText of activities) {
+                    if (!activityText || activityText.trim().length < 5) continue;
+
+                    console.log('Processing research activity:', activityText);
+
+                    let activityType = 'unknown';
+
+                    // Extract activity ID from the text
+                    const activityIdMatch = activityText.match(/Activity ID (\d+):/);
+                    if (!activityIdMatch) continue;
+
+                    const activityId = parseInt(activityIdMatch[1]);
+
+                    // For research, we'll get the actual points from approved_activities table later
+                    // Here we just categorize and count activities
+
+                    // 1. Research admin load to mentor students
+                    if (/research.*admin.*load.*mentor.*students|mentor.*students.*graduation.*criteria.*research/i.test(activityText)) {
+                        activityType = 'Student Mentoring';
+                        researchDiversity.add('mentoring');
+                    }
+
+                    // 2. Whitepaper
+                    else if (/whitepaper.*only.*1.*academic.*year|whitepaper/i.test(activityText)) {
+                        activityType = 'Whitepaper';
+                        researchDiversity.add('whitepaper');
+                    }
+
+                    // 3. Journal Articles
+                    else if (/journal.*articles|scopus|ugc.*care|abdc|sci.*ssci|impact.*factor|ft.*50/i.test(activityText)) {
+                        activityType = 'Journal Article';
+                        publicationCount++;
+                        researchDiversity.add('journal');
+
+                        // Check if it's high impact
+                        if (/ft.*50|adbc.*a\*|transactions|h.*index.*above.*800|abdc.*a|if.*4\.01|scopus.*q1/i.test(activityText)) {
+                            highImpactCount++;
+                        }
+                    }
+
+                    // 4. CASE Writings
+                    else if (/case.*writings|hbr|ivey|darden|emerald|kellog|rigorous.*peer.*review|case.*centre/i.test(activityText)) {
+                        activityType = 'Case Writing';
+                        researchDiversity.add('case');
+
+                        if (/hbr|ivey|darden|emerald|kellog|rigorous.*peer.*review/i.test(activityText)) {
+                            highImpactCount++;
+                        }
+                    }
+
+                    // 5. Conference Proceedings
+                    else if (/conference.*proceeding|aom|ama|ams|ema|msi|prestigious.*agencies/i.test(activityText)) {
+                        activityType = 'Conference Proceeding';
+                        researchDiversity.add('conference');
+
+                        if (/aom|ama|ams|ema|msi|prestigious.*agencies/i.test(activityText)) {
+                            highImpactCount++;
+                        }
+                    }
+
+                    // 6. Books
+                    else if (/books|book.*edited|book.*authored|book.*chapter.*scopus/i.test(activityText)) {
+                        activityType = 'Book Publication';
+                        researchDiversity.add('book');
+
+                        if (/book.*authored/i.test(activityText)) {
+                            highImpactCount++;
+                        }
+                    }
+
+                    // 7. Intellectual Property Rights
+                    else if (/intellectual.*property.*rights|design.*registration|copyrights|trademarks|patent.*published|patent.*granted/i.test(activityText)) {
+                        activityType = 'Intellectual Property';
+                        researchDiversity.add('ip');
+
+                        if (/patent.*granted/i.test(activityText)) {
+                            highImpactCount++;
+                        }
+                    }
+
+                    // 8. Research Consultancy
+                    else if (/research.*consultancy|with.*funds|without.*funds.*use.*cases/i.test(activityText)) {
+                        activityType = 'Research Consultancy';
+                        researchDiversity.add('consultancy');
+                    }
+
+                    // 9. PhD Scholar Supervision
+                    else if (/phd.*scholar.*supervision|scholar.*coursework|research.*proposal.*presentation|synopsis.*presentation|thesis.*submitted/i.test(activityText)) {
+                        activityType = 'PhD Supervision';
+                        researchDiversity.add('phd');
+
+                        if (/scholar.*submitted.*thesis/i.test(activityText)) {
+                            highImpactCount++;
+                        }
+                    }
+
+                    // 10. FDP Programs
+                    else if (/fdp.*programs|revenue.*generation.*minimum.*rs.*10000|revenue.*generation.*minimum.*10000/i.test(activityText)) {
+                        activityType = 'FDP Program';
+                        researchDiversity.add('fdp');
+                    }
+
+                    if (activityType !== 'unknown') {
+                        totalActivities++;
+                        console.log(`Research activity type: ${activityType} for Activity ID: ${activityId}`);
+                    }
+                }
+
+                // Note: totalPoints will be calculated from approved_activities table in the backend
+                // This function focuses on categorization and counting
+
+                info.totalActivities = totalActivities;
+                info.publicationCount = publicationCount;
+                info.highImpactCount = highImpactCount;
+                info.researchDiversity = researchDiversity.size;
+
+                // Quality indicators
+                info.hasHighImpactWork = highImpactCount > 0;
+                info.isDiverseResearcher = researchDiversity.size >= 3;
+                info.isProductiveResearcher = totalActivities >= 5;
+
+                console.log('Final research info (without points):', info);
+                console.log(`Research diversity areas: ${Array.from(researchDiversity).join(', ')}`);
+
+                return info;
+            }
+
+            // Extract media information
+            extractMediaInfo(text) {
+                const info = {};
+                console.log('Media text input:', text);
+
+                // Initialize counters and arrays
+                let totalPoints = 0;
+                let totalActivities = 0;
+                let geographicReaches = [];
+                let speakingEvents = [];
+                let socialFollowers = [];
+
+                // Split text by activity ID to process each activity separately
+                const activities = text.split('|').map(s => s.trim()).filter(s => s.length > 0);
+
+                for (let activityText of activities) {
+                    if (!activityText || activityText.trim().length < 5) continue;
+
+                    console.log('Processing media activity:', activityText);
+
+                    // Extract activity ID from the text
+                    const activityIdMatch = activityText.match(/Activity ID (\d+):/);
+                    if (!activityIdMatch) continue;
+
+                    const activityId = parseInt(activityIdMatch[1]);
+
+                    // Extract actual points from the text (from approved_activities table)
+                    const pointsMatch = activityText.match(/Points:\s*(\d+)/i);
+                    let activityPoints = 0;
+                    if (pointsMatch) {
+                        activityPoints = parseInt(pointsMatch[1]);
+                        totalPoints += activityPoints;
+                    }
+
+                    // Analyze geographic reach for this activity
+                    let geographic_reach = 'local'; // default
+                    if (/world|global|international|london|paris|tokyo|singapore|dubai/i.test(activityText)) {
+                        geographic_reach = 'international';
+                    } else if (/national|country|india|usa|uk|germany/i.test(activityText)) {
+                        geographic_reach = 'national';
+                    } else if (/regional|state|province|mumbai|delhi|bangalore/i.test(activityText)) {
+                        geographic_reach = 'regional';
+                    }
+                    geographicReaches.push(geographic_reach);
+
+                    // Count speaking events in this activity
+                    const speakingMatches = activityText.match(/speaker\s+at|presented\s+at|keynote|summit|conference/gi) || [];
+                    if (speakingMatches.length > 0) {
+                        speakingEvents.push(speakingMatches.length);
+                    }
+
+                    // Extract social media followers from this activity
+                    const followerMatches = activityText.match(/(\d+(?:,\d{3})*)\s*(?:k|thousand)?\s*followers?/i);
+                    if (followerMatches) {
+                        let followers = parseInt(followerMatches[1].replace(/,/g, ''));
+                        if (/k|thousand/i.test(followerMatches[0])) {
+                            followers *= 1000;
+                        }
+                        socialFollowers.push(followers);
+                    }
+
+                    if (activityPoints > 0) {
+                        totalActivities++;
+                    }
+
+                    console.log(`Media activity processed: Geographic: ${geographic_reach}, Speaking events: ${speakingMatches.length}, Points: ${activityPoints}`);
+                }
+
+                // Calculate aggregate metrics
+                info.totalActivities = Math.min(totalActivities, 5); // Cap at 5 per year
+                info.totalPoints = totalPoints;
+
+                // Determine dominant geographic reach
+                const reachCounts = {};
+                geographicReaches.forEach(reach => {
+                    reachCounts[reach] = (reachCounts[reach] || 0) + 1;
+                });
+                info.geographic_reach = Object.keys(reachCounts).reduce((a, b) => reachCounts[a] > reachCounts[b] ? a : b, 'local');
+
+                // Calculate total speaking events
+                info.speaking_events = speakingEvents.reduce((sum, events) => sum + events, 0);
+
+                // Get highest social media following
+                info.social_followers = socialFollowers.length > 0 ? Math.max(...socialFollowers) : 0;
+
+                // Quality indicators
+                info.hasInternationalReach = geographicReaches.includes('international');
+                info.hasNationalReach = geographicReaches.includes('national');
+                info.hasSignificantFollowing = info.social_followers >= 1000;
+                info.isActiveSpeaker = info.speaking_events >= 2;
+                info.hasMaxActivities = totalActivities >= 5;
+
+                console.log('Final media info:', info);
+
+                return info;
+            }
+
+            // Extract policy information
+            extractPolicyInfo(text) {
+                const info = {};
+                console.log('Policy text input:', text);
+
+                // Initialize counters and arrays
+                let totalPoints = 0;
+                let totalActivities = 0;
+                let policyDiversity = new Set();
+
+                // Split text by activity ID to process each activity separately
+                const activities = text.split('|').map(s => s.trim()).filter(s => s.length > 0);
+
+                for (let activityText of activities) {
+                    if (!activityText || activityText.trim().length < 5) continue;
+
+                    console.log('Processing policy activity:', activityText);
+
+                    // Extract activity ID from the text
+                    const activityIdMatch = activityText.match(/Activity ID (\d+):/);
+                    if (!activityIdMatch) continue;
+
+                    const activityId = parseInt(activityIdMatch[1]);
+
+                    // Extract actual points from the text (from approved_activities table)
+                    const pointsMatch = activityText.match(/Points:\s*(\d+)/i);
+                    let activityPoints = 0;
+                    if (pointsMatch) {
+                        activityPoints = parseInt(pointsMatch[1]);
+                        totalPoints += activityPoints;
+                    }
+
+                    let activityType = 'unknown';
+
+                    // Identify policy activity types based on text patterns
+                    if (/editorial\s+board/i.test(activityText)) {
+                        activityType = 'Editorial Board';
+                        policyDiversity.add('editorial');
+                    } else if (/advisory\s+committee/i.test(activityText)) {
+                        activityType = 'Advisory Committee';
+                        policyDiversity.add('advisory');
+                    } else if (/board\s+member/i.test(activityText)) {
+                        activityType = 'Board Member';
+                        policyDiversity.add('board');
+                    } else if (/reviewer/i.test(activityText)) {
+                        activityType = 'Reviewer';
+                        policyDiversity.add('reviewer');
+                    } else if (/policy/i.test(activityText)) {
+                        activityType = 'Policy Work';
+                        policyDiversity.add('policy');
+                    } else if (/consultation/i.test(activityText)) {
+                        activityType = 'Government Consultation';
+                        policyDiversity.add('consultation');
+                    } else if (/committee/i.test(activityText)) {
+                        activityType = 'Committee Work';
+                        policyDiversity.add('committee');
+                    }
+
+                    if (activityPoints > 0) {
+                        totalActivities++;
+                    }
+
+                    console.log(`Policy activity type: ${activityType}, Points: ${activityPoints}`);
+                }
+
+                // Count advisory roles from text
+                const advisoryMatches = text.match(/editorial\s+board|advisory\s+committee|board\s+member|reviewer/gi) || [];
+                info.advisory_roles = advisoryMatches.length;
+
+                // Check for patents/IP impact
+                if (/patent/i.test(text)) {
+                    info.implementation_impact = 'documented';
+                    info.influence_level = 'advisory';
+                } else {
+                    info.implementation_impact = 'none';
+                    info.influence_level = 'none';
+                }
+
+                // Store calculated metrics
+                info.totalActivities = totalActivities;
+                info.totalPoints = totalPoints; // This comes from approved_activities table
+                info.policyDiversity = policyDiversity.size;
+                info.policySources = Array.from(policyDiversity);
+
+                // Quality indicators
+                info.hasEditorialRoles = /editorial\s+board/i.test(text);
+                info.hasAdvisoryRoles = /advisory\s+committee/i.test(text);
+                info.hasBoardMembership = /board\s+member/i.test(text);
+                info.hasReviewerRoles = /reviewer/i.test(text);
+                info.hasPatentImpact = /patent/i.test(text);
+                info.isActivePolicyContributor = totalActivities >= 2;
+
+                console.log('Final policy info:', info);
+                console.log(`Policy diversity areas: ${Array.from(policyDiversity).join(', ')}`);
+
+                return info;
+            }
+
+            // Calculate Grants score
+            calculateGrantsScore(text) {
+                if (!text || text === "[]" || (Array.isArray(text) && text.length === 0)) {
+                    return 0;
+                }
+
+                const info = this.extractFundingInfo(text);
+
+                // Adjusted constants for more conservative scoring over 1 year with max 10 activities
+                const MAX_ACTIVITIES_PER_YEAR = 10; // Increased from 7 to 10
+                const EXCELLENT_ACTIVITIES = 8; // Need 8+ for excellent score (increased from 5)
+                const EXPECTED_ANNUAL_POINTS = 20000; // Increased expectation for excellent performance (was 15000)
+
+                // Cap activities at 10 per year
+                const cappedActivities = Math.min(info.totalActivities, MAX_ACTIVITIES_PER_YEAR);
+                const adjustmentFactor = cappedActivities / info.totalActivities;
+                const adjustedPoints = info.totalPoints * adjustmentFactor;
+
+                // Base score calculation (0-10 scale) - more conservative
+                let baseScore = 0;
+
+                // 1. Volume Score (40% weight) - Increased expectation
+                const volumeScore = Math.min((adjustedPoints / EXPECTED_ANNUAL_POINTS) * 4, 4);
+
+                // 2. Activity Count Score (25% weight) - Updated thresholds for 10 max activities
+                let activityCountScore = 0;
+                if (cappedActivities >= 10) {
+                    activityCountScore = 2.5;
+                } else if (cappedActivities >= 8) {
+                    activityCountScore = 2.0;
+                } else if (cappedActivities >= 6) {
+                    activityCountScore = 1.5;
+                } else if (cappedActivities >= 4) {
+                    activityCountScore = 1.0;
+                } else if (cappedActivities >= 2) {
+                    activityCountScore = 0.6;
+                } else if (cappedActivities >= 1) {
+                    activityCountScore = 0.3;
+                }
+
+                // 3. Large Grant Success (20% weight) - Higher thresholds
+                let largeGrantScore = 0;
+                if (info.largestGrant >= 100000000) { // 10+ crore
+                    largeGrantScore = 2.0;
+                } else if (info.largestGrant >= 50000000) { // 5+ crore
+                    largeGrantScore = 1.5;
+                } else if (info.largestGrant >= 20000000) { // 2+ crore
+                    largeGrantScore = 1.0;
+                } else if (info.largestGrant >= 1000000) { // 10+ lakh
+                    largeGrantScore = 0.6;
+                } else if (cappedActivities > 0) {
+                    largeGrantScore = 0.3;
+                }
+
+                // 4. Funding Diversity (10% weight) - Reduced weight
+                const diversityScore = Math.min(info.fundingDiversity * 0.5, 1.0);
+
+                // 5. Consistency Bonus (5% weight) - Higher threshold
+                const consistencyScore = cappedActivities >= EXCELLENT_ACTIVITIES ? 0.5 : 0;
+
+                // Calculate weighted final score (more conservative)
+                baseScore = volumeScore + activityCountScore + largeGrantScore + diversityScore + consistencyScore;
+
+                // Excellence bonus only for truly exceptional performance
+                if (info.hasLargeGrants && info.hasDiverseFunding && adjustedPoints >= 15000 && cappedActivities >= 8) {
+                    baseScore += 0.3;
+                }
+
+                const finalScore = Math.min(baseScore, 10);
+
+                console.log(`Grants Score Breakdown (Conservative 1-year, Max 10 activities):
+        Original Activities: ${info.totalActivities}, Capped: ${cappedActivities}
+        Volume Score: ${volumeScore.toFixed(2)}/4 (${adjustedPoints.toFixed(0)} points, need ${EXPECTED_ANNUAL_POINTS} for max)
+        Activity Count: ${activityCountScore.toFixed(2)}/2.5 (${cappedActivities} activities)
+        Large Grants: ${largeGrantScore.toFixed(2)}/2 (largest: ₹${info.largestGrant.toLocaleString()})
+        Diversity: ${diversityScore.toFixed(2)}/1 (${info.fundingDiversity} types)
+        Consistency: ${consistencyScore.toFixed(2)}/0.5
+        Final Score: ${finalScore.toFixed(2)}/10`);
+
+                return finalScore;
+            }
+
+            // Calculate Teaching score
+            calculateTeachingScore(text) {
+                if (!text || text === "[]" || (Array.isArray(text) && text.length === 0)) {
+                    return 0;
+                }
+
+                const info = this.extractTeachingInfo(text);
+
+                // More conservative expectations for 1 year
+                const EXCELLENT_ANNUAL_POINTS = 4500; // Higher expectation
+                const MINIMUM_ACTIVITIES = 8; // Need at least 8 activities for good score
+
+                // Base score from teaching points - more conservative
+                let baseScore = 0;
+                if (info.totalPoints > 0) {
+                    baseScore = Math.min((info.totalPoints / EXCELLENT_ANNUAL_POINTS) * 6, 6); // Max 6 from points
+                }
+
+                // Quality multiplier based on average ratings (stricter)
+                let qualityMultiplier = 1.0;
+                if (info.averageRating >= 4.8) {
+                    qualityMultiplier = 1.2;
+                } else if (info.averageRating >= 4.5) {
+                    qualityMultiplier = 1.1;
+                } else if (info.averageRating >= 4.0) {
+                    qualityMultiplier = 1.0;
+                } else if (info.averageRating > 0) {
+                    qualityMultiplier = 0.9;
+                } else {
+                    qualityMultiplier = 0.8;
+                }
+
+                // Innovation bonus (reduced)
+                const innovationBonus = Math.min(info.innovations * 0.3, 0.8);
+
+                // Activity count bonus (need more activities)
+                let activityBonus = 0;
+                if (info.totalActivities >= 10) {
+                    activityBonus = 1.0;
+                } else if (info.totalActivities >= 8) {
+                    activityBonus = 0.7;
+                } else if (info.totalActivities >= 6) {
+                    activityBonus = 0.4;
+                } else if (info.totalActivities >= 4) {
+                    activityBonus = 0.2;
+                }
+
+                // Hours consistency bonus
+                const hoursBonus = (info.averageHours >= 60 && info.totalActivities >= 6) ? 0.4 : 0;
+
+                // Calculate final score
+                const finalScore = Math.min((baseScore * qualityMultiplier) + innovationBonus + activityBonus + hoursBonus, 10);
+
+                console.log(`Teaching Score Breakdown (Conservative):
+        Base Score: ${baseScore.toFixed(2)}/6 (${info.totalPoints}/${EXCELLENT_ANNUAL_POINTS} points)
+        Quality Multiplier: ${qualityMultiplier.toFixed(2)} (avg rating: ${info.averageRating.toFixed(1)})
+        Innovation Bonus: ${innovationBonus.toFixed(2)}/0.8
+        Activity Bonus: ${activityBonus.toFixed(2)}/1 (${info.totalActivities} activities)
+        Hours Bonus: ${hoursBonus.toFixed(2)}/0.4
+        Final Score: ${finalScore.toFixed(2)}/10`);
+
+                return finalScore;
+            }
+
+            // Calculate Research score
+            calculateResearchScore(text) {
+                if (!text || text === "[]" || (Array.isArray(text) && text.length === 0)) {
+                    return 0;
+                }
+
+                const info = this.extractResearchInfo(text);
+
+                // More conservative research scoring for 1 year
+                const EXCELLENT_ACTIVITIES = 8; // Need 8+ activities for excellent score
+                const MINIMUM_HIGH_IMPACT = 2; // Need at least 2 high-impact works
+
+                // Base score calculation (0-10 scale) - more conservative
+                let baseScore = 0;
+
+                // 1. Activity Volume (35% weight) - higher threshold
+                let volumeScore = 0;
+                if (info.totalActivities >= 10) {
+                    volumeScore = 3.5;
+                } else if (info.totalActivities >= 8) {
+                    volumeScore = 2.8;
+                } else if (info.totalActivities >= 6) {
+                    volumeScore = 2.1;
+                } else if (info.totalActivities >= 4) {
+                    volumeScore = 1.4;
+                } else if (info.totalActivities >= 2) {
+                    volumeScore = 0.7;
+                } else if (info.totalActivities >= 1) {
+                    volumeScore = 0.3;
+                }
+
+                // 2. High Impact Work (30% weight) - stricter requirements
+                let highImpactScore = 0;
+                if (info.highImpactCount >= 4) {
+                    highImpactScore = 3.0;
+                } else if (info.highImpactCount >= 3) {
+                    highImpactScore = 2.2;
+                } else if (info.highImpactCount >= 2) {
+                    highImpactScore = 1.5;
+                } else if (info.highImpactCount >= 1) {
+                    highImpactScore = 0.8;
+                }
+
+                // 3. Research Diversity (20% weight) - need more diversity
+                let diversityScore = 0;
+                if (info.researchDiversity >= 5) {
+                    diversityScore = 2.0;
+                } else if (info.researchDiversity >= 4) {
+                    diversityScore = 1.5;
+                } else if (info.researchDiversity >= 3) {
+                    diversityScore = 1.0;
+                } else if (info.researchDiversity >= 2) {
+                    diversityScore = 0.6;
+                } else if (info.researchDiversity >= 1) {
+                    diversityScore = 0.3;
+                }
+
+                // 4. Publication Quality (15% weight) - higher expectations
+                let publicationScore = 0;
+                if (info.publicationCount >= 6) {
+                    publicationScore = 1.5;
+                } else if (info.publicationCount >= 4) {
+                    publicationScore = 1.1;
+                } else if (info.publicationCount >= 3) {
+                    publicationScore = 0.8;
+                } else if (info.publicationCount >= 2) {
+                    publicationScore = 0.5;
+                } else if (info.publicationCount >= 1) {
+                    publicationScore = 0.2;
+                }
+
+                // Calculate weighted final score
+                baseScore = volumeScore + highImpactScore + diversityScore + publicationScore;
+
+                // Excellence bonus only for truly exceptional researchers
+                if (info.hasHighImpactWork && info.isDiverseResearcher && info.isProductiveResearcher &&
+                    info.highImpactCount >= 3 && info.totalActivities >= 8) {
+                    baseScore += 0.3;
+                }
+
+                const finalScore = Math.min(baseScore, 10);
+
+                console.log(`Research Score Breakdown (Conservative):
+        Volume: ${volumeScore.toFixed(2)}/3.5 (${info.totalActivities} activities, need ${EXCELLENT_ACTIVITIES}+ for max)
+        High Impact: ${highImpactScore.toFixed(2)}/3 (${info.highImpactCount} high-impact works)
+        Diversity: ${diversityScore.toFixed(2)}/2 (${info.researchDiversity} areas)
+        Publications: ${publicationScore.toFixed(2)}/1.5 (${info.publicationCount} publications)
+        Final Score: ${finalScore.toFixed(2)}/10`);
+
+                return finalScore;
+            }
+
+            // Calculate Media score
+            calculateMediaScore(text) {
+                if (!text || text === "[]" || (Array.isArray(text) && text.length === 0)) {
+                    return 0;
+                }
+
+                const info = this.extractMediaInfo(text);
+
+                // More conservative media scoring
+                const MAX_ACTIVITIES_PER_YEAR = 5;
+                const POINTS_PER_ACTIVITY = 50;
+                const EXCELLENT_POINTS = 350; // Higher expectation (7 activities equivalent)
+
+                // Base score calculation (0-10 scale) - more conservative
+                let baseScore = 0;
+
+                // 1. Activity Volume (40% weight) - higher threshold for max score
+                const volumeScore = Math.min((info.totalPoints / EXCELLENT_POINTS) * 4, 4);
+
+                // 2. Geographic Reach (25% weight) - stricter requirements
+                let reachScore = 0;
+                if (info.geographic_reach === 'international' && info.totalActivities >= 3) {
+                    reachScore = 2.5;
+                } else if (info.geographic_reach === 'international') {
+                    reachScore = 2.0;
+                } else if (info.geographic_reach === 'national' && info.totalActivities >= 3) {
+                    reachScore = 2.0;
+                } else if (info.geographic_reach === 'national') {
+                    reachScore = 1.5;
+                } else if (info.geographic_reach === 'regional') {
+                    reachScore = 1.0;
+                } else {
+                    reachScore = 0.5;
+                }
+
+                // 3. Speaking Engagement (20% weight) - higher requirements
+                let speakingScore = 0;
+                if (info.speaking_events >= 8) {
+                    speakingScore = 2.0;
+                } else if (info.speaking_events >= 6) {
+                    speakingScore = 1.6;
+                } else if (info.speaking_events >= 4) {
+                    speakingScore = 1.2;
+                } else if (info.speaking_events >= 2) {
+                    speakingScore = 0.8;
+                } else if (info.speaking_events >= 1) {
+                    speakingScore = 0.4;
+                }
+
+                // 4. Social Media Influence (10% weight) - higher thresholds
+                let socialScore = 0;
+                if (info.social_followers >= 50000) {
+                    socialScore = 1.0;
+                } else if (info.social_followers >= 25000) {
+                    socialScore = 0.8;
+                } else if (info.social_followers >= 10000) {
+                    socialScore = 0.6;
+                } else if (info.social_followers >= 5000) {
+                    socialScore = 0.4;
+                } else if (info.social_followers >= 1000) {
+                    socialScore = 0.2;
+                }
+
+                // 5. Consistency (5% weight) - need more activities
+                const consistencyScore = info.totalActivities >= 4 ? 0.5 : 0;
+
+                // Calculate weighted final score
+                baseScore = volumeScore + reachScore + speakingScore + socialScore + consistencyScore;
+
+                // Excellence bonus only for outstanding media presence
+                if (info.hasInternationalReach && info.speaking_events >= 5 && info.totalActivities >= 5) {
+                    baseScore += 0.2;
+                }
+
+                const finalScore = Math.min(baseScore, 10);
+
+                console.log(`Media Score Breakdown (Conservative):
+        Volume: ${volumeScore.toFixed(2)}/4 (${info.totalPoints}/${EXCELLENT_POINTS} points)
+        Geographic Reach: ${reachScore.toFixed(2)}/2.5 (${info.geographic_reach})
+        Speaking Events: ${speakingScore.toFixed(2)}/2 (${info.speaking_events} events)
+        Social Influence: ${socialScore.toFixed(2)}/1 (${info.social_followers.toLocaleString()} followers)
+        Consistency: ${consistencyScore.toFixed(2)}/0.5 (${info.totalActivities} activities)
+        Final Score: ${finalScore.toFixed(2)}/10`);
+
+                return finalScore;
+            }
+
+            // Calculate Policy score
+            calculatePolicyScore(text) {
+                if (!text || text === "[]" || (Array.isArray(text) && text.length === 0)) {
+                    return 0;
+                }
+
+                const info = this.extractPolicyInfo(text);
+
+                // More conservative policy scoring
+                const EXCELLENT_ACTIVITIES = 6; // Need 6+ activities for excellent score
+                const EXCELLENT_ANNUAL_POINTS = 3000; // Higher expectation
+
+                // Base score calculation (0-10 scale) - more conservative
+                let baseScore = 0;
+
+                // 1. Activity Volume (40% weight) - higher threshold
+                const volumeScore = Math.min((info.totalPoints / EXCELLENT_ANNUAL_POINTS) * 4, 4);
+
+                // 2. Advisory Roles and Influence (30% weight) - stricter requirements
+                let influenceScore = 0;
+
+                // Require multiple roles for higher scores
+                let roleCount = 0;
+                if (info.hasEditorialRoles) {
+                    influenceScore += 0.6;
+                    roleCount++;
+                }
+                if (info.hasAdvisoryRoles) {
+                    influenceScore += 0.8;
+                    roleCount++;
+                }
+                if (info.hasBoardMembership) {
+                    influenceScore += 0.7;
+                    roleCount++;
+                }
+                if (info.hasReviewerRoles) {
+                    influenceScore += 0.4;
+                    roleCount++;
+                }
+                if (info.hasPatentImpact) {
+                    influenceScore += 0.5;
+                    roleCount++;
+                }
+
+                // Bonus for having multiple types of roles
+                if (roleCount >= 3) {
+                    influenceScore += 0.5;
+                } else if (roleCount >= 2) {
+                    influenceScore += 0.3;
+                }
+
+                influenceScore = Math.min(influenceScore, 3.0);
+
+                // 3. Policy Diversity (20% weight) - need more diversity
+                let diversityScore = 0;
+                if (info.policyDiversity >= 4) {
+                    diversityScore = 2.0;
+                } else if (info.policyDiversity >= 3) {
+                    diversityScore = 1.5;
+                } else if (info.policyDiversity >= 2) {
+                    diversityScore = 1.0;
+                } else if (info.policyDiversity >= 1) {
+                    diversityScore = 0.5;
+                }
+
+                // 4. Activity Count (10% weight) - higher threshold
+                let activityCountScore = 0;
+                if (info.totalActivities >= 6) {
+                    activityCountScore = 1.0;
+                } else if (info.totalActivities >= 4) {
+                    activityCountScore = 0.7;
+                } else if (info.totalActivities >= 3) {
+                    activityCountScore = 0.5;
+                } else if (info.totalActivities >= 2) {
+                    activityCountScore = 0.3;
+                } else if (info.totalActivities >= 1) {
+                    activityCountScore = 0.1;
+                }
+
+                // Calculate weighted final score
+                baseScore = volumeScore + influenceScore + diversityScore + activityCountScore;
+
+                // Excellence bonus only for exceptional policy engagement
+                if (roleCount >= 3 && info.policyDiversity >= 3 && info.totalActivities >= 5 && info.totalPoints >= 2500) {
+                    baseScore += 0.2;
+                }
+
+                const finalScore = Math.min(baseScore, 10);
+
+                console.log(`Policy Score Breakdown (Conservative):
+        Volume: ${volumeScore.toFixed(2)}/4 (${info.totalPoints}/${EXCELLENT_ANNUAL_POINTS} points)
+        Influence & Roles: ${influenceScore.toFixed(2)}/3 (${roleCount} role types)
+        Diversity: ${diversityScore.toFixed(2)}/2 (${info.policyDiversity} areas)
+        Activity Count: ${activityCountScore.toFixed(2)}/1 (${info.totalActivities} activities)
+        Final Score: ${finalScore.toFixed(2)}/10`);
+
+                return finalScore;
+            }
+
+            // Calculate overall GTRMP score
+            calculateOverallScore(inputs) {
+                let gScore = this.calculateGrantsScore(inputs.grants);
+                let tScore = this.calculateTeachingScore(inputs.teaching);
+                let rScore = this.calculateResearchScore(inputs.research);
+                let mScore = this.calculateMediaScore(inputs.media);
+                let pScore = this.calculatePolicyScore(inputs.policy);
+                console.log('data', inputs);
+
+                gScore = Number.isFinite(gScore) ? gScore : 0;
+                tScore = Number.isFinite(tScore) ? tScore : 0;
+                rScore = Number.isFinite(rScore) ? rScore : 0;
+                mScore = Number.isFinite(mScore) ? mScore : 0;
+                pScore = Number.isFinite(pScore) ? pScore : 0;
+
+                const sum = gScore + tScore + rScore + mScore + pScore;
+                const overall = (sum / 5);
+
+                console.log('data', inputs);
+                console.log('Normalized scores:', { gScore, tScore, rScore, mScore, pScore, overall });
+
+                return {
+                    overall: overall,
+                    grants: gScore,
+                    teaching: tScore,
+                    research: rScore,
+                    media: mScore,
+                    policy: pScore
+                };
+            }
+
+            // Get classification based on score
+            getClassification(score) {
+                if (score >= 8.5) return { level: "Exceptional Leader", color: "#e74c3c", description: "Top 5% - International recognition" };
+                if (score >= 7.5) return { level: "Distinguished Scholar", color: "#f39c12", description: "Top 15% - National recognition" };
+                if (score >= 6.0) return { level: "Proficient Academic", color: "#3498db", description: "Top 40% - Regional recognition" };
+                if (score >= 4.0) return { level: "Developing Excellence", color: "#2ecc71", description: "Building trajectory" };
+                return { level: "Emerging Scholar", color: "#95a5a6", description: "Foundation building" };
+            }
+
+            // Generate recommendations
+            generateRecommendations(scores) {
+                const recommendations = [];
+
+                if (scores.grants < 5) {
+                    recommendations.push("🎯 Focus on diversifying funding sources beyond government grants");
+                }
+                if (scores.teaching < 6) {
+                    recommendations.push("📚 Develop innovative teaching methods and start mentoring students");
+                }
+                if (scores.research < 6) {
+                    recommendations.push("🔬 Increase publication rate and build research collaborations");
+                }
+                if (scores.media < 5) {
+                    recommendations.push("📢 Build social media presence and engage with journalists");
+                }
+                if (scores.policy < 5) {
+                    recommendations.push("🏛️ Seek additional advisory roles and write policy briefs");
+                }
+
+                if (recommendations.length === 0) {
+                    recommendations.push("🌟 Excellent performance! Focus on maintaining balance across all dimensions");
+                }
+
+                return recommendations;
+            }
+        }
+
+        async function saveGTRMPScores(scores) {
+            try {
+                const response = await fetch('/api/save_gtrmp_scores', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        overall: scores.overall,
+                        grants: scores.grants,
+                        teaching: scores.teaching,
+                        research: scores.research,
+                        media: scores.media,
+                        policy: scores.policy
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    console.log('GTRMP scores saved successfully');
+                    // Optional: Show a small notification
+                    // showNotification('GTRMP scores saved successfully', 'success');
+                } else {
+                    console.error('Error saving GTRMP scores:', result.error);
+                }
+            } catch (error) {
+                console.error('Error saving GTRMP scores:', error);
+            }
+        }
+
+        function calculateGTRMP() {
+            const calculator = new GTRMPCalculator();
+            const teachingText = `{{ teaching_text | tojson | safe }}`;
+            const researchText = `{{ research_text | tojson | safe }}`;
+            const grantsText = `{{ grants_text | tojson | safe }}`;
+            const mediaText = `{{ media_text | tojson | safe }}`;
+            const policyText = `{{ policy_text | tojson | safe }}`;
+
+            console.log('Input Texts:', {
+                grants: grantsText,
+                teaching: teachingText,
+                research: researchText,
+                media: mediaText,
+                policy: policyText
+            });
+
+            // Get input values
+            const inputs = {
+                grants: grantsText,
+                teaching: teachingText,
+                research: researchText,
+                media: mediaText,
+                policy: policyText
+            };
+            console.log('Calculating GTRMP with inputs:', inputs);
+            // Calculate scores
+            const scores = calculator.calculateOverallScore(inputs);
+            const classification = calculator.getClassification(scores.overall);
+            const recommendations = calculator.generateRecommendations(scores);
+            console.log('Calculated Scores:', scores);
+            console.log('Classification:', classification);
+            console.log('Recommendations:', recommendations);
+            // Store results in global variables
+            calculatedScores = {
+                overall: scores.overall,
+                grants: scores.grants,
+                teaching: scores.teaching,
+                research: scores.research,
+                media: scores.media,
+                policy: scores.policy
+            };
+
+            saveGTRMPScores(calculatedScores);
+
+            console.log('GTRMP Calculator initialized', calculatedScores);
+            console.log('classification', classification);
+            console.log('recommendations', recommendations);
+
+            // Re-render the dashboard with updated scores
+            if (state.currentView === 'dashboard') {
+                render();
+            }
+            // Update display
+            document.getElementById('overall-score').textContent = scores.overall.toFixed(1);
+
+            // Update classification
+            const classificationElement = document.getElementById('classification');
+            classificationElement.textContent = `${classification.level} - ${classification.description}`;
+            classificationElement.style.background = `linear-gradient(135deg, ${classification.color}, ${classification.color}dd)`;
+
+            // Update dimension scores
+            const dimensions = ['grants', 'teaching', 'research', 'media', 'policy'];
+            dimensions.forEach(dim => {
+                document.getElementById(`${dim}-score`).textContent = scores[dim].toFixed(1);
+                document.getElementById(`${dim}-progress`).style.width = `${(scores[dim] / 10) * 100}%`;
+            });
+
+            // Update recommendations
+            document.getElementById('recommendations').innerHTML = recommendations.map(rec =>
+                `<div style="margin-bottom: 8px; padding: 8px; background: white; border-radius: 5px; border-left: 3px solid #3498db;">${rec}</div>`
+            ).join('');
+
+            // Add some animation
+            document.getElementById('overall-score').style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                document.getElementById('overall-score').style.transform = 'scale(1)';
+            }, 200);
+            render();
+        }
+        // calculateGTRMP();
+        document.addEventListener('DOMContentLoaded', function () {
+            // First render with default values
+            render();
+            // Then calculate scores and re-render
+            setTimeout(() => {
+                calculateGTRMP();
+            }, 100);
+        });
+
+
+        function getPerformanceSummary(scores) {
+            let highest = { keys: [], score: -Infinity };
+            let lowest = { keys: [], score: Infinity };
+            for (const key in scores) {
+                if (scores[key] > highest.score) {
+                    highest = { keys: [key], score: scores[key] }; // Reset to the new highest
+                } else if (scores[key] === highest.score) {
+                    highest.keys.push(key); // Add to highest if equal
+                }
+                if (scores[key] < lowest.score) {
+                    lowest = { keys: [key], score: scores[key] }; // Reset to the new lowest
+                } else if (scores[key] === lowest.score) {
+                    lowest.keys.push(key); // Add to lowest if equal
+                }
+            }
+            return { highest, lowest };
+        }
+
+        function renderPerformanceSummary() {
+            const { highest, lowest } = getPerformanceSummary(calculatedScores);
+
+            // Format the keys for display
+            const highestCategories = highest.keys.map(key => key.charAt(0).toUpperCase() + key.slice(1)).join(', ');
+            const lowestCategories = lowest.keys.map(key => key.charAt(0).toUpperCase() + key.slice(1)).join(', ');
+            return `
+        <div class="bg-white p-6 rounded-lg shadow-lg">
+            <h3 class="text-lg font-semibold mb-4">Performance Summary</h3>
+            <div class="space-y-3">
+                <div class="text-center p-3 bg-green-50 rounded-lg">
+                    <div class="text-lg font-bold text-green-600">${highestCategories}</div>
+                    <div class="text-xs text-gray-600">Strongest Area: ${highest.score.toFixed(1)} points</div>
+                </div>
+                <div class="text-center p-3 bg-yellow-50 rounded-lg">
+                    <div class="text-lg font-bold text-yellow-600">${lowestCategories}</div>
+                    <div class="text-xs text-gray-600">Growth Opportunity: ${lowest.score.toFixed(1)} points</div>
+                </div>
+            </div>
+        </div>
+    `;
+        }
+    </script>
+    <script>
+        // Add this at the top of your script
+        let userGoals = {};
+
+        async function fetchGoals() {
+            const res = await fetch('/api/goals');
+            if (res.ok) {
+                userGoals = await res.json();
+            }
+        }
+        function showAddGoalForm(areaKey) {
+            document.getElementById(`${areaKey}-goal-form`).classList.remove('hidden');
+        }
+
+        async function addGoal(areaKey) {
+            const targetScore = parseFloat(document.getElementById(`${areaKey}-target`).value);
+            const actionItems = document.getElementById(`${areaKey}-actions`).value.split(',').map(item => item.trim());
+
+            if (isNaN(targetScore) || targetScore < 0 || targetScore > 10) {
+                alert('Please enter a valid target score between 0 and 10.');
+                return;
+            }
+
+            // Save to backend
+            await fetch('/api/goals', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ area: areaKey, targetScore, actionItems })
+            });
+
+            await fetchGoals();
+            render();
+        }
+
+        async function saveGoal(areaKey) {
+            const targetScore = parseFloat(document.getElementById(`${areaKey}-target`).value);
+            const actionItems = document.getElementById(`${areaKey}-actions`).value.split(',').map(item => item.trim());
+            if (isNaN(targetScore) || targetScore < 0 || targetScore > 10) {
+                alert('Please enter a valid target score between 0 and 10.');
+                return;
+            }
+            // Update in backend
+            await fetch('/api/goals', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ area: areaKey, targetScore, actionItems })
+            });
+
+            await fetchGoals();
+            state.editingGoalArea = null;
+            render();
+        }
+
+        function toggleEditGoal(areaKey) {
+            state.editingGoalArea = areaKey;
+            render();
+        }
+
+        //     function renderAddGoalForm(areaKey) {
+        //         return `
+        //     <div id="${areaKey}-goal-form" class="hidden">
+        //         <h4 class="font-medium text-gray-700 mb-2">Add Goal:</h4>
+        //         <input type="number" id="${areaKey}-target" placeholder="Target Score (out of 10)" class="border rounded p-2 mb-2 w-full" min="0" max="10" />
+        //         <textarea id="${areaKey}-actions" placeholder="Action Items (comma separated)" class="border rounded p-2 mb-2 w-full"></textarea>
+        //         <button id="${areaKey}-goal-save-btn" onclick="addGoal('${areaKey}')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">Add Goal</button>
+        //     </div>
+        // `;
+        //     }
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            await fetchGoals();
+            render();
+        });
+
+
+    </script>
+</body>
+
+</html>

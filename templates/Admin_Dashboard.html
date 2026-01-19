@@ -1,0 +1,3724 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        /* Basic reset and styling */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar styles */
+        .sidebar {
+            width: 250px;
+            background-color: #2f4050;
+            color: white;
+            padding: 20px;
+            height: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            transition: all 0.3s;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .sidebar ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .sidebar ul li {
+            margin: 15px 0;
+        }
+
+        .sidebar ul li a {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            display: block;
+            padding: 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .sidebar ul li a:hover {
+            background-color: #1f2b34;
+        }
+
+        .logout {
+            background-color: #dc3545;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 30px;
+            cursor: pointer;
+        }
+
+        .logout:hover {
+            background-color: #c82333;
+        }
+
+        /* Main content area */
+        .main-content {
+            margin-left: 350px;
+            padding: 20px;
+            width: 100%;
+            display: none;
+        }
+
+        .main-content.active {
+            display: block;
+        }
+
+        /* Dropdown style */
+        .school-dropdown {
+            margin-top: 15px;
+            padding: 8px;
+            border-radius: 6px;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        /* Flash message styles */
+        .flash-messages {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        .alert {
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .alert-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .alert-error {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        /* Table styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #2f4050;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* KRA Section Styling */
+        .kra-section {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .kra-section h2 {
+            color: #2f4050;
+            border-bottom: 2px solid #2f4050;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .kra-item {
+            display: flex;
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .kra-item-header {
+            font-weight: bold;
+            width: 30%;
+            color: #2f4050;
+        }
+
+        .kra-item-content {
+            width: 70%;
+        }
+
+        .kra-progress {
+            margin-top: 10px;
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .kra-progress-bar {
+            height: 100%;
+            background-color: #28a745;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            line-height: 20px;
+        }
+
+        .kra-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+
+        .kra-btn {
+            padding: 8px 15px;
+            margin-left: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .kra-btn-view {
+            background-color: #2f4050;
+            color: white;
+        }
+
+        .kra-btn-edit {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        /* Responsive styles */
+        @media screen and (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: static;
+                height: auto;
+                padding: 10px;
+            }
+
+            .sidebar ul {
+                display: flex;
+                justify-content: space-around;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .kra-item {
+                flex-direction: column;
+            }
+
+            .kra-item-header,
+            .kra-item-content {
+                width: 100%;
+            }
+        }
+
+        .sidebar ul li a.active {
+            background-color: #1abc9c;
+            /* Highlight color */
+            font-weight: bold;
+        }
+
+        .download-section {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .download-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        #download-school-select {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            flex-grow: 1;
+        }
+
+        .download-btn {
+            background-color: #2f4050;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .download-btn:hover {
+            background-color: #1abc9c;
+        }
+
+        .gtrmp-dashboard {
+            background-color: #f8fafc;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .gtrmp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        .gtrmp-header h1 {
+            color: #2d3748;
+            font-size: 2rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .faculty-count-badge {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            font-size: 0.875rem;
+            color: #4a5568;
+        }
+
+        /* Grid Layout for Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin: 0 0 8px 0;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 8px 0;
+            line-height: 1;
+        }
+
+        .stat-value.blue {
+            color: #3182ce;
+        }
+
+        .stat-value.green {
+            color: #38a169;
+        }
+
+        .stat-value.purple {
+            color: #805ad5;
+        }
+
+        .stat-value.orange {
+            color: #dd6b20;
+        }
+
+        .stat-subtitle {
+            font-size: 0.75rem;
+            color: #718096;
+            margin: 0;
+        }
+
+        /* Faculty Table Container */
+        .faculty-overview {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-top: 30px;
+        }
+
+        .table-header {
+            padding: 24px;
+            border-bottom: 1px solid #e2e8f0;
+            background-color: #f7fafc;
+        }
+
+        .table-header h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        /* Custom Table Styles */
+        .faculty-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .faculty-table thead th {
+            background-color: #f7fafc;
+            padding: 12px 24px;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #4a5568;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .faculty-table tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            transition: background-color 0.2s;
+        }
+
+        .faculty-table tbody tr:hover {
+            background-color: #f7fafc;
+        }
+
+        .faculty-table tbody td {
+            padding: 16px 24px;
+            vertical-align: middle;
+            font-size: 0.875rem;
+        }
+
+        /* Faculty Profile Cell */
+        .faculty-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .faculty-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+
+        .faculty-avatar.blue {
+            background-color: #3182ce;
+        }
+
+        .faculty-avatar.green {
+            background-color: #38a169;
+        }
+
+        .faculty-avatar.purple {
+            background-color: #805ad5;
+        }
+
+        .faculty-info h4 {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #2d3748;
+            margin: 0 0 2px 0;
+        }
+
+        .faculty-info p {
+            font-size: 0.875rem;
+            color: #718096;
+            margin: 0;
+        }
+
+        /* Score Display */
+        .score-display .score-value {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .progress-bar {
+            width: 80px;
+            height: 8px;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 4px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.green {
+            background-color: #38a169;
+        }
+
+        .progress-fill.yellow {
+            background-color: #d69e2e;
+        }
+
+        .score-type {
+            font-size: 0.75rem;
+            color: #718096;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 9999px;
+        }
+
+        .status-badge.excellent {
+            background-color: #c6f6d5;
+            color: #276749;
+        }
+
+        .status-badge.good {
+            background-color: #faf089;
+            color: #744210;
+        }
+
+        /* T-R-G-M-P Scores */
+        .trgmp-scores {
+            font-family: 'Courier New', monospace;
+            color: #2d3748;
+        }
+
+        /* Override existing table styles for GTRMP section */
+        #gtrmp-dashboard table {
+            margin: 0;
+            box-shadow: none;
+            border-collapse: collapse;
+        }
+
+        #gtrmp-dashboard th,
+        #gtrmp-dashboard td {
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        #gtrmp-dashboard th {
+            background-color: #f7fafc;
+            color: #4a5568;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.75rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gtrmp-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .faculty-table tbody td {
+                padding: 12px 16px;
+                font-size: 0.75rem;
+            }
+
+            .faculty-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 0.75rem;
+                margin-right: 12px;
+            }
+        }
+
+        .status-badge.needs-improvement {
+            background-color: #fed7d7;
+            color: #9b2c2c;
+        }
+
+        .faculty-avatar {
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Modal styles for detailed views */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 2% auto;
+            padding: 20px;
+            border: none;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .detail-section {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+
+        .detail-section h3 {
+            color: #2f4050;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #2f4050;
+            padding-bottom: 5px;
+        }
+
+        .assessment-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #2f4050;
+        }
+
+        .assessment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .assessment-date {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .assessment-score {
+            font-weight: bold;
+            color: #2f4050;
+            font-size: 1.1em;
+        }
+
+        .assessment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        .detail-value {
+            color: #333;
+            margin-top: 2px;
+        }
+
+        .view-details-btn {
+            background-color: #17a2b8;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: background-color 0.3s;
+        }
+
+        .view-details-btn:hover {
+            background-color: #138496;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .assessment-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+            margin-bottom: 28px;
+            padding: 24px 28px;
+            border-left: 5px solid #3182ce;
+            transition: box-shadow 0.2s;
+        }
+
+        .assessment-card:not(:last-child) {
+            margin-bottom: 32px;
+        }
+
+        .assessment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .assessment-title {
+            font-size: 1.1em;
+            color: #2f4050;
+        }
+
+        .assessment-date {
+            font-size: 0.95em;
+            color: #888;
+            margin-left: 12px;
+        }
+
+        .assessment-score {
+            font-size: 1.1em;
+            color: #3182ce;
+            font-weight: 600;
+        }
+
+        .assessment-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px 32px;
+            margin-top: 18px;
+        }
+
+        .detail-item {
+            background: #f8fafc;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 0;
+            box-shadow: 0 1px 2px rgba(44, 62, 80, 0.04);
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #2f4050;
+            font-size: 0.98em;
+            margin-bottom: 2px;
+        }
+
+        .detail-value {
+            color: #444;
+            font-size: 1em;
+            margin-top: 2px;
+            word-break: break-word;
+        }
+
+        .kra-btn {
+            padding: 8px 15px;
+            margin-left: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .download-btn-small {
+            background-color: #17a2b8;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            margin-left: 5px;
+        }
+
+        .download-btn-small:hover {
+            background-color: #138496;
+        }
+
+        .individual-download-section {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .year-select {
+            padding: 4px;
+            border-radius: 3px;
+            border: 1px solid #ddd;
+            font-size: 11px;
+            min-width: 100px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Admin Dashboard</h2>
+        <ul>
+            <li><a href="javascript:void(0);" onclick="showSection('dean')">Dean</a></li>
+            <li><a href="javascript:void(0);" onclick="showSection('associate-dean')">Vice Dean</a></li>
+            <li><a href="javascript:void(0);" onclick="showSection('teaching')">Teaching</a></li>
+            <li><a href="javascript:void(0);" onclick="showSection('non-teaching')">Non-Teaching</a></li>
+            <li><a href="javascript:void(0);" onclick="showSection('gtrmp-dashboard')">GTRMP Dashboard</a></li>
+            <li><a href="javascript:void(0);" onclick="showSection('reviewer-dashboard')">Reviewer Dashboard</a></li>
+            <li><a href="javascript:void(0);" onclick="showSection('reviewed-users-dashboard')">Reviewed Users</a></li>
+            <li><a href="javascript:void(0);" onclick="showSection('student-feedback-dashboard')">Student Feedback</a>
+            <li><a href="javascript:void(0);" onclick="showSection('self-assessment-dashboard')">Self Assessment</a>
+            </li>
+            </li>
+        </ul>
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a> <!-- Logout link -->
+    </div>
+
+    <!-- Main content for Dean Section -->
+    <div class="main-content" id="dean">
+        <h1>Welcome to the Dean Section</h1>
+        <p>Details about the Dean's responsibilities.</p>
+        <!-- School Dropdown -->
+        <select class="school-dropdown" onchange="filterBySchool('dean')">
+            <option value="All">All</option>
+            <option value="SOB">SOB</option>
+            <option value="SOT">SOT</option>
+            <option value="SOLAH">SOLAH</option>
+            <option value="SOAD">SOAD</option>
+            <option value="SOAP">SOAP</option>
+            <option value="SOL">SOL</option>
+            <option value="SOS">SOS</option>
+            <option value="AIRC">AIRC</option>
+        </select>
+
+        <div class="download-section">
+            <h3>Download Reports</h3>
+            <p>Download all reports for a specific school in a single ZIP file.</p>
+            <div class="download-actions">
+                <select id="download-school-select-dean">
+                    <option value="All">All</option>
+                    <option value="SOB">SOB</option>
+                    <option value="SOT">SOT</option>
+                    <option value="SOLAH">SOLAH</option>
+                    <option value="SOAD">SOAD</option>
+                    <option value="SOAP">SOAP</option>
+                    <option value="SOL">SOL</option>
+                    <option value="SOS">SOS</option>
+                    <option value="AIRC">AIRC</option>
+                    <!-- Add other schools as needed -->
+                </select>
+                <select id="download-academic-year-select">
+                    <!-- This will be populated dynamically -->
+                </select>
+                <button onclick="downloadSchoolReports('dean')" class="download-btn">Download Reports</button>
+            </div>
+        </div>
+
+        <h1>Dean Section</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Name</th>
+                    <th>School</th>
+                    <th>Date of Joining</th>
+                    <th>Action</th>
+                    <th>Assign Reviewer</th>
+                    <th>User Management</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dean in deans %}
+                {% if dean[5] == 'Dean' %}
+                <tr data-school="{{ dean[6] }}">
+                    <td>{{ dean[1] }}</td> <!-- Email -->
+                    <td>{{ dean[7] }}</td> <!-- ADname -->
+                    <td>{{ dean[6] }}</td> <!-- School -->
+                    <td>{{ dean[3] }}</td> <!-- Date of Joining -->
+                    <td><a
+                            href="{{ url_for('view_details', email=dean[1], school=dean[6], category=dean[5]) }}">View</a>
+
+                        <div class="individual-download-section">
+                            <select class="year-select" id="year-dean-{{ loop.index }}">
+                                <!-- This will be populated dynamically -->
+                            </select>
+                            <button
+                                onclick="downloadIndividualReport('{{ dean[1] }}', '{{ dean[6] }}', '{{ dean[5] }}', 'year-dean-{{ loop.index }}')"
+                                class="download-btn-small">
+                                📊 Excel Report
+                            </button>
+                        </div>
+                    </td>
+                    <td>
+                        {% if dean[8] == 'Reviewer' %}
+                        <form action="{{ url_for('remove_reviewer', email=dean[1], school=dean[6], category=dean[5]) }}"
+                            method="post" style="display:inline;">
+                            <button type="submit" class="kra-btn kra-btn-edit"
+                                style="background:#dc3545;color:white;">Remove Reviewer</button>
+                        </form>
+                        {% else %}
+                        <form action="{{ url_for('assign_reviewer', email=dean[1], school=dean[6], category=dean[5]) }}"
+                            method="post" style="display:inline;">
+                            <button type="submit" class="kra-btn kra-btn-edit">Assign as Reviewer</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Edit Button -->
+                        <button onclick="openEditModal('{{ dean[1] }}', '{{ dean[6] }}', 'Dean')"
+                            class="kra-btn kra-btn-edit" style="background:#28a745;color:white;margin-right:5px;">
+                            ✏️
+                        </button>
+                        <!-- Delete Button -->
+                        <button onclick="confirmDelete('{{ dean[1] }}', '{{ dean[6] }}', 'Dean', '{{ dean[7] }}')"
+                            class="kra-btn kra-btn-edit" style="background:#dc3545;color:white;">
+                            🗑️
+                        </button>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Main content for Vice Dean Section -->
+    <div class="main-content" id="associate-dean">
+        <h1>Welcome to the Vice Dean Section</h1>
+        <p>Details about the Vice Dean's responsibilities.</p>
+        <!-- School Dropdown -->
+        <select class="school-dropdown" onchange="filterBySchool('associate-dean')">
+            <option value="All">All</option>
+            <option value="SOB">SOB</option>
+            <option value="SOT">SOT</option>
+            <option value="SOLAH">SOLAH</option>
+            <option value="SOAD">SOAD</option>
+            <option value="SOAP">SOAP</option>
+            <option value="SOL">SOL</option>
+            <option value="SOS">SOS</option>
+            <option value="AIRC">AIRC</option>
+        </select>
+
+        <div class="download-section">
+            <h3>Download Reports</h3>
+            <p>Download all reports for a specific school in a single ZIP file.</p>
+            <div class="download-actions">
+                <select id="download-school-select-ad">
+                    <option value="All">All</option>
+                    <option value="SOB">SOB</option>
+                    <option value="SOT">SOT</option>
+                    <option value="SOLAH">SOLAH</option>
+                    <option value="SOAD">SOAD</option>
+                    <option value="SOAP">SOAP</option>
+                    <option value="SOL">SOL</option>
+                    <option value="SOS">SOS</option>
+                    <option value="AIRC">AIRC</option>
+                    <!-- Add other schools as needed -->
+                </select>
+                <select id="download-academic-year-select-ad">
+                    <!-- This will be populated dynamically -->
+                </select>
+
+                <button onclick="downloadSchoolReports('associate-dean')" class="download-btn">Download Reports</button>
+            </div>
+        </div>
+        <h1>Vice Dean Section</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Name</th>
+                    <th>School</th>
+                    <th>Date of Joining</th>
+                    <th>Action</th>
+                    <th>Assign Reviewer</th>
+                    <th>User Management</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dean in deans %}
+                {% if dean[5] == 'Vice Dean' %}
+                <tr data-school="{{ dean[6] }}">
+                    <td>{{ dean[1] }}</td> <!-- Email -->
+                    <td>{{ dean[7] }}</td> <!-- ADname -->
+                    <td>{{ dean[6] }}</td> <!-- School -->
+                    <td>{{ dean[3] }}</td> <!-- Date of Joining -->
+                    <td><a
+                            href="{{ url_for('view_details', email=dean[1], school=dean[6], category=dean[5]) }}">View</a>
+
+                        <div class="individual-download-section">
+                            <select class="year-select" id="year-assoc-dean-{{ loop.index }}">
+                                <!-- This will be populated dynamically -->
+                            </select>
+
+                            <button
+                                onclick="downloadIndividualReport('{{ dean[1] }}', '{{ dean[6] }}', '{{ dean[5] }}', 'year-assoc-dean-{{ loop.index }}')"
+                                class="download-btn-small">
+                                📊 Excel Report
+                            </button>
+                        </div>
+                    </td>
+                    <td>
+                        {% if dean[8] == 'Reviewer' %}
+                        <form action="{{ url_for('remove_reviewer', email=dean[1], school=dean[6], category=dean[5]) }}"
+                            method="post" style="display:inline;">
+                            <button type="submit" class="kra-btn kra-btn-edit"
+                                style="background:#dc3545;color:white;">Remove Reviewer</button>
+                        </form>
+                        {% else %}
+                        <form action="{{ url_for('assign_reviewer', email=dean[1], school=dean[6], category=dean[5]) }}"
+                            method="post" style="display:inline;">
+                            <button type="submit" class="kra-btn kra-btn-edit">Assign as Reviewer</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Edit Button -->
+                        <button onclick="openEditModal('{{ dean[1] }}', '{{ dean[6] }}', 'Vice Dean')"
+                            class="kra-btn kra-btn-edit" style="background:#28a745;color:white;margin-right:5px;">
+                            ✏️
+                        </button>
+                        <!-- Delete Button -->
+                        <button onclick="confirmDelete('{{ dean[1] }}', '{{ dean[6] }}', 'Vice Dean', '{{ dean[7] }}')"
+                            class="kra-btn kra-btn-edit" style="background:#dc3545;color:white;">
+                            🗑️
+                        </button>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Main content for Teaching Section -->
+    <div class="main-content" id="teaching">
+        <h1>Welcome to the Teaching Section</h1>
+        <p>Details about the Teaching responsibilities.</p>
+        <!-- School Dropdown -->
+        <select class="school-dropdown" onchange="filterBySchool('teaching')">
+            <option value="All">All</option>
+            <option value="SOB">SOB</option>
+            <option value="SOT">SOT</option>
+            <option value="SOLAH">SOLAH</option>
+            <option value="SOAD">SOAD</option>
+            <option value="SOAP">SOAP</option>
+            <option value="SOL">SOL</option>
+            <option value="SOS">SOS</option>
+            <option value="AIRC">AIRC</option>
+        </select>
+
+        <div class="download-section">
+            <h3>Download Reports</h3>
+            <p>Download all reports for a specific school in a single ZIP file.</p>
+            <div class="download-actions">
+                <select id="download-school-select-teaching">
+                    <option value="All">All</option>
+                    <option value="SOB">SOB</option>
+                    <option value="SOT">SOT</option>
+                    <option value="SOLAH">SOLAH</option>
+                    <option value="SOAD">SOAD</option>
+                    <option value="SOAP">SOAP</option>
+                    <option value="SOL">SOL</option>
+                    <option value="SOS">SOS</option>
+                    <option value="AIRC">AIRC</option>
+                    <!-- Add other schools as needed -->
+                </select>
+                <select id="download-academic-year-select-teaching">
+                    <!-- This will be populated dynamically -->
+                </select>
+                <button onclick="downloadSchoolReports('teaching')" class="download-btn">Download Reports</button>
+            </div>
+        </div>
+        <h1>Teaching Section</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Name</th>
+                    <th>School</th>
+                    <th>Date of Joining</th>
+                    <th>Action</th>
+                    <th>Assign Reviewer</th>
+                    <th>User Management</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in employees %}
+                {% if employee[6] == 'teaching' %}
+                <tr data-school="{{ employee[5] }}">
+                    <td>{{ employee[1] }}</td> <!-- Email -->
+                    <td>{{ employee[7] }}</td> <!-- Name -->
+                    <td>{{ employee[5] }}</td> <!-- School -->
+                    <td>{{ employee[3] }}</td> <!-- Date of Joining -->
+                    <td><a
+                            href="{{ url_for('view_details', email=employee[1], school=employee[5], category=employee[6]) }}">View</a>
+
+                        <div class="individual-download-section">
+                            <select class="year-select" id="year-teaching-{{ loop.index }}">
+                                <!-- This will be populated dynamically -->
+                            </select>
+
+                            <button
+                                onclick="downloadIndividualReport('{{ employee[1] }}', '{{ employee[5] }}', '{{ employee[6] }}', 'year-teaching-{{ loop.index }}')"
+                                class="download-btn-small">
+                                📊 Excel Report
+                            </button>
+                        </div>
+
+                    </td>
+                    <td>
+                        {% if employee[8] == 'Reviewer' %}
+                        <form
+                            action="{{ url_for('remove_reviewer', email=employee[1], school=employee[5], category=employee[6]) }}"
+                            method="post" style="display:inline;">
+                            <button type="submit" class="kra-btn kra-btn-edit"
+                                style="background:#dc3545;color:white;">Remove Reviewer</button>
+                        </form>
+                        {% else %}
+                        <form
+                            action="{{ url_for('assign_reviewer', email=employee[1], school=employee[5], category=employee[6]) }}"
+                            method="post" style="display:inline;">
+                            <button type="submit" class="kra-btn kra-btn-edit">Assign as Reviewer</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Edit Button -->
+                        <button onclick="openEditModal('{{ employee[1] }}', '{{ employee[5] }}', 'teaching')"
+                            class="kra-btn kra-btn-edit" style="background:#28a745;color:white;margin-right:5px;">
+                            ✏️
+                        </button>
+                        <!-- Delete Button -->
+                        <button
+                            onclick="confirmDelete('{{ employee[1] }}', '{{ employee[5] }}', 'teaching', '{{ employee[7] }}')"
+                            class="kra-btn kra-btn-edit" style="background:#dc3545;color:white;">
+                            🗑️
+                        </button>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Main content for Non-Teaching Section -->
+    <div class="main-content" id="non-teaching">
+        <h1>Welcome to the Non-Teaching Section</h1>
+        <p>Details about the Non-Teaching responsibilities.</p>
+        <!-- School Dropdown -->
+        <select class="school-dropdown" onchange="filterBySchool('non-teaching')">
+            <option value="All">All</option>
+            <option value="SOB">SOB</option>
+            <option value="SOT">SOT</option>
+            <option value="SOLAH">SOLAH</option>
+            <option value="SOAD">SOAD</option>
+            <option value="SOAP">SOAP</option>
+            <option value="SOL">SOL</option>
+            <option value="SOS">SOS</option>
+            <option value="AIRC">AIRC</option>
+        </select>
+
+        <div class="download-section">
+            <h3>Download Reports</h3>
+            <p>Download all reports for a specific school in a single ZIP file.</p>
+            <div class="download-actions">
+                <select id="download-school-select-non-teaching">
+                    <option value="All">All</option>
+                    <option value="SOB">SOB</option>
+                    <option value="SOT">SOT</option>
+                    <option value="SOLAH">SOLAH</option>
+                    <option value="SOAD">SOAD</option>
+                    <option value="SOAP">SOAP</option>
+                    <option value="SOL">SOL</option>
+                    <option value="SOS">SOS</option>
+                    <option value="AIRC">AIRC</option>
+                    <!-- Add other schools as needed -->
+                </select>
+                <select id="download-academic-year-select-non-teaching">
+                    <!-- This will be populated dynamically -->
+                </select>
+                <button onclick="downloadSchoolReports('non-teaching')" class="download-btn">Download Reports</button>
+            </div>
+        </div>
+        <h1>Non-Teaching Section</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Name</th>
+                    <th>School</th>
+                    <th>Date of Joining</th>
+                    <th>Action</th>
+                    <th>User Management</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in employees %}
+                {% if employee[6] == 'non-teaching' %}
+                <tr data-school="{{ employee[5] }}">
+                    <td>{{ employee[1] }}</td> <!-- Email -->
+                    <td>{{ employee[7] }}</td> <!-- Name -->
+                    <td>{{ employee[5] }}</td> <!-- School -->
+                    <td>{{ employee[3] }}</td> <!-- Date of Joining -->
+                    <td><a
+                            href="{{ url_for('view_details', email=employee[1], school=employee[5], category=employee[6]) }}">View</a>
+
+                        <div class="individual-download-section">
+                            <select class="year-select" id="year-non-teaching-{{ loop.index }}">
+                                <!-- This will be populated dynamically -->
+                            </select>
+                            <button
+                                onclick="downloadIndividualReport('{{ employee[1] }}', '{{ employee[5] }}', '{{ employee[6] }}', 'year-non-teaching-{{ loop.index }}')"
+                                class="download-btn-small">
+                                📊 Excel Report
+                            </button>
+                        </div>
+
+                    </td>
+                    <td>
+                        <!-- Edit Button -->
+                        <button onclick="openEditModal('{{ employee[1] }}', '{{ employee[5] }}', 'non-teaching')"
+                            class="kra-btn kra-btn-edit" style="background:#28a745;color:white;margin-right:5px;">
+                            ✏️
+                        </button>
+                        <!-- Delete Button -->
+                        <button
+                            onclick="confirmDelete('{{ employee[1] }}', '{{ employee[5] }}', 'non-teaching', '{{ employee[7] }}')"
+                            class="kra-btn kra-btn-edit" style="background:#dc3545;color:white;">
+                            🗑️
+                        </button>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Add Edit User Modal -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2 id="editModalTitle">Edit User</h2>
+
+            <form id="editUserForm">
+                <div style="margin-bottom: 15px;">
+                    <label for="editEmail" style="font-weight: 600;">Email:</label>
+                    <input type="email" id="editEmail" name="email" readonly
+                        style="background-color: #f0f0f0; width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <label for="editSchool" style="font-weight: 600;">School:</label>
+                    <select id="editSchool" name="school" disabled
+                        style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="SOB">SOB</option>
+                        <option value="SOT">SOT</option>
+                        <option value="SOLAH">SOLAH</option>
+                        <option value="SOAD">SOAD</option>
+                        <option value="SOAP">SOAP</option>
+                        <option value="SOL">SOL</option>
+                        <option value="SOS">SOS</option>
+                        <option value="AIRC">AIRC</option>
+                    </select>
+                </div>
+
+
+                <div style="margin-bottom: 15px;">
+                    <label for="editName" style="font-weight: 600;">Name:</label>
+                    <input type="text" id="editName" name="name" required
+                        style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <label for="editEmployeeId" style="font-weight: 600;">Employee ID:</label>
+                    <input type="text" id="editEmployeeId" name="employee_id" required
+                        style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <label for="editDateOfJoining" style="font-weight: 600;">Date of Joining:</label>
+                    <input type="date" id="editDateOfJoining" name="date_of_joining" required
+                        style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+
+                <div id="editCategoryDiv" style="margin-bottom: 15px;">
+                    <label for="editCategory" style="font-weight: 600;">Category:</label>
+                    <select id="editCategory" name="category"
+                        style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="teaching">Teaching</option>
+                        <option value="non-teaching">Non-Teaching</option>
+                        <option value="Dean">Dean</option>
+                        <option value="Vice Dean">Vice Dean</option>
+                    </select>
+                </div>
+
+                <!-- <div style="margin-bottom: 15px;">
+                    <label for="editPassword" style="font-weight: 600;">New Password (leave blank to keep
+                        current):</label>
+                    <input type="password" id="editPassword" name="password"
+                        style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div> -->
+
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" onclick="closeEditModal()"
+                        style="padding: 10px 20px; margin-right: 10px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Update the GTRMP Dashboard section (around line 900) -->
+    <div class="main-content gtrmp-dashboard" id="gtrmp-dashboard">
+        <div class="gtrmp-header">
+            <h1>GTRMP Dashboard</h1>
+            <div class="faculty-count-badge">
+                <span>📊 <span id="faculty-count">{{ total_faculty or 0 }}</span> Faculty Members</span>
+            </div>
+        </div>
+
+        <!-- School Filter Dropdown -->
+        <div
+            style="margin-bottom: 20px; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+            <label for="gtrmp-filter-school" style="font-weight: 600; margin-right: 10px;">Filter by School:</label>
+            <select id="gtrmp-filter-school" class="school-dropdown" onchange="filterGTRMPBySchool()"
+                style="width: 200px; display: inline-block;">
+                <option value="All">All Schools</option>
+                <option value="SOB">SOB</option>
+                <option value="SOT">SOT</option>
+                <option value="SOLAH">SOLAH</option>
+                <option value="SOAD">SOAD</option>
+                <option value="SOAP">SOAP</option>
+                <option value="SOL">SOL</option>
+                <option value="SOS">SOS</option>
+                <option value="AIRC">AIRC</option>
+            </select>
+            <div>
+                <label for="gtrmp-filter-academic-year" style="font-weight: 600; margin-right: 10px;">Academic
+                    Year:</label>
+                <select id="gtrmp-filter-academic-year" class="school-dropdown" onchange="filterGTRMPByAcademicYear()"
+                    style="width: 150px; display: inline-block;">
+                    <!-- This will be populated dynamically -->
+                </select>
+            </div>
+        </div>
+
+        <!-- <div class="download-section">
+            <h3>Download GTRMP Reports</h3>
+            <p>Download compiled GTRMP reports for each school.</p>
+            <div class="download-actions">
+                <select id="gtrmp-school-select">
+                    <option value="All">All Schools</option>
+                    <option value="SOB">School of Business</option>
+                    <option value="SOT">School of Technology</option>
+                    <option value="AIRC">AI Research Centre</option>
+                </select>
+                <button onclick="downloadGTRMPReports()" class="download-btn">Download GTRMP Report</button>
+            </div>
+        </div> -->
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Faculty</h3>
+                <div class="stat-value blue" id="total-faculty-stat">{{ total_faculty or 0 }}</div>
+            </div>
+            <!-- <div class="stat-card">
+                <h3>Average Score</h3>
+                <div class="stat-value green" id="average-score-stat">
+                    {% if gtrmp_faculty_data %}
+                    {% set total_score = gtrmp_faculty_data|sum(attribute='overall_score') %}
+                    {% set faculty_count = gtrmp_faculty_data|length %}
+                    {{ "%.1f"|format(total_score/faculty_count if faculty_count > 0 else 0) }}
+                    {% else %}
+                    0.0
+                    {% endif %}
+                </div>
+                <p class="stat-subtitle">Data-based evaluation</p>
+            </div> -->
+            <div class="stat-card">
+                <h3>High Performers</h3>
+                <div class="stat-value purple" id="high-performers-stat">
+                    {{ gtrmp_faculty_data|selectattr('overall_score', 'ge', 7.0)|list|length or 0 }}
+                </div>
+                <p class="stat-subtitle">Score ≥ 7.0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Need Support</h3>
+                <div class="stat-value orange" id="need-support-stat">
+                    {{ gtrmp_faculty_data|selectattr('overall_score', 'lt', 4.0)|list|length or 0 }}
+                </div>
+                <p class="stat-subtitle">Score < 4.0</p>
+            </div>
+        </div>
+
+        <!-- Faculty List -->
+        <div class="faculty-overview">
+            <div class="table-header">
+                <h3>Faculty Overview - Data-Based Evaluation</h3>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="faculty-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th>Overall Score</th>
+                            <th>T-R-G-M-P</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gtrmp-faculty-tbody">
+                        {% for faculty in gtrmp_faculty_data %}
+                        <tr data-school="{{ faculty.department }}">
+                            <td>
+                                <div class="faculty-profile">
+                                    <div
+                                        class="faculty-avatar {% if loop.index0 % 3 == 0 %}blue{% elif loop.index0 % 3 == 1 %}green{% else %}purple{% endif %}">
+                                        {% set name_parts = faculty.name.split() %}
+                                        {% if name_parts|length >= 2 %}
+                                        {{ name_parts[0][0] }}{{ name_parts[-1][0] }}
+                                        {% else %}
+                                        {{ faculty.name[:2] }}
+                                        {% endif %}
+                                    </div>
+                                    <div class="faculty-info">
+                                        <h4>{{ faculty.name }}</h4>
+                                        <p>{{ faculty.email }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ faculty.department }}</td>
+                            <td>{{ faculty.position }}</td>
+                            <td>
+                                <div class="score-display">
+                                    <div class="score-value">{{ "%.1f"|format(faculty.overall_score) }}/10</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill {% if faculty.overall_score >= 7 %}green{% else %}yellow{% endif %}"
+                                            data-score="{{ faculty.overall_score }}"></div>
+                                    </div>
+                                    <div class="score-type">Data-based</div>
+                                </div>
+                            </td>
+                            <!-- <td class="trgmp-scores">{{ faculty.trgmp_scores }}</td>
+                              -->
+                            <td class="trgmp-scores">
+                                <div style="font-size: 0.875rem; line-height: 1.2;">
+                                    <div><strong>T:</strong> {{ "%.1f"|format(faculty.teaching_score) }}</div>
+                                    <div><strong>R:</strong> {{ "%.1f"|format(faculty.research_score) }}</div>
+                                    <div><strong>G:</strong> {{ "%.1f"|format(faculty.grants_score) }}</div>
+                                    <div><strong>M:</strong> {{ "%.1f"|format(faculty.media_score) }}</div>
+                                    <div><strong>P:</strong> {{ "%.1f"|format(faculty.policy_score) }}</div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if faculty.status == 'Exceptional Leader' %}
+                                <span class="status-badge excellent">{{ faculty.status }}</span>
+                                {% elif faculty.status == 'Distinguished Scholar' %}
+                                <span class="status-badge good">{{ faculty.status }}</span>
+                                {% elif faculty.status == 'Proficient Academic' %}
+                                <span class="status-badge good">{{ faculty.status }}</span>
+                                {% else %}
+                                <span class="status-badge needs-improvement">{{ faculty.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr id="no-data-row">
+                            <td colspan="6" style="text-align: center; padding: 20px;">
+                                No faculty data available
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviewer Dashboard Section -->
+    <div class="main-content gtrmp-dashboard" id="reviewer-dashboard">
+        <div class="gtrmp-header">
+            <h1>Reviewer Dashboard</h1>
+            <div class="faculty-count-badge">
+                <span>👥 <span id="reviewer-count">{{ reviewer_stats.total_reviewers or 0 }}</span> Active
+                    Reviewers</span>
+            </div>
+        </div>
+
+        <!-- School Filter Dropdown -->
+        <div
+            style="margin-bottom: 20px; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+            <label for="reviewer-filter-school" style="font-weight: 600; margin-right: 10px;">Filter by School:</label>
+            <select id="reviewer-filter-school" class="school-dropdown" onchange="filterReviewersBySchool()"
+                style="width: 200px; display: inline-block;">
+                <option value="All">All Schools</option>
+                <option value="SOB">SOB</option>
+                <option value="SOT">SOT</option>
+                <option value="SOLAH">SOLAH</option>
+                <option value="SOAD">SOAD</option>
+                <option value="SOAP">SOAP</option>
+                <option value="SOL">SOL</option>
+                <option value="SOS">SOS</option>
+                <option value="AIRC">AIRC</option>
+            </select>
+            <div>
+                <label for="reviewer-filter-academic-year" style="font-weight: 600; margin-right: 10px;">Academic
+                    Year:</label>
+                <select id="reviewer-filter-academic-year" class="school-dropdown"
+                    onchange="filterReviewersByAcademicYear()" style="width: 150px; display: inline-block;">
+                    <!-- This will be populated dynamically -->
+                </select>
+            </div>
+            <!-- <div class="download-section"
+                style="margin: 20px 0; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+                <h3>Download Reviewer Report</h3>
+                <p>Download comprehensive reviewer assessment report including all faculty assessments and form data.
+                </p>
+                <div class="download-actions" style="display: flex; gap: 10px; margin-top: 15px;">
+                    <select id="reviewer-academic-year-select"
+                        style="padding: 8px; border-radius: 4px; border: 1px solid #ddd; flex-grow: 1;">
+                        {% for year in available_academic_years %}
+                        <option value="{{ year }}" {% if year==current_academic_year %}selected{% endif %}>{{ year }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <button
+                        onclick="window.location.href='/admin/download_all_reviewers_zip?academic_year=' + encodeURIComponent(document.getElementById('reviewer-academic-year-select').value)"
+                        class="download-btn"
+                        style="background-color: #2f4050; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                        📊 Download Excel Report
+                    </button>
+                </div>
+            </div> -->
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Reviewers</h3>
+                <div class="stat-value blue" id="total-reviewers-stat">{{ reviewer_stats.total_reviewers or 0 }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Assessments</h3>
+                <div class="stat-value green" id="weekly-assessments-stat">{{ reviewer_stats.total_weekly_assessments or
+                    0 }}</div>
+                <p class="stat-subtitle">This academic year</p>
+            </div>
+            <div class="stat-card">
+                <h3>Faculty Under Review</h3>
+                <div class="stat-value orange" id="faculty-under-review-stat">{{
+                    reviewer_stats.total_faculty_under_review or 0 }}</div>
+                <p class="stat-subtitle">Active subjects</p>
+            </div>
+        </div>
+
+        <!-- Reviewer List -->
+        <div class="faculty-overview">
+            <div class="table-header">
+                <h3>Reviewer Overview - Assessment Activity</h3>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="faculty-table">
+                    <thead>
+                        <tr>
+                            <th>Reviewer</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th>Assessments</th>
+                            <th>Faculty Reviewed</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reviewer-faculty-tbody">
+                        {% for reviewer in reviewer_data %}
+                        <tr data-school="{{ reviewer.department }}">
+                            <td>
+                                <div class="faculty-profile">
+                                    <div
+                                        class="faculty-avatar {% if loop.index0 % 3 == 0 %}blue{% elif loop.index0 % 3 == 1 %}green{% else %}purple{% endif %}">
+                                        {% set name_parts = reviewer.name.split() %}
+                                        {% if name_parts|length >= 2 %}
+                                        {{ name_parts[0][0] }}{{ name_parts[-1][0] }}
+                                        {% else %}
+                                        {{ reviewer.name[:2] }}
+                                        {% endif %}
+                                    </div>
+                                    <div class="faculty-info">
+                                        <h4>{{ reviewer.name }}</h4>
+                                        <p>{{ reviewer.email }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ reviewer.department }}</td>
+                            <td>{{ reviewer.position }}</td>
+                            <td>
+                                <div class="score-display">
+                                    <div class="score-value">{{ reviewer.weekly_assessments_count }}</div>
+                                    <div class="score-type">This year</div>
+                                </div>
+                            </td>
+                            <td>{{ reviewer.faculty_count }}</td>
+                            <td>
+                                <span
+                                    class="status-badge {% if reviewer.weekly_assessments_count > 0 %}excellent{% else %}needs-improvement{% endif %}">
+                                    {% if reviewer.weekly_assessments_count > 0 %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="view-details-btn" data-email="{{ reviewer.email }}" data-type="reviewer"
+                                    onclick="openReviewerDetailsModal('{{ reviewer.email }}')">
+                                    View Details
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr id="no-reviewer-data-row">
+                            <td colspan="7" style="text-align: center; padding: 20px;">
+                                No reviewer data available
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviewed Users Dashboard Section -->
+    <div class="main-content gtrmp-dashboard" id="reviewed-users-dashboard">
+        <div class="gtrmp-header">
+            <h1>Reviewed Users Dashboard</h1>
+            <div class="faculty-count-badge">
+                <span>📊 <span id="reviewed-users-count">{{ reviewed_user_stats.total_reviewed_users or 0 }}</span>
+                    Users Under Review</span>
+            </div>
+        </div>
+
+        <!-- School Filter Dropdown -->
+        <div
+            style="margin-bottom: 20px; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+            <label for="reviewed-users-filter-school" style="font-weight: 600; margin-right: 10px;">Filter by
+                School:</label>
+            <select id="reviewed-users-filter-school" class="school-dropdown" onchange="filterReviewedUsersBySchool()"
+                style="width: 200px; display: inline-block;">
+                <option value="All">All Schools</option>
+                <option value="SOB">SOB</option>
+                <option value="SOT">SOT</option>
+                <option value="SOLAH">SOLAH</option>
+                <option value="SOAD">SOAD</option>
+                <option value="SOAP">SOAP</option>
+                <option value="SOL">SOL</option>
+                <option value="SOS">SOS</option>
+                <option value="AIRC">AIRC</option>
+            </select>
+            <div>
+                <label for="reviewed-users-filter-academic-year" style="font-weight: 600; margin-right: 10px;">Academic
+                    Year:</label>
+                <select id="reviewed-users-filter-academic-year" class="school-dropdown"
+                    onchange="filterReviewedUsersByAcademicYear()" style="width: 150px; display: inline-block;">
+                    <!-- This will be populated dynamically -->
+                </select>
+            </div>
+            <div class="download-section"
+                style="margin: 20px 0; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+                <h3>Download Review Report</h3>
+                <p>Download comprehensive review report including all assessments received and performance data.</p>
+                <div class="download-actions" style="display: flex; gap: 10px; margin-top: 15px;">
+                    <select id="reviewed-users-download-school-select" style="color:#222;background:#fff;">
+                        <option value="All">All Schools</option>
+                        <option value="SOB">SOB</option>
+                        <option value="SOT">SOT</option>
+                        <option value="SOLAH">SOLAH</option>
+                        <option value="SOAD">SOAD</option>
+                        <option value="SOAP">SOAP</option>
+                        <option value="SOL">SOL</option>
+                        <option value="SOS">SOS</option>
+                        <option value="AIRC">AIRC</option>
+                    </select>
+                    <select id="review-academic-year-select"
+                        style="padding: 8px; border-radius: 4px; border: 1px solid #ddd; flex-grow: 1;">
+                        {% for year in available_academic_years %}
+                        <option value="{{ year }}" {% if year==current_academic_year %}selected{% endif %}>{{ year }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <button onclick="downloadReviewReport()" class="download-btn">
+                        📊 Download Excel Report
+                    </button>
+                </div>
+                <!-- <div class="download-actions" style="display: flex; gap: 10px; margin-top: 15px;">
+                    <select id="review-academic-year-select"
+                        style="padding: 8px; border-radius: 4px; border: 1px solid #ddd; flex-grow: 1;">
+                        {% for year in available_academic_years %}
+                        <option value="{{ year }}" {% if year==current_academic_year %}selected{% endif %}>{{ year }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <button
+                        onclick="window.location.href='/admin/download_all_reviewed_users_zip?academic_year=' + encodeURIComponent(document.getElementById('review-academic-year-select').value)"
+                        class="download-btn"
+                        style="background-color: #2f4050; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                        📊 Download Excel Report
+                    </button>
+                </div> -->
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <div class="stat-value blue" id="total-reviewed-users-stat">
+                    {{ reviewed_user_stats.total_reviewed_users or 0 }}
+                </div>
+                <p class="stat-subtitle">Users under review</p>
+            </div>
+            <div class="stat-card">
+                <h3>Avg Score</h3>
+                <div class="stat-value green" id="avg-weekly-score-stat">
+                    {{ "%.1f"|format(reviewed_user_stats.avg_weekly_score or 0) }}
+                </div>
+                <p class="stat-subtitle">Average of all users</p>
+            </div>
+            <div class="stat-card">
+                <h3>High Performers</h3>
+                <div class="stat-value orange" id="high-performers-reviewed-stat">
+                    {{ reviewed_user_stats.high_performers or 0 }}
+                </div>
+                <p class="stat-subtitle">Score ≥ 8.0</p>
+            </div>
+        </div>
+
+        <!-- Reviewed Users List -->
+        <div class="faculty-overview">
+            <div class="table-header">
+                <h3>Reviewed Users Overview - Performance Metrics</h3>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="faculty-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th>Reviewer</th>
+                            <th>Overall Score</th>
+                            <th>Performance</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reviewed-users-faculty-tbody">
+                        {% for user in reviewed_users_data %}
+                        <tr data-school="{{ user.department }}">
+                            <td>
+                                <div class="faculty-profile">
+                                    <div
+                                        class="faculty-avatar {% if loop.index0 % 3 == 0 %}blue{% elif loop.index0 % 3 == 1 %}green{% else %}purple{% endif %}">
+                                        {% set name_parts = user.name.split() %}
+                                        {% if name_parts|length >= 2 %}
+                                        {{ name_parts[0][0] }}{{ name_parts[-1][0] }}
+                                        {% else %}
+                                        {{ user.name[:2] }}
+                                        {% endif %}
+                                    </div>
+                                    <div class="faculty-info">
+                                        <h4>{{ user.name }}</h4>
+                                        <p>{{ user.email }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ user.department }}</td>
+                            <td>{{ user.position }}</td>
+                            <td>
+                                <div class="faculty-info">
+                                    {% for reviewer in user.reviewers %}
+                                    <div style="margin-bottom: 4px;">
+                                        <h4 style="font-size: 0.825rem; margin: 0;">{{ reviewer.reviewer_name }}</h4>
+                                        <p style="font-size: 0.75rem; color: #718096; margin: 0;">{{
+                                            reviewer.reviewer_email }}</p>
+                                    </div>
+                                    {% if not loop.last %}
+                                    <hr style="margin: 4px 0; border: none; border-top: 1px solid #e2e8f0;">
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="score-display">
+                                    <div class="score-value">{{ "%.1f"|format(user.weekly_avg_score) }}</div>
+                                    <!-- <div class="progress-bar">
+                                        <div class="progress-fill {% if user.weekly_avg_score >= 8 %}green{% else %}yellow{% endif %}"
+                                            data-score="{{ user.weekly_avg_score }}"></div>
+                                    </div> -->
+                                    <div class="score-type">{{ user.weekly_assessments_count }} assessments</div>
+                                </div>
+                            </td>
+                            <td>
+                                {% set overall_avg = user.weekly_avg_score %}
+                                <span
+                                    class="status-badge {% if overall_avg >= 86 %}excellent{% elif overall_avg >= 70 %}good{% elif overall_avg >= 50 %}satisfactory{% else %}needs-improvement{% endif %}">
+                                    {% if overall_avg >= 86 %}Excellent
+                                    {% elif overall_avg >= 70 %}Good
+                                    {% elif overall_avg >= 50 %}Satisfactory
+                                    {% else %}Needs Improvement
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="view-details-btn" data-email="{{ user.email }}" data-type="reviewed"
+                                    onclick="openReviewedUserDetailsModal('{{ user.email }}')">
+                                    View Details
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr id="no-reviewed-users-data-row">
+                            <td colspan="8" style="text-align: center; padding: 20px;">
+                                No reviewed users data available
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Reviewer Details -->
+    <div id="reviewerDetailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('reviewerDetailsModal')">&times;</span>
+            <h2 id="reviewerModalTitle">Reviewer Details</h2>
+
+            <!-- Filter Section -->
+            <div class="modal-filter-section"
+                style="margin-bottom: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+                <h4>Filter Assessments</h4>
+                <div style="display: flex; gap: 15px; margin-top: 10px;">
+                    <div>
+                        <label for="reviewerSubjectFilter" style="font-weight: 600; margin-right: 5px;">Subject
+                            Name:</label>
+                        <select id="reviewerSubjectFilter" class="modal-filter-select"
+                            onchange="filterReviewerAssessments()"
+                            style="padding: 5px; border-radius: 4px; border: 1px solid #ddd;">
+                            <option value="">All Subjects</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="reviewerSubjectCodeFilter" style="font-weight: 600; margin-right: 5px;">Subject
+                            Code:</label>
+                        <select id="reviewerSubjectCodeFilter" class="modal-filter-select"
+                            onchange="filterReviewerAssessments()"
+                            style="padding: 5px; border-radius: 4px; border: 1px solid #ddd;">
+                            <option value="">All Codes</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="reviewerAcademicYearFilter" style="font-weight: 600; margin-right: 5px;">Academic
+                            Year:</label>
+                        <select id="reviewerAcademicYearFilter" class="modal-filter-select"
+                            onchange="filterReviewerAssessments()"
+                            style="padding: 5px; border-radius: 4px; border: 1px solid #ddd;">
+                            <!-- Options will be populated by JS -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="reviewerMonthFilter" style="font-weight: 600; margin-right: 5px;">Month:</label>
+                        <select id="reviewerMonthFilter" class="modal-filter-select"
+                            onchange="filterReviewerAssessments()"
+                            style="padding: 5px; border-radius: 4px; border: 1px solid #ddd;">
+                            <option value="">All Months</option>
+                            <option value="01">January</option>
+                            <option value="02">February</option>
+                            <option value="03">March</option>
+                            <option value="04">April</option>
+                            <option value="05">May</option>
+                            <option value="06">June</option>
+                            <option value="07">July</option>
+                            <option value="08">August</option>
+                            <option value="09">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reviewerModalContent">
+                <div class="loading-spinner"></div> Loading...
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Reviewed User Details -->
+    <div id="reviewedUserDetailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('reviewedUserDetailsModal')">&times;</span>
+            <h2 id="reviewedUserModalTitle">User Review Details</h2>
+
+            <!-- Filter Section -->
+            <div class="modal-filter-section"
+                style="margin-bottom: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+                <h4>Filter Reviews</h4>
+                <div style="display: flex; gap: 15px; margin-top: 10px;">
+                    <div style="display: flex; gap: 15px; margin-top: 10px;">
+                        <div>
+                            <label for="userSubjectFilter" style="font-weight: 600; margin-right: 5px;">Subject
+                                Name:</label>
+                            <select id="userSubjectFilter" class="modal-filter-select" onchange="filterUserReviews()"
+                                style="padding: 5px; border-radius: 4px; border: 1px solid #ddd;">
+                                <option value="">All Subjects</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="userSubjectCodeFilter" style="font-weight: 600; margin-right: 5px;">Subject
+                                Code:</label>
+                            <select id="userSubjectCodeFilter" class="modal-filter-select"
+                                onchange="filterUserReviews()"
+                                style="padding: 5px; border-radius: 4px; border: 1px solid #ddd;">
+                                <option value="">All Codes</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="userAcademicYearFilter" style="font-weight: 600; margin-right: 5px;">Academic
+                                Year:</label>
+                            <select id="userAcademicYearFilter" class="modal-filter-select"
+                                onchange="filterUserReviews()"
+                                style="padding: 5px; border-radius: 4px; border: 1px solid #ddd;">
+                                <!-- Options will be populated by JS -->
+                            </select>
+                        </div>
+                        <!-- Add Month Filter Here -->
+                        <div>
+                            <label for="userMonthFilter" style="font-weight: 600; margin-right: 5px;">Month:</label>
+                            <select id="userMonthFilter" class="modal-filter-select" onchange="filterUserReviews()"
+                                style="padding: 5px; border-radius: 4px; border: 1px solid #ddd;">
+                                <option value="">All Months</option>
+                                <option value="01">January</option>
+                                <option value="02">February</option>
+                                <option value="03">March</option>
+                                <option value="04">April</option>
+                                <option value="05">May</option>
+                                <option value="06">June</option>
+                                <option value="07">July</option>
+                                <option value="08">August</option>
+                                <option value="09">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select>
+                        </div>
+                        <!-- <div>
+                            <button onclick="clearUserFilters()"
+                                style="padding: 6px 12px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">Clear
+                                Filters</button>
+                        </div> -->
+                    </div>
+                </div>
+
+                <div id="reviewedUserModalContent">
+                    <div class="loading-spinner"></div> Loading...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content" id="student-feedback-dashboard">
+        <h1>Student Feedback Dashboard</h1>
+        <p>Overview of student feedback for faculty and subjects.</p>
+        <div style="margin-bottom: 20px;">
+            <label for="feedback-filter-school" style="font-weight: 600; margin-right: 10px;">Filter by School:</label>
+            <select id="feedback-filter-school" class="school-dropdown" onchange="filterFeedbackBySchool()"
+                style="width: 200px;">
+                <option value="All">All Schools</option>
+                <option value="SOB">SOB</option>
+                <option value="SOT">SOT</option>
+                <option value="SOLAH">SOLAH</option>
+                <option value="SOAD">SOAD</option>
+                <option value="SOAP">SOAP</option>
+                <option value="SOL">SOL</option>
+                <option value="SOS">SOS</option>
+                <option value="AIRC">AIRC</option>
+            </select>
+            <label for="feedback-filter-faculty" style="margin-left: 10px;">Faculty:</label>
+            <select id="feedback-filter-faculty" style="width: 180px;padding: 10px;border-radius: 6px;">
+                <option value="All">All Faculty</option>
+            </select>
+
+            <label for="feedback-filter-subject" style="margin-left: 10px;">Subject:</label>
+            <select id="feedback-filter-subject" style="width: 180px;padding: 10px;border-radius: 6px;">
+                <option value="All">All Subjects</option>
+            </select>
+
+            <label for="feedback-filter-code" style="margin-left: 10px;">Code:</label>
+            <select id="feedback-filter-code" style="width: 180px;padding: 10px;border-radius: 6px;">
+                <option value="All">All Codes</option>
+            </select>
+        </div>
+        <div class="download-section">
+            <h3>Download Reports</h3>
+            <p>Download all reports for a specific school in a single ZIP file.</p>
+            <div style="margin-bottom: 20px;">
+                <label for="feedback-academic-year">Academic Year:</label>
+                <select id="feedback-academic-year"></select>
+                <label for="feedback-month">Month:</label>
+                <select id="feedback-month">
+                    <option value="">All Months</option>
+                    <!-- Populate months dynamically -->
+                </select>
+                <label for="feedback-download-school">School:</label>
+                <select id="feedback-download-school" class="school-dropdown">
+                    <option value="All">All Schools</option>
+                    <option value="SOB">SOB</option>
+                    <option value="SOT">SOT</option>
+                    <option value="SOLAH">SOLAH</option>
+                    <option value="SOAD">SOAD</option>
+                    <option value="SOAP">SOAP</option>
+                    <option value="SOL">SOL</option>
+                    <option value="SOS">SOS</option>
+                    <option value="AIRC">AIRC</option>
+                </select>
+                <!-- <button onclick="downloadStudentFeedbackZip()" class="download-btn">Download Feedback ZIP</button> -->
+                <button onclick="downloadStudentFeedbackExcel()" class="download-btn">Download Feedback Excel</button>
+            </div>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="faculty-table">
+                <thead>
+                    <tr>
+                        <th>Faculty Name</th>
+                        <th>School</th>
+                        <th>Subject</th>
+                        <th>Subject Code</th>
+                        <th>Feedback Count</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="student-feedback-tbody">
+                    {% for feedback in student_feedback_data %}
+                    <tr data-school="{{ feedback.school }}">
+                        <td>{{ feedback.faculty_email }}</td>
+                        <td>{{ feedback.school }}</td>
+                        <td>{{ feedback.subject_name }}</td>
+                        <td>{{ feedback.subject_code }}</td>
+                        <td>{{ feedback.count }}</td>
+                        <td>
+                            <!-- <a href="{{ url_for('view_faculty_feedback', faculty_email=feedback.faculty_email, school=feedback.school) }}"
+                                class="kra-btn kra-btn-view">View</a> -->
+                            <a href="{{ url_for('view_faculty_feedback', faculty_email=feedback.faculty_email, school=feedback.school, subject_name=feedback.subject_name, subject_code=feedback.subject_code) }}"
+                                class="kra-btn kra-btn-view">View</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center;">No feedback data available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="main-content" id="self-assessment-dashboard">
+        <h1>Self Assessment Dashboard</h1>
+        <label for="self-assessment-academic-year">Academic Year:</label>
+        <select id="self-assessment-academic-year">
+            {% for year in available_academic_years %}
+            <option value="{{ year }}" {% if year==current_academic_year %}selected{% endif %}>{{ year }}</option>
+            {% endfor %}
+        </select>
+        <label for="self-assessment-school" onchange="filterSelfAssessmentBySchool()">School:</label>
+        <select id="self-assessment-school">
+            <option value="All">All</option>
+            <option value="SOB">SOB</option>
+            <option value="SOT">SOT</option>
+            <option value="SOLAH">SOLAH</option>
+            <option value="SOAD">SOAD</option>
+            <option value="SOAP">SOAP</option>
+            <option value="SOL">SOL</option>
+            <option value="SOS">SOS</option>
+            <option value="AIRC">AIRC</option>
+        </select>
+        <div class="download-section">
+            <h3>Download Reports</h3>
+            <p>Download all reports for a specific school in a single ZIP file.</p>
+            <label for="self-assessment-academic-year-download">Academic Year:</label>
+            <select id="self-assessment-academic-year-download" onchange="refreshSelfAssessmentDashboarddown()">
+                {% for year in available_academic_years %}
+                <option value="{{ year }}" {% if year==current_academic_year %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+            <label for="self-assessment-school-download">School:</label>
+            <select id="self-assessment-school-download" onchange="refreshSelfAssessmentDashboarddown()">
+                <option value="All">All</option>
+                <option value="SOB">SOB</option>
+                <option value="SOT">SOT</option>
+                <option value="SOLAH">SOLAH</option>
+                <option value="SOAD">SOAD</option>
+                <option value="SOAP">SOAP</option>
+                <option value="SOL">SOL</option>
+                <option value="SOS">SOS</option>
+                <option value="AIRC">AIRC</option>
+            </select>
+            <div class="download-actions">
+                <button onclick="downloadSelfAssessmentAll()" class="download-btn">Download</button>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <div class="stat-value blue">{{ self_assessment_stats.total_users }}</div>
+                <p class="stat-subtitle">Users submitted forms</p>
+            </div>
+            <div class="stat-card">
+                <h3>Avg Score</h3>
+                <div class="stat-value green">{{ "%.1f"|format(self_assessment_stats.avg_score) }}</div>
+                <p class="stat-subtitle">Average of all forms</p>
+            </div>
+            <div class="stat-card">
+                <h3>High Performers</h3>
+                <div class="stat-value orange">{{ self_assessment_stats.high_performers }}</div>
+                <p class="stat-subtitle">Score ≥ 8.0</p>
+            </div>
+        </div>
+
+
+
+        <!-- <h2>Monthly Breakdown</h2> -->
+        <!-- {% for month, forms in self_assessment_stats.monthly_data.items() %} -->
+        <!-- <h3>{{ month }}</h3> -->
+        <table class="faculty-table">
+            <thead>
+                <tr>
+                    <th>Faculty Name</th>
+                    <th>School</th>
+                    <th>Subject</th>
+                    <th>Form Submitted Date</th>
+                    <th>Overall Score</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for form in forms %}
+                <tr>
+                    <td>{{ form.faculty_name }}</td>
+                    <td>{{ form.school }}</td>
+                    <td>{{ form.subject_name }}</td>
+                    <td>{{ form.created_at }}</td>
+                    <td>{{ form.overall_score }}</td>
+                    <td>
+                        <button class="view-details-btn"
+                            onclick="openSelfAssessmentDetailsModal('{{ form.reviewer_email }}', '{{ form.school }}')">
+                            View Details
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+                <!-- <tr>
+                    <td colspan="5" style="text-align:right;"><strong>Monthly Average:</strong></td>
+                    <td><strong>{{ "%.1f"|format(forms|map(attribute='overall_score')|sum / (forms|length if
+                            forms|length > 0 else 1)) }}</strong></td>
+                </tr> -->
+            </tbody>
+        </table>
+        <!-- {% endfor %} -->
+    </div>
+
+    <div id="selfAssessmentDetailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('selfAssessmentDetailsModal')">&times;</span>
+            <h2 id="selfAssessmentModalTitle">Self Assessment Details</h2>
+            <!-- Filter Section -->
+            <div class="modal-filter-section">
+                <h4>Filter Self Assessments</h4>
+                <div style="display: flex; gap: 15px; margin-top: 10px;">
+                    <div>
+                        <label for="selfAssessmentSubjectFilter">Subject Name:</label>
+                        <select id="selfAssessmentSubjectFilter" onchange="filterSelfAssessmentForms()">
+                            <option value="">All Subjects</option>
+                            <!-- Populate dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="selfAssessmentCodeFilter">Subject Code:</label>
+                        <select id="selfAssessmentCodeFilter" onchange="filterSelfAssessmentForms()">
+                            <option value="">All Codes</option>
+                            <!-- Populate dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="selfAssessmentAcademicYearFilter">Academic Year:</label>
+                        <select id="selfAssessmentAcademicYearFilter" onchange="filterSelfAssessmentForms()">
+                            <!-- Populate dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="selfAssessmentMonthFilter">Month:</label>
+                        <select id="selfAssessmentMonthFilter" onchange="filterSelfAssessmentForms()">
+                            <option value="">All Months</option>
+                            <option value="01">January</option>
+                            <option value="02">February</option>
+                            <option value="03">March</option>
+                            <option value="04">April</option>
+                            <option value="05">May</option>
+                            <option value="06">June</option>
+                            <option value="07">July</option>
+                            <option value="08">August</option>
+                            <option value="09">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div id="selfAssessmentModalContent">
+                {% if rows and columns %}
+                <table class="faculty-table">
+                    <thead>
+                        <tr>
+                            {% for col in columns %}
+                            <th>{{ col }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                        <tr>
+                            {% for value in row %}
+                            <td>{{ value }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="loading-spinner"></div> Loading...
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <script>
+        function downloadSelfAssessmentAll() {
+            const school = document.getElementById('self-assessment-school-download').value;
+            const academicYear = document.getElementById('self-assessment-academic-year-download').value;
+
+            if (!academicYear) {
+                alert('Please select an academic year');
+                return;
+            }
+
+            // Show loading indicator
+            const button = event.target;
+            const originalText = button.textContent;
+            button.textContent = 'Downloading...';
+            button.disabled = true;
+
+            // Construct download URL
+            const url = `/admin/download_self_assessment_zip?academic_year=${encodeURIComponent(academicYear)}&school=${encodeURIComponent(school)}`;
+
+            // Create temporary link for download
+            const link = document.createElement('a');
+            link.href = url;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            // Reset button after a short delay
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.disabled = false;
+            }, 2000);
+        }
+
+        function refreshSelfAssessmentDashboarddown() {
+            const year = document.getElementById('self-assessment-academic-year-download').value;
+            const school = document.getElementById('self-assessment-school-download').value;
+
+            // You can add any refresh logic here if needed
+            console.log(`Filters updated: Year=${year}, School=${school}`);
+        }
+
+        function filterSelfAssessmentBySchool() {
+            const selectedSchool = document.getElementById('self-assessment-school').value;
+
+            // Make AJAX call to get filtered stats
+            fetch(`/api/self_assessment_stats?school=${encodeURIComponent(selectedSchool)}`)
+                .then(response => response.json())
+                .then(data => {
+                    // Update the stats displays
+                    document.getElementById('self-assessment-total-users').textContent = data.total_users;
+                    document.getElementById('self-assessment-avg-score').textContent = data.avg_score.toFixed(1);
+                    document.getElementById('self-assessment-high-performers').textContent = data.high_performers;
+
+                    // Filter the table rows
+                    filterSelfAssessmentTable();
+                })
+                .catch(error => {
+                    console.error('Error fetching self-assessment stats:', error);
+                });
+        }
+
+        function filterSelfAssessmentTable() {
+            const selectedSchool = document.getElementById('self-assessment-school').value;
+            const rows = document.querySelectorAll('.faculty-table tbody tr');
+            rows.forEach(function (row) {
+                const schoolCell = row.children[1]; // School column
+                if (!schoolCell) return;
+                const school = schoolCell.textContent.trim();
+                if (selectedSchool === 'All' || school === selectedSchool) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Attach event listener
+        document.getElementById('self-assessment-school').addEventListener('change', filterSelfAssessmentTable);
+
+        // Optionally, call once on page load
+        document.addEventListener('DOMContentLoaded', filterSelfAssessmentTable);
+        // function refreshSelfAssessmentDashboard() {
+        //     const year = document.getElementById('self-assessment-academic-year').value;
+        //     const school = document.getElementById('self-assessment-school').value;
+        //     // Reload page with query parameters
+        //     window.location.href = `/admin_dashboard?section=self-assessment-dashboard&academic_year=${encodeURIComponent(year)}&school=${encodeURIComponent(school)}`;
+        // }
+        let subjectCodeMap = {};
+
+        function openSelfAssessmentDetailsModal(email, school) {
+            const modal = document.getElementById('selfAssessmentDetailsModal');
+            document.getElementById('selfAssessmentModalContent').innerHTML = '<div class="loading-spinner"></div> Loading...';
+            modal.style.display = 'block';
+
+            fetch(`/api/self_assessment_filters?email=${encodeURIComponent(email)}&school=${encodeURIComponent(school)}`)
+                .then(res => res.json())
+                .then(data => {
+                    subjectCodeMap = data.subject_code_map || {};
+                    // Populate Subject Name
+                    const subjectSelect = document.getElementById('selfAssessmentSubjectFilter');
+                    subjectSelect.innerHTML = '<option value="">All Subjects</option>';
+                    data.subjects.forEach(subj => {
+                        subjectSelect.innerHTML += `<option value="${subj}">${subj}</option>`;
+                    });
+
+                    // Populate Subject Code
+                    const codeSelect = document.getElementById('selfAssessmentCodeFilter');
+                    codeSelect.innerHTML = '<option value="">All Codes</option>';
+                    data.codes.forEach(code => {
+                        codeSelect.innerHTML += `<option value="${code}">${code}</option>`;
+                    });
+
+                    // Populate Academic Year
+                    // const yearSelect = document.getElementById('selfAssessmentAcademicYearFilter');
+                    // yearSelect.innerHTML = '';
+                    // data.years.forEach(year => {
+                    //     yearSelect.innerHTML += `<option value="${year}">${year}</option>`;
+                    // });
+                    const selfAssessmentYearSelect = document.getElementById('selfAssessmentAcademicYearFilter');
+                    if (selfAssessmentYearSelect) {
+                        populateAcademicYearSelect(selfAssessmentYearSelect);
+                    }
+                });
+
+            // Fetch initial details
+            fetch(`/api/self_assessment_form_details?email=${encodeURIComponent(email)}&school=${encodeURIComponent(school)}`)
+                .then(res => res.json())
+                .then(data => {
+                    renderSelfAssessmentTable(data.rows, data.columns);
+                })
+                .catch(() => {
+                    document.getElementById('selfAssessmentModalContent').innerHTML = '<p style="color:red;">Failed to load details.</p>';
+                });
+
+            modal.setAttribute('data-email', email);
+            modal.setAttribute('data-school', school);
+        }
+
+        // When subject changes, update code dropdown
+        document.getElementById('selfAssessmentSubjectFilter').addEventListener('change', function () {
+            const selectedSubject = this.value;
+            const codeSelect = document.getElementById('selfAssessmentCodeFilter');
+            codeSelect.innerHTML = '<option value="">All Codes</option>';
+            if (selectedSubject && subjectCodeMap[selectedSubject]) {
+                subjectCodeMap[selectedSubject].forEach(code => {
+                    codeSelect.innerHTML += `<option value="${code}">${code}</option>`;
+                });
+            } else {
+                // If no subject selected, show all codes
+                Object.values(subjectCodeMap).flat().forEach(code => {
+                    codeSelect.innerHTML += `<option value="${code}">${code}</option>`;
+                });
+            }
+        });
+
+        // Render table in modal
+        function renderSelfAssessmentTable(rows, columns) {
+            let html = '<table class="faculty-table"><thead><tr>';
+            columns.forEach(col => {
+                html += `<th>${col}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            rows.forEach(row => {
+                html += '<tr>';
+                row.forEach(val => {
+                    html += `<td>${val}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            document.getElementById('selfAssessmentModalContent').innerHTML = html;
+        }
+
+        // Update filterSelfAssessmentForms to use JSON and renderSelfAssessmentTable
+        function filterSelfAssessmentForms() {
+            const modal = document.getElementById('selfAssessmentDetailsModal');
+            const email = modal.getAttribute('data-email');
+            const school = modal.getAttribute('data-school');
+            const subjectName = document.getElementById('selfAssessmentSubjectFilter').value;
+            const subjectCode = document.getElementById('selfAssessmentCodeFilter').value;
+            const academicYear = document.getElementById('selfAssessmentAcademicYearFilter').value;
+            const month = document.getElementById('selfAssessmentMonthFilter').value;
+
+            let url = `/api/self_assessment_form_details?email=${encodeURIComponent(email)}&school=${encodeURIComponent(school)}`;
+            if (subjectName) url += `&subject_name=${encodeURIComponent(subjectName)}`;
+            if (subjectCode) url += `&subject_code=${encodeURIComponent(subjectCode)}`;
+            if (academicYear) url += `&academic_year=${encodeURIComponent(academicYear)}`;
+            if (month) url += `&month=${encodeURIComponent(month)}`;
+
+            document.getElementById('selfAssessmentModalContent').innerHTML = '<div class="loading-spinner"></div> Loading...';
+
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    renderSelfAssessmentTable(data.rows, data.columns);
+                })
+                .catch(() => {
+                    document.getElementById('selfAssessmentModalContent').innerHTML = '<p style="color:red;">Failed to load details.</p>';
+                });
+        }
+    </script>
+
+    <script>
+        function downloadIndividualReport(email, school, category, yearSelectId) {
+            const yearSelect = document.getElementById(yearSelectId);
+            const academicYear = yearSelect.value;
+
+            // Construct the download URL
+            const url = `/download_individual_excel/${encodeURIComponent(email)}/${encodeURIComponent(school)}/${encodeURIComponent(category)}/${encodeURIComponent(academicYear)}`;
+
+            // Trigger the download
+            window.location.href = url;
+        }
+
+        // function downloadSchoolReports() {
+        //     const school = document.getElementById('download-school-select').value;
+        //     const academicYear = document.getElementById('download-academic-year-select').value;
+        //     window.location.href = `/admin/download_school_reports/${school}/${academicYear}`;
+        // }
+    </script>
+
+    <script>
+        function downloadGTRMPReports() {
+            const school = document.getElementById('gtrmp-school-select').value;
+            window.location.href = `/admin/download_gtrmp_reports/${school}`;
+        }
+
+    </script>
+    <script>
+        // Add this to your existing script section
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.progress-fill').forEach(function (element) {
+                const score = parseFloat(element.getAttribute('data-score')) || 0;
+                const percentage = Math.round(score * 10);
+                element.style.width = percentage + '%';
+            });
+        });
+    </script>
+    <script>
+        // Function to show the relevant section based on the link clicked
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.main-content');
+            sections.forEach(function (section) {
+                section.classList.remove('active');
+            });
+
+            // Show the clicked section
+            const sectionToShow = document.getElementById(sectionId);
+            if (sectionToShow) {
+                sectionToShow.classList.add('active');
+            }
+        }
+
+        // Show the "Dean" section by default
+        showSection('dean');
+
+        // Function to filter rows based on selected school
+        function filterBySchool(section) {
+            const dropdown = document.querySelector(`#${section} select`);
+            const selectedSchool = dropdown.value;
+
+            const rows = document.querySelectorAll(`#${section} table tbody tr`);
+            rows.forEach(function (row) {
+                const school = row.getAttribute('data-school');
+                if (selectedSchool === 'All' || school === selectedSchool) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Automatically hide the flash messages after a few seconds
+        setTimeout(function () {
+            const flashMessages = document.querySelector('.flash-messages');
+            if (flashMessages) {
+                flashMessages.style.display = 'none';
+            }
+        }, 4000); // 4000 milliseconds = 4 seconds
+
+        function showSection(sectionId) {
+            // Hide all content sections
+            const sections = document.querySelectorAll('.main-content');
+            sections.forEach(function (section) {
+                section.classList.remove('active');
+            });
+
+            // Show the selected content section
+            const sectionToShow = document.getElementById(sectionId);
+            if (sectionToShow) {
+                sectionToShow.classList.add('active');
+            }
+
+            // Remove active class from all sidebar links
+            const links = document.querySelectorAll('.sidebar ul li a');
+            links.forEach(function (link) {
+                link.classList.remove('active');
+            });
+
+            // Add active class to the clicked link
+            const clickedLink = Array.from(links).find(link =>
+                link.getAttribute('onclick')?.includes(sectionId)
+            );
+            if (clickedLink) {
+                clickedLink.classList.add('active');
+            }
+        }
+    </script>
+
+    <script>
+        // Function to generate academic years dynamically starting from 2025-2026
+        function generateAcademicYears() {
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth() + 1; // JavaScript months are 0-indexed
+
+            // Base year starts from 2025
+            const baseStartYear = 2025;
+
+            // Determine the current academic year based on July-June cycle
+            let currentAcademicStartYear;
+            if (currentMonth >= 7) {
+                // July onwards - new academic year starts
+                currentAcademicStartYear = currentYear;
+            } else {
+                // January to June - still in previous academic year
+                currentAcademicStartYear = currentYear - 1;
+            }
+
+            // Generate academic years from 2025-2026 to current academic year only
+            // Don't include future years until July arrives
+            const academicYears = [];
+
+            for (let year = baseStartYear; year <= currentAcademicStartYear; year++) {
+                academicYears.push(`${year}-${year + 1}`);
+            }
+
+            return academicYears;
+        }
+
+        // Function to populate a select element with academic years
+        function populateAcademicYearSelect(selectElement, selectedYear = null) {
+            const academicYears = generateAcademicYears();
+            selectElement.innerHTML = '';
+
+            academicYears.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === selectedYear) {
+                    option.selected = true;
+                }
+                selectElement.appendChild(option);
+            });
+
+            // If no selected year provided, select the current academic year
+            if (!selectedYear) {
+                const currentAcademicYear = getCurrentAcademicYear();
+                selectElement.value = currentAcademicYear;
+            }
+        }
+
+        // Function to get current academic year (minimum 2025-2026)
+        function getCurrentAcademicYear() {
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth() + 1;
+
+            let academicStartYear;
+            if (currentMonth >= 7) {
+                academicStartYear = currentYear;
+            } else {
+                academicStartYear = currentYear - 1;
+            }
+
+            // Ensure minimum is 2025-2026
+            academicStartYear = Math.max(academicStartYear, 2025);
+
+            return `${academicStartYear}-${academicStartYear + 1}`;
+        }
+
+        // Populate all academic year selects when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            // Main download selects
+            const downloadSelects = [
+                'download-academic-year-select',
+                'download-academic-year-select-ad',
+                'download-academic-year-select-teaching',
+                'download-academic-year-select-non-teaching'
+            ];
+
+            downloadSelects.forEach(selectId => {
+                const selectElement = document.getElementById(selectId);
+                if (selectElement) {
+                    populateAcademicYearSelect(selectElement);
+                }
+            });
+
+            // Individual year selects
+            const yearSelects = document.querySelectorAll('.year-select');
+            yearSelects.forEach(select => {
+                populateAcademicYearSelect(select);
+            });
+        });
+
+        // Update the download functions to use the correct select IDs
+        function downloadSchoolReports(section) {
+            let schoolSelectId = 'download-school-select';
+            let yearSelectId = 'download-academic-year-select';
+            if (section === 'dean') {
+                schoolSelectId = 'download-school-select-dean';
+                yearSelectId = 'download-academic-year-select';
+            } else if (section === 'associate-dean') {
+                schoolSelectId = 'download-school-select-ad';
+                yearSelectId = 'download-academic-year-select-ad';
+            } else if (section === 'teaching') {
+                schoolSelectId = 'download-school-select-teaching';
+                yearSelectId = 'download-academic-year-select-teaching';
+            } else if (section === 'non-teaching') {
+                schoolSelectId = 'download-school-select-non-teaching';
+                yearSelectId = 'download-academic-year-select-non-teaching';
+            }
+            const school = document.getElementById(schoolSelectId).value;
+            const academicYear = document.getElementById(yearSelectId).value;
+            window.location.href = `/admin/download_school_reports/${school}/${academicYear}`;
+        }
+    </script>
+    <!-- Add this to your existing script section -->
+    <script>
+        // Filter functions for new dashboards
+        function filterReviewersBySchool() {
+            const selectedSchool = document.getElementById('reviewer-filter-school').value;
+            const selectedYear = document.getElementById('reviewer-filter-academic-year').value;
+            const rows = document.querySelectorAll('#reviewer-faculty-tbody tr');
+
+            let visibleCount = 0;
+            let weeklyTotal = 0;
+            let monthlyTotal = 0;
+            let facultyTotal = 0;
+
+            rows.forEach(function (row) {
+                const school = row.getAttribute('data-school');
+                const createdDate = row.getAttribute('data-created-date');
+
+                let showRow = true;
+
+                // Filter by school
+                if (selectedSchool !== 'All' && school !== selectedSchool) {
+                    showRow = false;
+                }
+
+                // Filter by academic year if selected
+                if (selectedYear !== 'All' && createdDate) {
+                    const isInAcademicYear = isDateInAcademicYear(createdDate, selectedYear);
+                    if (!isInAcademicYear) {
+                        showRow = false;
+                    }
+                }
+
+                if (showRow) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Update statistics
+            document.getElementById('reviewer-count').textContent = visibleCount;
+            document.getElementById('total-reviewers-stat').textContent = visibleCount;
+
+            // Show/hide no data message
+            const noDataRow = document.getElementById('no-reviewer-data-row');
+            if (noDataRow) {
+                noDataRow.style.display = visibleCount === 0 ? '' : 'none';
+            }
+        }
+
+        function filterReviewedUsersBySchool() {
+            const selectedSchool = document.getElementById('reviewed-users-filter-school').value;
+            const selectedYear = document.getElementById('reviewed-users-filter-academic-year').value;
+            const rows = document.querySelectorAll('#reviewed-users-faculty-tbody tr');
+
+            let visibleCount = 0;
+            let weeklyScoreTotal = 0;
+            let monthlyScoreTotal = 0;
+            let highPerformers = 0;
+
+            rows.forEach(function (row) {
+                const school = row.getAttribute('data-school');
+                const createdDate = row.getAttribute('data-created-date');
+
+                let showRow = true;
+
+                // Filter by school
+                if (selectedSchool !== 'All' && school !== selectedSchool) {
+                    showRow = false;
+                }
+
+                // Filter by academic year if selected
+                if (selectedYear !== 'All' && createdDate) {
+                    const isInAcademicYear = isDateInAcademicYear(createdDate, selectedYear);
+                    if (!isInAcademicYear) {
+                        showRow = false;
+                    }
+                }
+
+                if (showRow) {
+                    row.style.display = '';
+                    visibleCount++;
+
+                    // Calculate stats for visible rows
+                    const weeklyScoreElements = row.querySelectorAll('.score-value');
+                    if (weeklyScoreElements.length >= 2) {
+                        const weeklyScore = parseFloat(weeklyScoreElements[0].textContent) || 0;
+                        const monthlyScore = parseFloat(weeklyScoreElements[1].textContent) || 0;
+                        weeklyScoreTotal += weeklyScore;
+                        monthlyScoreTotal += monthlyScore;
+
+                        if ((weeklyScore + monthlyScore) / 2 >= 8.0) {
+                            highPerformers++;
+                        }
+                    }
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Update statistics
+            document.getElementById('reviewed-users-count').textContent = visibleCount;
+            document.getElementById('total-reviewed-users-stat').textContent = visibleCount;
+            document.getElementById('avg-weekly-score-stat').textContent = visibleCount > 0 ? (weeklyScoreTotal / visibleCount).toFixed(1) : '0.0';
+            document.getElementById('avg-monthly-score-stat').textContent = visibleCount > 0 ? (monthlyScoreTotal / visibleCount).toFixed(1) : '0.0';
+            document.getElementById('high-performers-reviewed-stat').textContent = highPerformers;
+
+            // Show/hide no data message
+            const noDataRow = document.getElementById('no-reviewed-users-data-row');
+            if (noDataRow) {
+                noDataRow.style.display = visibleCount === 0 ? '' : 'none';
+            }
+        }
+
+        function filterGTRMPByAcademicYear() {
+            const selectedYear = document.getElementById('gtrmp-filter-academic-year').value;
+            const selectedSchool = document.getElementById('gtrmp-filter-school').value;
+
+            // You can either reload the page with the new year parameter or make an AJAX call
+            // Option 1: Reload the page with parameters
+            const url = new URL(window.location.href);
+            url.searchParams.set('academic_year', selectedYear);
+            if (selectedSchool !== 'All') {
+                url.searchParams.set('school', selectedSchool);
+            } else {
+                url.searchParams.delete('school');
+            }
+            window.location.href = url.toString();
+        }
+
+        // Function to refresh GTRMP data based on current filters
+        function refreshGTRMPData() {
+            const selectedYear = document.getElementById('gtrmp-filter-academic-year').value;
+            const selectedSchool = document.getElementById('gtrmp-filter-school').value;
+
+            // Construct URL with parameters
+            let url = '/admin_dashboard?section=gtrmp-dashboard';
+            if (selectedYear) {
+                url += `&academic_year=${encodeURIComponent(selectedYear)}`;
+            }
+            if (selectedSchool !== 'All') {
+                url += `&school=${encodeURIComponent(selectedSchool)}`;
+            }
+
+            window.location.href = url;
+        }
+
+        function filterGTRMPBySchool() {
+            const selectedSchool = document.getElementById('gtrmp-filter-school').value;
+            const selectedYear = document.getElementById('gtrmp-filter-academic-year').value;
+            const rows = document.querySelectorAll('#gtrmp-faculty-tbody tr');
+
+            let visibleCount = 0;
+            let totalScore = 0;
+            let highPerformers = 0;
+            let needSupport = 0;
+
+            rows.forEach(function (row) {
+                const school = row.getAttribute('data-school');
+                const scoreElement = row.querySelector('.score-value');
+
+                if (selectedSchool === 'All' || school === selectedSchool) {
+                    row.style.display = '';
+                    visibleCount++;
+
+                    // Calculate stats for visible rows
+                    if (scoreElement) {
+                        const score = parseFloat(scoreElement.textContent.split('/')[0]);
+                        totalScore += score;
+                        if (score >= 7.0) highPerformers++;
+                        if (score < 4.0) needSupport++;
+                    }
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Update statistics
+            document.getElementById('faculty-count').textContent = visibleCount;
+            document.getElementById('total-faculty-stat').textContent = visibleCount;
+            document.getElementById('average-score-stat').textContent = visibleCount > 0 ? (totalScore / visibleCount).toFixed(1) : '0.0';
+            document.getElementById('high-performers-stat').textContent = highPerformers;
+            document.getElementById('need-support-stat').textContent = needSupport;
+
+            // Show/hide no data message
+            const noDataRow = document.getElementById('no-data-row');
+            if (noDataRow) {
+                noDataRow.style.display = visibleCount === 0 ? '' : 'none';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // ...existing code...
+
+            // Populate GTRMP academic year select
+            const gtrmpAcademicYearSelect = document.getElementById('gtrmp-filter-academic-year');
+            if (gtrmpAcademicYearSelect) {
+                populateAcademicYearSelect(gtrmpAcademicYearSelect);
+
+                // Set the selected year from URL parameters if available
+                const urlParams = new URLSearchParams(window.location.search);
+                const academicYear = urlParams.get('academic_year');
+                if (academicYear) {
+                    gtrmpAcademicYearSelect.value = academicYear;
+                }
+            }
+
+            // Set school filter from URL parameters if available
+            const gtrmpSchoolSelect = document.getElementById('gtrmp-filter-school');
+            if (gtrmpSchoolSelect) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const school = urlParams.get('school');
+                if (school) {
+                    gtrmpSchoolSelect.value = school;
+                }
+            }
+
+            // ...existing code for progress bars...
+        });
+
+        function filterReviewersByAcademicYear() {
+            const selectedYear = document.getElementById('reviewer-filter-academic-year').value;
+            const selectedSchool = document.getElementById('reviewer-filter-school').value;
+
+            // You can either reload the page with the new year parameter or make an AJAX call
+            // Option 1: Reload the page with parameters
+            const url = new URL(window.location.href);
+            url.searchParams.set('reviewer_academic_year', selectedYear);
+            if (selectedSchool !== 'All') {
+                url.searchParams.set('reviewer_school', selectedSchool);
+            } else {
+                url.searchParams.delete('reviewer_school');
+            }
+            window.location.href = url.toString();
+        }
+
+        function filterReviewedUsersByAcademicYear() {
+            const selectedYear = document.getElementById('reviewed-users-filter-academic-year').value;
+            const selectedSchool = document.getElementById('reviewed-users-filter-school').value;
+
+            // Reload the page with the new year parameter
+            const url = new URL(window.location.href);
+            url.searchParams.set('reviewed_users_academic_year', selectedYear);
+            if (selectedSchool !== 'All') {
+                url.searchParams.set('reviewed_users_school', selectedSchool);
+            } else {
+                url.searchParams.delete('reviewed_users_school');
+            }
+            window.location.href = url.toString();
+        }
+        function isDateInAcademicYear(dateString, academicYear) {
+            if (!dateString || academicYear === 'All') return true;
+
+            try {
+                const date = new Date(dateString);
+                const [startYear, endYear] = academicYear.split('-');
+
+                // Academic year runs from July 1st to June 30th
+                const academicStart = new Date(`${startYear}-07-01`);
+                const academicEnd = new Date(`${endYear}-06-30`);
+
+                return date >= academicStart && date <= academicEnd;
+            } catch (error) {
+                console.error('Error parsing date:', error);
+                return true; // Show the row if there's an error parsing
+            }
+        }
+
+        // Update the existing DOMContentLoaded event listener
+        document.addEventListener('DOMContentLoaded', function () {
+            // Populate academic year selects for reviewer and reviewed users dashboards
+            const reviewerAcademicYearSelect = document.getElementById('reviewer-filter-academic-year');
+            const reviewedUsersAcademicYearSelect = document.getElementById('reviewed-users-filter-academic-year');
+
+            if (reviewerAcademicYearSelect) {
+                populateAcademicYearSelectWithAll(reviewerAcademicYearSelect);
+
+                // Set the selected year from URL parameters if available
+                const urlParams = new URLSearchParams(window.location.search);
+                const reviewerAcademicYear = urlParams.get('reviewer_academic_year');
+                if (reviewerAcademicYear) {
+                    reviewerAcademicYearSelect.value = reviewerAcademicYear;
+                }
+            }
+
+            if (reviewedUsersAcademicYearSelect) {
+                populateAcademicYearSelectWithAll(reviewedUsersAcademicYearSelect);
+
+                // Set the selected year from URL parameters if available
+                const urlParams = new URLSearchParams(window.location.search);
+                const reviewedUsersAcademicYear = urlParams.get('reviewed_users_academic_year');
+                if (reviewedUsersAcademicYear) {
+                    reviewedUsersAcademicYearSelect.value = reviewedUsersAcademicYear;
+                }
+            }
+
+            // Set school filters from URL parameters if available
+            const reviewerSchoolSelect = document.getElementById('reviewer-filter-school');
+            const reviewedUsersSchoolSelect = document.getElementById('reviewed-users-filter-school');
+
+            if (reviewerSchoolSelect) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const reviewerSchool = urlParams.get('reviewer_school');
+                if (reviewerSchool) {
+                    reviewerSchoolSelect.value = reviewerSchool;
+                }
+            }
+
+            if (reviewedUsersSchoolSelect) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const reviewedUsersSchool = urlParams.get('reviewed_users_school');
+                if (reviewedUsersSchool) {
+                    reviewedUsersSchoolSelect.value = reviewedUsersSchool;
+                }
+            }
+
+            // All other existing code for progress bars, GTRMP academic year, etc.
+            document.querySelectorAll('.progress-fill').forEach(function (element) {
+                const score = parseFloat(element.getAttribute('data-score')) || 0;
+                const percentage = Math.round(score * 10);
+                element.style.width = percentage + '%';
+            });
+
+            // Existing GTRMP academic year population
+            const gtrmpAcademicYearSelect = document.getElementById('gtrmp-filter-academic-year');
+            if (gtrmpAcademicYearSelect) {
+                populateAcademicYearSelect(gtrmpAcademicYearSelect);
+
+                const urlParams = new URLSearchParams(window.location.search);
+                const academicYear = urlParams.get('academic_year');
+                if (academicYear) {
+                    gtrmpAcademicYearSelect.value = academicYear;
+                }
+            }
+
+            // Set GTRMP school filter from URL parameters if available
+            const gtrmpSchoolSelect = document.getElementById('gtrmp-filter-school');
+            if (gtrmpSchoolSelect) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const school = urlParams.get('school');
+                if (school) {
+                    gtrmpSchoolSelect.value = school;
+                }
+            }
+
+            // Other existing academic year select populations...
+            const downloadSelects = [
+                'download-academic-year-select',
+                'download-academic-year-select-ad',
+                'download-academic-year-select-teaching',
+                'download-academic-year-select-non-teaching'
+            ];
+
+            downloadSelects.forEach(selectId => {
+                const selectElement = document.getElementById(selectId);
+                if (selectElement) {
+                    populateAcademicYearSelect(selectElement);
+                }
+            });
+
+            const yearSelects = document.querySelectorAll('.year-select');
+            yearSelects.forEach(select => {
+                populateAcademicYearSelect(select);
+            });
+        });
+
+        // Function to populate academic year select with "All" option
+        function populateAcademicYearSelectWithAll(selectElement, selectedYear = null) {
+            const academicYears = generateAcademicYears();
+            selectElement.innerHTML = '';
+
+            // Add "All" option first
+            const allOption = document.createElement('option');
+            allOption.value = 'All';
+            allOption.textContent = 'All Years';
+            selectElement.appendChild(allOption);
+
+            // Add academic years
+            academicYears.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === selectedYear) {
+                    option.selected = true;
+                }
+                selectElement.appendChild(option);
+            });
+
+            // If no selected year provided, select the current academic year
+            if (!selectedYear) {
+                const currentAcademicYear = getCurrentAcademicYear();
+                selectElement.value = currentAcademicYear;
+            }
+        }
+
+
+        let reviewerSubjectCodeMap = {};
+        let reviewerAllCodes = [];
+        let reviewedUserSubjectCodeMap = {};
+        let reviewedUserAllCodes = [];
+
+        function openReviewerDetailsModal(email) {
+            const modal = document.getElementById('reviewerDetailsModal');
+            document.getElementById('reviewerModalContent').innerHTML = '<div class="loading-spinner"></div> Loading...';
+            modal.style.display = 'block';
+
+            // Populate academic year filter
+            populateReviewerAcademicYearFilter();
+
+            // Get selected school for this reviewer from the table row (or pass as needed)
+            let school = '';
+            // Try to find the school from the reviewer table row
+            const reviewerRow = Array.from(document.querySelectorAll('.view-details-btn[data-email="' + email + '"]')).find(btn => btn.dataset.type === "reviewer")?.closest('tr');
+            if (reviewerRow) {
+                school = reviewerRow.getAttribute('data-school');
+            }
+
+            // Fetch subjects and codes for dropdowns
+            fetch(`/api/reviewer_subjects?email=${encodeURIComponent(email)}&school=${encodeURIComponent(school)}`)
+                .then(res => res.json())
+                .then(data => {
+                    const subjectSelect = document.getElementById('reviewerSubjectFilter');
+                    const codeSelect = document.getElementById('reviewerSubjectCodeFilter');
+                    reviewerSubjectCodeMap = data.subject_code_map || {};
+                    reviewerAllCodes = data.codes || [];
+                    if (subjectSelect) {
+                        subjectSelect.innerHTML = '<option value="">All Subjects</option>';
+                        data.subjects.forEach(subj => {
+                            subjectSelect.innerHTML += `<option value="${subj}">${subj}</option>`;
+                        });
+                    }
+                    if (codeSelect) {
+                        codeSelect.innerHTML = '<option value="">All Codes</option>';
+                        reviewerAllCodes.forEach(code => {
+                            codeSelect.innerHTML += `<option value="${code}">${code}</option>`;
+                        });
+                    }
+                    // Now fetch the details with current filters
+                    fetch(`/api/reviewer_form_details?email=${encodeURIComponent(email)}&school=${encodeURIComponent(school)}`)
+                        .then(res => res.text())
+                        .then(html => {
+                            document.getElementById('reviewerModalContent').innerHTML = html;
+                        })
+                        .catch(() => {
+                            document.getElementById('reviewerModalContent').innerHTML = '<p style="color:red;">Failed to load details.</p>';
+                        });
+                })
+                .catch(() => {
+                    // Fallback: just fetch details
+                    fetch(`/api/reviewer_form_details?email=${encodeURIComponent(email)}&school=${encodeURIComponent(school)}`)
+                        .then(res => res.text())
+                        .then(html => {
+                            document.getElementById('reviewerModalContent').innerHTML = html;
+                        })
+                        .catch(() => {
+                            document.getElementById('reviewerModalContent').innerHTML = '<p style="color:red;">Failed to load details.</p>';
+                        });
+                });
+
+            // Save email and school for filtering
+            modal.setAttribute('data-email', email);
+            modal.setAttribute('data-school', school);
+        }
+
+        function filterReviewerAssessments() {
+            const modal = document.getElementById('reviewerDetailsModal');
+            const email = modal.getAttribute('data-email');
+            const subjectName = document.getElementById('reviewerSubjectFilter')?.value || '';
+            const subjectCode = document.getElementById('reviewerSubjectCodeFilter')?.value || '';
+            const academicYear = document.getElementById('reviewerAcademicYearFilter')?.value || '';
+            const month = document.getElementById('reviewerMonthFilter')?.value || '';
+
+            let url = `/api/reviewer_form_details?email=${encodeURIComponent(email)}`;
+            if (subjectName) url += `&subject_name=${encodeURIComponent(subjectName)}`;
+            if (subjectCode) url += `&subject_code=${encodeURIComponent(subjectCode)}`;
+            if (academicYear) url += `&academic_year=${encodeURIComponent(academicYear)}`;
+            if (month) url += `&month=${encodeURIComponent(month)}`;
+
+            document.getElementById('reviewerModalContent').innerHTML = '<div class="loading-spinner"></div> Loading...';
+
+            fetch(url)
+                .then(res => res.text())
+                .then(html => {
+                    document.getElementById('reviewerModalContent').innerHTML = html;
+                })
+                .catch(() => {
+                    document.getElementById('reviewerModalContent').innerHTML = '<p style="color:red;">Failed to load details.</p>';
+                });
+        }
+
+        function populateReviewerAcademicYearFilter() {
+            const select = document.getElementById('reviewerAcademicYearFilter');
+            if (!select) return;
+            // Generate years from 2025-2026 up to current academic year
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth() + 1;
+            let startYear = 2025;
+            let endYear = (currentMonth >= 7) ? currentYear : currentYear - 1;
+            select.innerHTML = '<option value="">All Years</option>';
+            for (let y = startYear; y <= endYear; y++) {
+                const val = `${y}-${y + 1}`;
+                select.innerHTML += `<option value="${val}">${val}</option>`;
+            }
+        }
+        // Helper to open Reviewed User Details Modal
+        function openReviewedUserDetailsModal(email) {
+            const modal = document.getElementById('reviewedUserDetailsModal');
+            document.getElementById('reviewedUserModalContent').innerHTML = '<div class="loading-spinner"></div> Loading...';
+            modal.style.display = 'block';
+
+            // Populate academic year filter
+            populateUserAcademicYearFilter();
+
+            // Fetch subjects and codes for dropdowns
+            fetch(`/api/reviewed_user_subjects?email=${encodeURIComponent(email)}`)
+                .then(res => res.json())
+                .then(data => {
+                    const subjectSelect = document.getElementById('userSubjectFilter');
+                    const codeSelect = document.getElementById('userSubjectCodeFilter');
+                    reviewedUserSubjectCodeMap = data.subject_code_map || {};
+                    reviewedUserAllCodes = data.codes || [];
+                    if (subjectSelect) {
+                        subjectSelect.innerHTML = '<option value="">All Subjects</option>';
+                        data.subjects.forEach(subj => {
+                            subjectSelect.innerHTML += `<option value="${subj}">${subj}</option>`;
+                        });
+                    }
+                    if (codeSelect) {
+                        codeSelect.innerHTML = '<option value="">All Codes</option>';
+                        reviewedUserAllCodes.forEach(code => {
+                            codeSelect.innerHTML += `<option value="${code}">${code}</option>`;
+                        });
+                    }
+                    // Now fetch the details with current filters
+                    fetchReviewedUserDetails(email);
+                })
+                .catch(() => {
+                    fetchReviewedUserDetails(email);
+                });
+        }
+
+        function fetchReviewedUserDetails(email) {
+            const subjectName = document.getElementById('userSubjectFilter')?.value || '';
+            const subjectCode = document.getElementById('userSubjectCodeFilter')?.value || '';
+            const academicYear = document.getElementById('userAcademicYearFilter')?.value || '';
+            const month = document.getElementById('userMonthFilter')?.value || '';
+
+            let url = `/api/reviewed_user_form_details?email=${encodeURIComponent(email)}`;
+            if (subjectName) url += `&subject_name=${encodeURIComponent(subjectName)}`;
+            if (subjectCode) url += `&subject_code=${encodeURIComponent(subjectCode)}`;
+            if (academicYear) url += `&academic_year=${encodeURIComponent(academicYear)}`;
+            if (month) url += `&month=${encodeURIComponent(month)}`;
+
+            document.getElementById('reviewedUserModalContent').innerHTML = '<div class="loading-spinner"></div> Loading...';
+
+            fetch(url)
+                .then(res => res.text())
+                .then(html => {
+                    document.getElementById('reviewedUserModalContent').innerHTML = html;
+                })
+                .catch(() => {
+                    document.getElementById('reviewedUserModalContent').innerHTML = '<p style="color:red;">Failed to load details.</p>';
+                });
+        }
+
+        document.getElementById('userAcademicYearFilter')?.addEventListener('change', function () {
+            const email = document.querySelector('.view-details-btn[data-type="reviewed"]').getAttribute('data-email');
+            fetchReviewedUserDetails(email);
+        });
+        // Add event listeners to filter dropdowns
+        document.getElementById('userSubjectFilter')?.addEventListener('change', function () {
+            const email = document.querySelector('.view-details-btn[data-type="reviewed"]').getAttribute('data-email');
+            fetchReviewedUserDetails(email);
+        });
+        document.getElementById('userSubjectCodeFilter')?.addEventListener('change', function () {
+            const email = document.querySelector('.view-details-btn[data-type="reviewed"]').getAttribute('data-email');
+            fetchReviewedUserDetails(email);
+        });
+        document.getElementById('reviewed-users-filter-academic-year')?.addEventListener('change', function () {
+            const email = document.querySelector('.view-details-btn[data-type="reviewed"]').getAttribute('data-email');
+            fetchReviewedUserDetails(email);
+        });
+        document.getElementById('userMonthFilter')?.addEventListener('change', function () {
+            const email = document.querySelector('.view-details-btn[data-type="reviewed"]').getAttribute('data-email');
+            fetchReviewedUserDetails(email);
+        });
+
+
+        document.getElementById('reviewerSubjectFilter').addEventListener('change', function () {
+            const selectedSubject = this.value;
+            const codeSelect = document.getElementById('reviewerSubjectCodeFilter');
+            codeSelect.innerHTML = '<option value="">All Codes</option>';
+            if (selectedSubject && reviewerSubjectCodeMap[selectedSubject]) {
+                reviewerSubjectCodeMap[selectedSubject].forEach(code => {
+                    codeSelect.innerHTML += `<option value="${code}">${code}</option>`;
+                });
+            } else {
+                reviewerAllCodes.forEach(code => {
+                    codeSelect.innerHTML += `<option value="${code}">${code}</option>`;
+                });
+            }
+        });
+
+        document.getElementById('userSubjectFilter').addEventListener('change', function () {
+            const selectedSubject = this.value;
+            const codeSelect = document.getElementById('userSubjectCodeFilter');
+            codeSelect.innerHTML = '<option value="">All Codes</option>';
+            if (selectedSubject && reviewedUserSubjectCodeMap[selectedSubject]) {
+                reviewedUserSubjectCodeMap[selectedSubject].forEach(code => {
+                    codeSelect.innerHTML += `<option value="${code}">${code}</option>`;
+                });
+            } else {
+                reviewedUserAllCodes.forEach(code => {
+                    codeSelect.innerHTML += `<option value="${code}">${code}</option>`;
+                });
+            }
+        });
+
+        // Close modal function (already present)
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function populateUserAcademicYearFilter() {
+            const select = document.getElementById('userAcademicYearFilter');
+            if (!select) return;
+            // Generate years from 2025-2026 up to current academic year
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth() + 1;
+            let startYear = 2025;
+            let endYear = (currentMonth >= 7) ? currentYear : currentYear - 1;
+            select.innerHTML = '<option value="">All Years</option>';
+            for (let y = startYear; y <= endYear; y++) {
+                const val = `${y}-${y + 1}`;
+                select.innerHTML += `<option value="${val}">${val}</option>`;
+            }
+        }
+
+        function downloadReviewerReport() {
+            const academicYear = document.getElementById('reviewer-academic-year-select').value;
+            const url = `/admin/download_all_reviewers_excel?academic_year=${encodeURIComponent(academicYear)}`;
+            window.location.href = url;
+        }
+
+        function downloadReviewReport() {
+            const academicYear = document.getElementById('review-academic-year-select').value;
+            const school = document.getElementById('reviewed-users-download-school-select').value;
+            const url = `/admin/download_all_reviewed_users_zip?academic_year=${encodeURIComponent(academicYear)}&school=${encodeURIComponent(school)}`;
+            window.location.href = url;
+        }
+
+        function filterFeedbackBySchool() {
+            const selectedSchool = document.getElementById('feedback-filter-school').value;
+            const rows = document.querySelectorAll('#student-feedback-tbody tr');
+            let visible = 0;
+            rows.forEach(function (row) {
+                const school = row.getAttribute('data-school');
+                if (selectedSchool === 'All' || school === selectedSchool) {
+                    row.style.display = '';
+                    visible++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            // Optionally show/hide "no data" row
+        }
+
+        function populateFeedbackAcademicYears() {
+            const select = document.getElementById('feedback-academic-year');
+            select.innerHTML = '';
+            const years = [];
+            const now = new Date();
+            let start = 2025;
+            let end = (now.getMonth() + 1 >= 7) ? now.getFullYear() : now.getFullYear() - 1;
+            for (let y = start; y <= end; y++) years.push(`${y}-${y + 1}`);
+            years.forEach(y => {
+                const opt = document.createElement('option');
+                opt.value = y; opt.textContent = y;
+                select.appendChild(opt);
+            });
+            select.value = years[years.length - 1];
+        }
+        function populateFeedbackMonths() {
+            const select = document.getElementById('feedback-month');
+            select.innerHTML = '<option value="">All Months</option>';
+            for (let m = 1; m <= 12; m++) {
+                const mm = m.toString().padStart(2, '0');
+                select.innerHTML += `<option value="${mm}">${mm}</option>`;
+            }
+        }
+        // function downloadStudentFeedbackZip() {
+        //     const year = document.getElementById('feedback-academic-year').value;
+        //     const month = document.getElementById('feedback-month').value;
+        //     const school = document.getElementById('feedback-download-school').value;
+        //     window.location.href = `/admin/download_student_feedback_zip?academic_year=${encodeURIComponent(year)}&month=${encodeURIComponent(month)}&school=${encodeURIComponent(school)}`;
+        // }
+        function downloadStudentFeedbackExcel() {
+            const year = document.getElementById('feedback-academic-year').value;
+            const month = document.getElementById('feedback-month').value;
+            const school = document.getElementById('feedback-download-school').value;
+            window.location.href = `/admin/download_student_feedback_excel?academic_year=${encodeURIComponent(year)}&month=${encodeURIComponent(month)}&school=${encodeURIComponent(school)}`;
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            populateFeedbackAcademicYears();
+            populateFeedbackMonths();
+        });
+
+        function getUniqueFromTable(colIdx, filterFn = null) {
+            const rows = document.querySelectorAll('#student-feedback-tbody tr');
+            const values = new Set();
+            rows.forEach(row => {
+                if (row.style.display === 'none') return;
+                if (filterFn && !filterFn(row)) return;
+                const cell = row.children[colIdx];
+                if (cell) values.add(cell.textContent.trim());
+            });
+            return Array.from(values);
+        }
+
+        // Populate Faculty dropdown based on selected school
+        function populateFacultyDropdown() {
+            const school = document.getElementById('feedback-filter-school').value;
+            const facultySelect = document.getElementById('feedback-filter-faculty');
+            facultySelect.innerHTML = '<option value="All">All Faculty</option>';
+            const rows = document.querySelectorAll('#student-feedback-tbody tr');
+            const faculties = new Set();
+            rows.forEach(row => {
+                if (school === 'All' || row.children[1].textContent.trim() === school) {
+                    faculties.add(row.children[0].textContent.trim());
+                }
+            });
+            faculties.forEach(faculty => {
+                facultySelect.innerHTML += `<option value="${faculty}">${faculty}</option>`;
+            });
+        }
+
+        // Populate Subject dropdown based on selected school and faculty
+        function populateSubjectDropdown() {
+            const school = document.getElementById('feedback-filter-school').value;
+            const faculty = document.getElementById('feedback-filter-faculty').value;
+            const subjectSelect = document.getElementById('feedback-filter-subject');
+            subjectSelect.innerHTML = '<option value="All">All Subjects</option>';
+            const rows = document.querySelectorAll('#student-feedback-tbody tr');
+            const subjects = new Set();
+            rows.forEach(row => {
+                if (
+                    (school === 'All' || row.children[1].textContent.trim() === school) &&
+                    (faculty === 'All' || row.children[0].textContent.trim() === faculty)
+                ) {
+                    subjects.add(row.children[2].textContent.trim());
+                }
+            });
+            subjects.forEach(subject => {
+                subjectSelect.innerHTML += `<option value="${subject}">${subject}</option>`;
+            });
+        }
+
+        // Populate Code dropdown based on selected school, faculty, and subject
+        function populateCodeDropdown() {
+            const school = document.getElementById('feedback-filter-school').value;
+            const faculty = document.getElementById('feedback-filter-faculty').value;
+            const subject = document.getElementById('feedback-filter-subject').value;
+            const codeSelect = document.getElementById('feedback-filter-code');
+            codeSelect.innerHTML = '<option value="All">All Codes</option>';
+            const rows = document.querySelectorAll('#student-feedback-tbody tr');
+            const codes = new Set();
+            rows.forEach(row => {
+                if (
+                    (school === 'All' || row.children[1].textContent.trim() === school) &&
+                    (faculty === 'All' || row.children[0].textContent.trim() === faculty) &&
+                    (subject === 'All' || row.children[2].textContent.trim() === subject)
+                ) {
+                    codes.add(row.children[3].textContent.trim());
+                }
+            });
+            codes.forEach(code => {
+                codeSelect.innerHTML += `<option value="${code}">${code}</option>`;
+            });
+        }
+
+        // Filter table rows based on all dropdowns
+        function filterFeedbackTable() {
+            const school = document.getElementById('feedback-filter-school').value;
+            const faculty = document.getElementById('feedback-filter-faculty').value;
+            const subject = document.getElementById('feedback-filter-subject').value;
+            const code = document.getElementById('feedback-filter-code').value;
+            const rows = document.querySelectorAll('#student-feedback-tbody tr');
+            let visible = 0;
+            rows.forEach(row => {
+                const rowSchool = row.children[1].textContent.trim();
+                const rowFaculty = row.children[0].textContent.trim();
+                const rowSubject = row.children[2].textContent.trim();
+                const rowCode = row.children[3].textContent.trim();
+                const show =
+                    (school === 'All' || rowSchool === school) &&
+                    (faculty === 'All' || rowFaculty === faculty) &&
+                    (subject === 'All' || rowSubject === subject) &&
+                    (code === 'All' || rowCode === code);
+                row.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            // Optionally show/hide "no data" row
+        }
+
+        // --- Event Listeners for Cascading ---
+        document.getElementById('feedback-filter-school').addEventListener('change', function () {
+            populateFacultyDropdown();
+            populateSubjectDropdown();
+            populateCodeDropdown();
+            filterFeedbackTable();
+        });
+        document.getElementById('feedback-filter-faculty').addEventListener('change', function () {
+            populateSubjectDropdown();
+            populateCodeDropdown();
+            filterFeedbackTable();
+        });
+        document.getElementById('feedback-filter-subject').addEventListener('change', function () {
+            populateCodeDropdown();
+            filterFeedbackTable();
+        });
+        document.getElementById('feedback-filter-code').addEventListener('change', filterFeedbackTable);
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            populateFacultyDropdown();
+            populateSubjectDropdown();
+            populateCodeDropdown();
+            filterFeedbackTable();
+        });
+
+
+        let currentEditData = {};
+
+        function openEditModal(email, school, category) {
+            currentEditData = { email, school, category };
+
+            // Set modal title
+            document.getElementById('editModalTitle').textContent = `Edit ${category} User`;
+
+            // Fetch user data
+            fetch(`/api/get_user_data?email=${encodeURIComponent(email)}&school=${encodeURIComponent(school)}&category=${encodeURIComponent(category)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Populate form fields
+                        document.getElementById('editEmail').value = data.user.email;
+                        document.getElementById('editName').value = data.user.name;
+                        document.getElementById('editEmployeeId').value = data.user.employee_id;
+                        document.getElementById('editSchool').value = data.user.school;
+                        document.getElementById('editDateOfJoining').value = data.user.date_of_joining;
+                        document.getElementById('editCategory').value = data.user.category;
+
+                        // Enable school dropdown for editing
+                document.getElementById('editSchool').disabled = false;
+
+                        // Show/hide category dropdown based on user type
+                        if (category === 'Dean' || category === 'Vice Dean') {
+                            document.getElementById('editCategoryDiv').style.display = 'block';
+                        } else {
+                            document.getElementById('editCategoryDiv').style.display = 'block';
+                        }
+
+                        // Show modal
+                        document.getElementById('editUserModal').style.display = 'block';
+                    } else {
+                        alert('Error loading user data: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error loading user data');
+                });
+        }
+
+        function closeEditModal() {
+            document.getElementById('editUserModal').style.display = 'none';
+            document.getElementById('editUserForm').reset();
+        }
+
+        // Handle form submission
+        document.getElementById('editUserForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const data = {
+                original_email: currentEditData.email,
+                original_school: currentEditData.school,
+                original_category: currentEditData.category,
+                email: formData.get('email'),
+                name: formData.get('name'),
+                employee_id: formData.get('employee_id'),
+                school: formData.get('school'),
+                date_of_joining: formData.get('date_of_joining'),
+                category: formData.get('category'),
+                password: formData.get('password')
+            };
+
+            fetch('/api/update_user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('User updated successfully!');
+                        closeEditModal();
+                        location.reload(); // Refresh the page to show updated data
+                    } else {
+                        alert('Error updating user: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error updating user');
+                });
+        });
+
+        function confirmDelete(email, school, category, name) {
+            const confirmMessage = `Are you sure you want to delete user "${name}" (${email})?\n\nThis will permanently delete:\n- User account\n- All activities and submissions\n- All assessment data\n- All related files\n\nThis action cannot be undone!`;
+
+            if (confirm(confirmMessage)) {
+                deleteUser(email, school, category, name);
+            }
+        }
+
+        function deleteUser(email, school, category, name) {
+            const data = {
+                email: email,
+                school: school,
+                category: category
+            };
+
+            // Show loading message
+            const loadingMsg = document.createElement('div');
+            loadingMsg.innerHTML = `<div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border: 2px solid #ccc; border-radius: 8px; z-index: 10000;">
+        <div style="text-align: center;">
+            <div class="loading-spinner" style="margin: 20px auto;"></div>
+            <p>Deleting user and all associated data...</p>
+            <p style="color: #666; font-size: 12px;">This may take a few moments</p>
+        </div>
+    </div>`;
+            document.body.appendChild(loadingMsg);
+
+            fetch('/api/delete_user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    document.body.removeChild(loadingMsg);
+
+                    if (data.success) {
+                        alert(`User "${name}" and all associated data has been deleted successfully!`);
+                        location.reload(); // Refresh the page to show updated data
+                    } else {
+                        alert('Error deleting user: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    document.body.removeChild(loadingMsg);
+                    console.error('Error:', error);
+                    alert('Error deleting user');
+                });
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function (event) {
+            const modal = document.getElementById('editUserModal');
+            if (event.target == modal) {
+                closeEditModal();
+            }
+        }
+    </script>
+</body>
+
+</html>

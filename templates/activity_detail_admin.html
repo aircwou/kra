@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .back-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .activity-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .activity-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .activity-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .approved {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .pending {
+            background-color: #fff8e1;
+            color: #f57f17;
+        }
+
+        .rejected {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .submitted {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #f5f5f5;
+            padding-bottom: 1rem;
+        }
+
+        .detail-label {
+            width: 200px;
+            font-weight: 600;
+            color: #7f8c8d;
+        }
+
+        .detail-value {
+            flex: 1;
+        }
+
+        .files-section {
+            margin-top: 2rem;
+        }
+
+        .files-section h3 {
+            margin-bottom: 1rem;
+            color: #7f8c8d;
+        }
+
+        .file-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .file-item {
+            background-color: #f8f9fa;
+            padding: 0.75rem;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .file-item a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .file-item a:hover {
+            text-decoration: underline;
+        }
+
+        .comments-section {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .comments-section h3 {
+            margin-bottom: 1rem;
+            color: #7f8c8d;
+        }
+
+        .comment-box {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .detail-row {
+                flex-direction: column;
+            }
+
+            .detail-label {
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Activity Details</h1>
+            <!-- <a href="{{ url_for('all_submissions_admin', email=activity[1], school=activity[2], category=activity[3]) }}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to All Submissions
+            </a> -->
+            {% if from_page == "submissions" %}
+            <a href="{{ url_for('all_submissions_admin', email=activity[1], school=activity[2], category=activity[3]) }}"
+                class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to All Submissions
+            </a>
+            {% else %}
+            <a href="{{ url_for('view_details', email=activity[1], school=activity[2], category=activity[3]) }}"
+                class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            {% endif %}
+
+        </div>
+
+        <div class="card">
+            <div class="activity-header">
+                <div class="activity-title">{{ activity[10] }}</div>
+                <div class="activity-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>{{ activity[17] }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-folder"></i>
+                        <span>{{ activity[5] }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>{{ activity[15] }} Points</span>
+                    </div>
+                    <div class="meta-item">
+                        {% if status == "Approved" %}
+                        <span class="status approved">Approved</span>
+                        {% elif status == "Pending" %}
+                        <span class="status pending">Requested Changes</span>
+                        {% elif status == "Rejected" %}
+                        <span class="status rejected">Rejected</span>
+                        {% else %}
+                        <span class="status submitted">Submitted</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="activity-details">
+                <div class="detail-row">
+                    <div class="detail-label">Category</div>
+                    <div class="detail-value">{{ activity[5] }}</div>
+                </div>
+
+                {% if activity[6] %}
+                <div class="detail-row">
+                    <div class="detail-label">Subcategory</div>
+                    <div class="detail-value">{{ activity[6] }}</div>
+                </div>
+                {% endif %}
+
+                {% if activity[7] %}
+                <div class="detail-row">
+                    <div class="detail-label">Research Type</div>
+                    <div class="detail-value">{{ activity[7] }}</div>
+                </div>
+                {% endif %}
+
+                {% if activity[8] %}
+                <div class="detail-row">
+                    <div class="detail-label">Criticality Detail</div>
+                    <div class="detail-value">{{ activity[8] }}</div>
+                </div>
+                {% endif %}
+
+                <div class="detail-row">
+                    <div class="detail-label">Activity Date</div>
+                    <div class="detail-value">{{ activity[9] }}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Current Stage</div>
+                    <div class="detail-value">{{ activity[12] }}</div>
+                </div>
+
+                {% if activity[16] %}
+                <div class="detail-row">
+                    <div class="detail-label">Author Position</div>
+                    <div class="detail-value">{{ activity[16] }}</div>
+                </div>
+                {% endif %}
+
+                {% if activity[18] %}
+                <div class="detail-row">
+                    <div class="detail-label">Journal ID</div>
+                    <div class="detail-value">{{ activity[18] }}</div>
+                </div>
+                {% endif %}
+
+                {% if activity[19] %}
+                <div class="detail-row">
+                    <div class="detail-label">Author Names</div>
+                    <div class="detail-value">{{ activity[19] }}</div>
+                </div>
+                {% endif %}
+
+                {% if activity[20] %}
+                <div class="detail-row">
+                    <div class="detail-label">Persons Involved In Project</div>
+                    <div class="detail-value">{{ activity[20] }}</div>
+                </div>
+                {% endif %}
+
+                <div class="detail-row">
+                    <div class="detail-label">Description</div>
+                    <div class="detail-value">{{ activity[11] }}</div>
+                </div>
+            </div>
+
+            {% if file_paths %}
+            <div class="files-section">
+                <h3>Attached Files</h3>
+                <div class="file-list">
+                    {% for file_path in file_paths %}
+                    <div class="file-item">
+                        <i class="fas fa-file"></i>
+                        <a href="/static/uploads/{{ file_path }}" target="_blank">
+                            {{ file_path.split('/')[-1] }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if comments %}
+            <div class="comments-section">
+                <h3>Reviewer Comments</h3>
+                <div class="comment-box">
+                    {{ comments }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if activity[22] %}
+            <div class="detail-row">
+                <div class="detail-label">Reason for 0 Points</div>
+                <div class="detail-value">{{ activity[22] }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

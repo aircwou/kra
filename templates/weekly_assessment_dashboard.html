@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Assessment Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        .assessment-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 10px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .assessment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-view {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-edit {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-download {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .rating-display {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .rating-item {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>{{ page_title or 'Weekly Assessment Dashboard' }}</h1>
+
+        {% if user_email %}
+        <div class="user-info" style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <h3>Viewing data for: {{ user_email }} ({{ user_school }})</h3>
+        </div>
+        {% endif %}
+
+        <!-- Filters -->
+        <div class="filters">
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div>
+                    <label for="academic-year">Academic Year:</label>
+                    <select id="academic-year" onchange="filterByYear()">
+                        {% for year in available_years %}
+                        <option value="{{ year }}" {% if year==current_academic_year %}selected{% endif %}>{{ year }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="faculty-filter">Faculty:</label>
+                    <select id="faculty-filter" onchange="filterByFaculty()">
+                        <option value="all">All Faculty</option>
+                        {% for faculty in faculty_list %}
+                        <option value="{{ faculty.faculty_email }}">{{ faculty.faculty_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button class="btn btn-download" onclick="downloadWeeklyData()">
+                    📊 Download Excel Report
+                </button>
+            </div>
+        </div>
+
+        <!-- Weekly Assessments -->
+        <div id="assessments-container">
+            {% for assessment in weekly_assessments %}
+            <div class="assessment-card" data-faculty="{{ assessment.faculty_email }}"
+                data-year="{{ assessment.academic_year }}">
+                <div class="assessment-header">
+                    <div>
+                        <h3>{{ assessment.faculty_name }} - Week {{ assessment.week }}</h3>
+                        <p><strong>Subject:</strong> {{ assessment.subject_name }} ({{ assessment.subject_code }})</p>
+                        <p><strong>Date:</strong> {{ assessment.created_at }}</p>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-view"
+                            onclick="viewAssessment('{{ assessment.id }}', 'weekly')">View</button>
+                        <button class="btn btn-edit"
+                            onclick="editAssessment('{{ assessment.id }}', 'weekly')">Edit</button>
+                        <button class="btn btn-delete"
+                            onclick="deleteAssessment('{{ assessment.id }}', 'weekly')">Delete</button>
+                    </div>
+                </div>
+
+                <div class="rating-display">
+                    <div class="rating-item">
+                        <strong>Policy:</strong> {{ assessment.policy_rating }}/5
+                    </div>
+                    <div class="rating-item">
+                        <strong>Engagement:</strong> {{ assessment.engagement_rating }}/5
+                    </div>
+                    <div class="rating-item">
+                        <strong>Teaching:</strong> {{ assessment.teaching_rating }}/5
+                    </div>
+                    <div class="rating-item">
+                        <strong>Industry:</strong> {{ assessment.industry_rating }}/5
+                    </div>
+                    <div class="rating-item">
+                        <strong>Overall Score:</strong> {{ assessment.overall_score }}/10
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <p><strong>Strengths:</strong> {{ assessment.strengths }}</p>
+                    <p><strong>Areas for Improvement:</strong> {{ assessment.improvement_areas }}</p>
+                    <p><strong>Recommendations:</strong> {{ assessment.recommendations }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        function filterByYear() {
+            const selectedYear = document.getElementById('academic-year').value;
+            const cards = document.querySelectorAll('.assessment-card');
+
+            cards.forEach(card => {
+                const cardYear = card.getAttribute('data-year');
+                if (selectedYear === 'all' || cardYear === selectedYear) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function filterByFaculty() {
+            const selectedFaculty = document.getElementById('faculty-filter').value;
+            const cards = document.querySelectorAll('.assessment-card');
+
+            cards.forEach(card => {
+                const cardFaculty = card.getAttribute('data-faculty');
+                if (selectedFaculty === 'all' || cardFaculty === selectedFaculty) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function viewAssessment(id, type) {
+            window.open(`/assessment/view/${type}/${id}`, '_blank');
+        }
+
+        function editAssessment(id, type) {
+            window.location.href = `/assessment/edit/${type}/${id}`;
+        }
+
+        function deleteAssessment(id, type) {
+            if (confirm('Are you sure you want to delete this assessment?')) {
+                fetch(`/assessment/delete/${type}/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            location.reload();
+                        } else {
+                            alert('Error deleting assessment');
+                        }
+                    });
+            }
+        }
+
+        function downloadWeeklyData() {
+            const selectedYear = document.getElementById('academic-year').value;
+            const selectedFaculty = document.getElementById('faculty-filter').value;
+
+            const params = new URLSearchParams({
+                academic_year: selectedYear,
+                faculty: selectedFaculty
+            });
+
+            // Add user parameters if viewing specific user
+            const urlParams = new URLSearchParams(window.location.search);
+            const userEmail = urlParams.get('user_email');
+            const userSchool = urlParams.get('user_school');
+
+            if (userEmail && userSchool) {
+                params.append('user_email', userEmail);
+                params.append('user_school', userSchool);
+            }
+
+            window.location.href = `/download/weekly_assessments?${params}`;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRA Notifications</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f7fa;
+        margin: 0;
+        padding: 20px;
+        color: #333;
+    }
+
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eaeaea;
+    }
+
+    .page-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+    }
+
+    .back-btn {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background-color 0.2s ease;
+    }
+
+    .back-btn:hover {
+        background-color: #2980b9;
+    }
+
+    .notifications-container {
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid #eaeaea;
+    }
+
+    .notif-item {
+        padding: 16px;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 14px;
+        color: #333;
+        transition: all 0.2s ease;
+        display: grid;
+        grid-template-columns: 1fr auto;
+    }
+
+    .notif-item:last-child {
+        border-bottom: none;
+    }
+
+    .notif-item:hover {
+        background-color: #e3f2fd;
+    }
+
+    .notif-title {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 8px;
+        font-size: 16px;
+    }
+
+    .notif-item.read {
+        background-color: #f8f9fa;
+    }
+
+    .notif-item.read .notif-title {
+        color: #6c757d;
+    }
+
+    .notif-content {
+        grid-column: 1;
+    }
+
+    .notif-message {
+        font-size: 14px;
+        margin-bottom: 6px;
+        line-height: 1.4;
+    }
+
+    .notif-message strong {
+        color: #3498db;
+        font-weight: 500;
+    }
+
+    .notif-date {
+        font-size: 12px;
+        color: #3d3d3d;
+        grid-column: 2;
+        align-self: end;
+    }
+
+    .kra-badge {
+        display: inline-block;
+        background-color: #3498db;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        margin-left: 8px;
+    }
+
+    .empty-state {
+        padding: 40px 20px;
+        text-align: center;
+        color: #7f8c8d;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 16px;
+        color: #bdc3c7;
+    }
+</style>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="page-title">KRA Notifications</h1>
+            {% if dean_type == 'Vice Dean' %}
+            <a href="{{ url_for('associate_dean_dashboard')}}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            {% else %}
+            <a href="{{ url_for('dean_dashboard')}}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="notifications-container">
+            {% if notifications %}
+            {% for notif in notifications %}
+            <div class="notif-item {% if notif[10] == 1 %}read{% endif %}" id="notif-{{ notif[0] }}"
+                onclick="location.href='/employee/{{ notif[1] }}';" style="cursor: pointer;">
+                <div class="notif-content">
+                    <div class="notif-title">
+                        Activity Submitted <span class="kra-badge">KRA Update</span>
+                    </div>
+                    <div class="notif-message"><strong>From:</strong> {{ notif[1] }}</div>
+                    <div class="notif-message"><strong>Activity Title:</strong> {{ notif[5] }}</div>
+                    <div class="notif-message"><strong>Activity Submitted Date:</strong> {{ notif[6] }}</div>
+                </div>
+                <div class="notif-date">{{ notif[10] }}</div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <i class="far fa-bell-slash"></i>
+                <p>No KRA notifications at this time.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Mark notification as read when clicked
+        document.querySelectorAll('.notif-item').forEach(item => {
+            item.addEventListener('click', function() {
+                this.classList.add('read');
+                // You could add AJAX call here to update read status in database
+            });
+        });
+    </script>
+</body>
+
+</html>

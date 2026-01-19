@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .back-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .edit-btn {
+            background-color: #f39c12;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: 1rem;
+        }
+
+        .edit-btn:hover {
+            background-color: #e67e22;
+        }
+
+        .save-btn {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 1rem;
+        }
+
+        .save-btn:hover {
+            background-color: #229954;
+        }
+
+        .cancel-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+
+        .cancel-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .activity-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .activity-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .activity-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .approved {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .pending {
+            background-color: #fff8e1;
+            color: #f57f17;
+        }
+
+        .rejected {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .submitted {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #f5f5f5;
+            padding-bottom: 1rem;
+        }
+
+        .detail-label {
+            width: 200px;
+            font-weight: 600;
+            color: #7f8c8d;
+        }
+
+        .detail-value {
+            flex: 1;
+        }
+
+        .editable-field {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .editable-field:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .readonly-field {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .files-section {
+            margin-top: 2rem;
+        }
+
+        .files-section h3 {
+            margin-bottom: 1rem;
+            color: #7f8c8d;
+        }
+
+        .file-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .file-item {
+            background-color: #f8f9fa;
+            padding: 0.75rem;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .file-item a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .file-item a:hover {
+            text-decoration: underline;
+        }
+
+        .comments-section {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .comments-section h3 {
+            margin-bottom: 1rem;
+            color: #7f8c8d;
+        }
+
+        .comment-box {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .edit-container {
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .detail-row {
+                flex-direction: column;
+            }
+
+            .detail-label {
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Activity Details</h1>
+            <div>
+                <a href="/all_submissions" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to All Submissions
+                </a>
+                <!-- <button id="editBtn" class="edit-btn" onclick="toggleEditMode()">
+                    <i class="fas fa-edit"></i> Edit Activity
+                </button> -->
+
+                {% if status != "Approved" and status != "Rejected" and status != "Pending" %}
+                <a href="/edit_kra_form?activity_id={{ activity[0] }}" class="edit-btn">
+                    <i class="fas fa-edit"></i> Edit Activity
+                </a>
+                {% endif %}
+
+                <button id="saveBtn" class="save-btn hidden" onclick="saveActivity()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <button id="cancelBtn" class="cancel-btn hidden" onclick="cancelEdit()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+
+        <form id="editActivityForm" method="POST" action="/update_activity_form/{{ activity[0] }}"
+            enctype="multipart/form-data">
+            <input type="hidden" name="activity_id" value="{{ activity[0] }}">
+            <input type="hidden" name="email" value="{{ activity[1] }}">
+            <input type="hidden" name="schoolname" value="{{ activity[2] }}">
+            <input type="hidden" name="CategoryType" value="{{ category }}">
+
+            <div class="card">
+                <div class="activity-header">
+                    <div class="activity-title">
+                        <span id="titleDisplay">{{ activity[10] }}</span>
+                        <input type="text" id="titleEdit" name="title" value="{{ activity[10] }}"
+                            class="editable-field hidden">
+                    </div>
+                    <div class="activity-meta">
+                        <!-- Fixed date and category - not editable -->
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>{{ activity[17] }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-folder"></i>
+                            <span>{{ activity[5] }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>{{ activity[15] }} Points</span>
+                        </div>
+                        <div class="meta-item">
+                            {% if status == "Approved" %}
+                            <span class="status approved">Approved</span>
+                            {% elif status == "Pending" %}
+                            <span class="status pending">Requested Changes</span>
+                            {% elif status == "Rejected" %}
+                            <span class="status rejected">Rejected</span>
+                            {% else %}
+                            <span class="status submitted">Submitted</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="activity-details">
+                    <div class="detail-row">
+                        <div class="detail-label">Academic Year</div>
+                        <div class="detail-value">
+                            <span id="academicYearDisplay">{{ activity[4] }}</span>
+                            <select id="academicYearEdit" name="academic_year" class="editable-field hidden">
+                                <option value="{{ activity[4] }}" selected>{{ activity[4] }}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="detail-row">
+                        <div class="detail-label">Category</div>
+                        <div class="detail-value">
+                            <span id="categoryDetailDisplay">{{ activity[5] }}</span>
+                            <div id="categoryDetailEdit" class="hidden">
+                                <select name="category" id="categoryDropdown" class="editable-field">
+                                    <option value="{{ activity[5] }}" selected>{{ activity[5] }}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if activity[6] %}
+                    <div class="detail-row">
+                        <div class="detail-label">Subcategory</div>
+                        <div class="detail-value">
+                            <span id="subcategoryDisplay">{{ activity[6] }}</span>
+                            <div id="subcategoryEdit" class="hidden">
+                                <div id="subcategoryContainer"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if activity[7] %}
+                    <div class="detail-row">
+                        <div class="detail-label">Research Type</div>
+                        <div class="detail-value">
+                            <span id="researchTypeDisplay">{{ activity[7] }}</span>
+                            <div id="researchTypeEdit" class="hidden">
+                                <div id="researchTypeContainer"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if activity[8] %}
+                    <div class="detail-row">
+                        <div class="detail-label">Criticality Detail</div>
+                        <div class="detail-value">
+                            <span id="criticalityDisplay">{{ activity[8] }}</span>
+                            <div id="criticalityEdit" class="hidden">
+                                <div id="criticalityContainer"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="detail-row">
+                        <div class="detail-label">Activity Date</div>
+                        <div class="detail-value">
+                            <span id="activityDateDisplay">{{ activity[9] }}</span>
+                            <input type="date" id="activityDateEdit" name="activity_date" value="{{ activity[9] }}"
+                                class="editable-field hidden">
+                        </div>
+                    </div>
+
+                    {% if activity[12] %}
+                    <div class="detail-row">
+                        <div class="detail-label">Current Stage</div>
+                        <div class="detail-value">
+                            <span id="currentStageDisplay">{{ activity[12] }}</span>
+                            <div id="currentStageEdit" class="hidden">
+                                <div id="currentStageContainer"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if activity[16] %}
+                    <div class="detail-row">
+                        <div class="detail-label">Author Position</div>
+                        <div class="detail-value">
+                            <span id="authorPositionDisplay">{{ activity[16] }}</span>
+                            <select id="authorPositionEdit" name="author_position" class="editable-field hidden">
+                                <option value="{{ activity[16] }}" selected>{{ activity[16] }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if activity[18] %}
+                    <div class="detail-row">
+                        <div class="detail-label">Journal ID</div>
+                        <div class="detail-value">
+                            <span id="journalIdDisplay">{{ activity[18] }}</span>
+                            <input type="text" id="journalIdEdit" name="journal_ISSN_id" value="{{ activity[18] }}"
+                                class="editable-field hidden">
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if activity[23] %}
+                    <div class="detail-row">
+                        <div class="detail-label">Goal</div>
+                        <div class="detail-value">
+                            <span id="goalDisplay">{{ activity[23] }}</span>
+                            <input type="text" id="goalEdit" name="Goal_name" value="{{ activity[23] }}"
+                                class="editable-field hidden">
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if activity[19] %}
+                    <div class="detail-row">
+                        <div class="detail-label">Author Names</div>
+                        <div class="detail-value">
+                            <span id="authorNamesDisplay">{{ activity[19] }}</span>
+                            <input type="text" id="authorNamesEdit" name="author_name" value="{{ activity[19] }}"
+                                class="editable-field hidden">
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if activity[20] %}
+                    <div class="detail-row">
+                        <div class="detail-label">Persons Involved In Project</div>
+                        <div class="detail-value">
+                            <span id="personsInvolvedDisplay">{{ activity[20] }}</span>
+                            <input type="text" id="personsInvolvedEdit" name="Paper_name" value="{{ activity[20] }}"
+                                class="editable-field hidden">
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="detail-row">
+                        <div class="detail-label">Description</div>
+                        <div class="detail-value">
+                            <span id="descriptionDisplay">{{ activity[11] }}</span>
+                            <textarea id="descriptionEdit" name="description" class="editable-field hidden"
+                                rows="4">{{ activity[11] }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                {% if file_paths %}
+                <div class="files-section">
+                    <h3>Attached Files</h3>
+                    <div class="file-list">
+                        {% for file_path in file_paths %}
+                        <div class="file-item">
+                            <i class="fas fa-file"></i>
+                            <a href="/static/uploads/{{ file_path }}" target="_blank">
+                                {{ file_path.split('/')[-1] }}
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div id="fileEditSection" class="hidden" style="margin-top: 1rem;">
+                        <label for="newFiles">Update Files:</label>
+                        <input type="file" id="newFiles" name="files[]" multiple class="editable-field">
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if comments %}
+                <div class="comments-section">
+                    <h3>Reviewer Comments</h3>
+                    <div class="comment-box">
+                        {{ comments }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if activity[22] %}
+                <div class="detail-row">
+                    <div class="detail-label">Reason for 0 Points</div>
+                    <div class="detail-value">{{ activity[22] }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let isEditMode = false;
+        const originalValues = {};
+
+        // Store activity data for reference
+        const activityData = {
+            category: "{{ activity[5] }}",
+            subcategory: "{{ activity[6] if activity[6] else '' }}",
+            researchType: "{{ activity[7] if activity[7] else '' }}",
+            criticalityDetail: "{{ activity[8] if activity[8] else '' }}",
+            currentStage: "{{ activity[12] }}",
+            userCategory: "{{ category }}"
+        };
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+
+            if (isEditMode) {
+                enterEditMode();
+            } else {
+                exitEditMode();
+            }
+        }
+
+        function enterEditMode() {
+            // Store original values
+            storeOriginalValues();
+
+            // Show/hide appropriate elements
+            document.getElementById('editBtn').classList.add('hidden');
+            document.getElementById('saveBtn').classList.remove('hidden');
+            document.getElementById('cancelBtn').classList.remove('hidden');
+
+            // Show edit fields and hide display fields
+            const displayElements = document.querySelectorAll('[id$="Display"]');
+            const editElements = document.querySelectorAll('[id$="Edit"]');
+
+            displayElements.forEach(el => el.classList.add('hidden'));
+            editElements.forEach(el => el.classList.remove('hidden'));
+
+            // Show file edit section
+            const fileEditSection = document.getElementById('fileEditSection');
+            if (fileEditSection) {
+                fileEditSection.classList.remove('hidden');
+            }
+
+            // Populate dropdowns
+            populateEditDropdowns();
+        }
+
+        function exitEditMode() {
+            // Show/hide appropriate elements
+            document.getElementById('editBtn').classList.remove('hidden');
+            document.getElementById('saveBtn').classList.add('hidden');
+            document.getElementById('cancelBtn').classList.add('hidden');
+
+            // Show display fields and hide edit fields
+            const displayElements = document.querySelectorAll('[id$="Display"]');
+            const editElements = document.querySelectorAll('[id$="Edit"]');
+
+            displayElements.forEach(el => el.classList.remove('hidden'));
+            editElements.forEach(el => el.classList.add('hidden'));
+
+            // Hide file edit section
+            const fileEditSection = document.getElementById('fileEditSection');
+            if (fileEditSection) {
+                fileEditSection.classList.add('hidden');
+            }
+        }
+
+        function storeOriginalValues() {
+            const editInputs = document.querySelectorAll('[id$="Edit"] input, [id$="Edit"] select, [id$="Edit"] textarea');
+            editInputs.forEach(input => {
+                originalValues[input.name || input.id] = input.value;
+            });
+        }
+
+        function cancelEdit() {
+            // Restore original values
+            Object.keys(originalValues).forEach(key => {
+                const element = document.querySelector(`[name="${key}"], #${key}`);
+                if (element) {
+                    element.value = originalValues[key];
+                }
+            });
+
+            isEditMode = false;
+            exitEditMode();
+        }
+
+        function saveActivity() {
+            if (confirm('Are you sure you want to save these changes?')) {
+                document.getElementById('editActivityForm').submit();
+            }
+        }
+
+        function populateEditDropdowns() {
+            const userCategory = activityData.userCategory;
+
+            // Populate academic year dropdown
+            populateAcademicYears();
+
+            // Populate category dropdown based on user type
+            populateCategoryDropdown(userCategory);
+
+            // Populate author position dropdown if it exists
+            populateAuthorPositionDropdown();
+        }
+
+        function populateAcademicYears() {
+            const academicYearSelect = document.getElementById('academicYearEdit');
+            if (!academicYearSelect) return;
+
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth();
+
+            // Clear existing options except the selected one
+            const selectedValue = academicYearSelect.value;
+            academicYearSelect.innerHTML = '';
+
+            const startYear = 2025;
+            const maxYearsToShow = 10;
+
+            for (let year = startYear; year <= currentYear + maxYearsToShow; year++) {
+                const nextYear = year + 1;
+
+                if (nextYear > currentYear + 1) {
+                    break;
+                }
+
+                if (year === currentYear && currentMonth < 6) {
+                    continue;
+                }
+
+                const option = document.createElement('option');
+                option.value = `${year}-${nextYear}`;
+                option.textContent = `${year}-${nextYear}`;
+                if (option.value === selectedValue) {
+                    option.selected = true;
+                }
+                academicYearSelect.appendChild(option);
+            }
+        }
+
+        function populateCategoryDropdown(userCategory) {
+            const categorySelect = document.getElementById('categoryDropdown');
+            if (!categorySelect) return;
+
+            const selectedValue = categorySelect.value;
+            categorySelect.innerHTML = '';
+
+            let options = [];
+
+            if (userCategory === 'teaching' || userCategory === 'Dean' || userCategory === 'Vice Dean') {
+                options = ['Teaching', 'Research', 'Executive Education & Consulting', 'Administration', 'ERS', 'Media', 'Policy'];
+            } else if (userCategory === 'non-teaching') {
+                options = ['Projects', 'Patents', 'Administration (AI Research Centre)'];
+            }
+
+            options.forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = option;
+                opt.textContent = option;
+                if (option === selectedValue) {
+                    opt.selected = true;
+                }
+                categorySelect.appendChild(opt);
+            });
+
+            // Add change event listener for category
+            categorySelect.addEventListener('change', handleCategoryChange);
+
+            // Trigger initial population of subcategories
+            handleCategoryChange();
+        }
+
+        function populateAuthorPositionDropdown() {
+            const authorPositionSelect = document.getElementById('authorPositionEdit');
+            if (!authorPositionSelect) return;
+
+            const selectedValue = authorPositionSelect.value;
+            authorPositionSelect.innerHTML = '';
+
+            const authorOptions = [
+                'One Author only',
+                'First Author',
+                'Second Author',
+                'Rest any other positions',
+                'Rest any other positions (up to 6 positions)'
+            ];
+
+            authorOptions.forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = option;
+                opt.textContent = option;
+                if (option === selectedValue) {
+                    opt.selected = true;
+                }
+                authorPositionSelect.appendChild(opt);
+            });
+        }
+
+        function createDropdown(container, labelText, optionsArray, name, selectedValue = '') {
+            container.innerHTML = '';
+
+            const label = document.createElement('label');
+            label.textContent = labelText;
+            label.style.display = 'block';
+            label.style.marginBottom = '0.5rem';
+
+            const select = document.createElement('select');
+            select.name = name;
+            select.className = 'editable-field';
+            select.required = true;
+
+            optionsArray.forEach(opt => {
+                const option = document.createElement('option');
+                option.value = opt;
+                option.textContent = opt;
+                if (opt === selectedValue) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+
+            container.appendChild(label);
+            container.appendChild(select);
+
+            return select;
+        }
+
+        function createTextInput(container, labelText, name, selectedValue = '') {
+            container.innerHTML = '';
+
+            const label = document.createElement('label');
+            label.textContent = labelText;
+            label.style.display = 'block';
+            label.style.marginBottom = '0.5rem';
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.name = name;
+            input.className = 'editable-field';
+            input.value = selectedValue;
+            input.required = true;
+
+            container.appendChild(label);
+            container.appendChild(input);
+
+            return input;
+        }
+
+        function handleCategoryChange() {
+            const selectedCategory = document.getElementById('categoryDropdown').value;
+            const userCategory = activityData.userCategory;
+
+            // Handle subcategory based on category selection
+            populateSubcategory(selectedCategory, userCategory);
+
+            // Handle current stage based on category
+            populateCurrentStage(selectedCategory);
+        }
+
+        function populateSubcategory(selectedCategory, userCategory) {
+            const subcategoryContainer = document.getElementById('subcategoryContainer');
+            if (!subcategoryContainer) return;
+
+            let subcategoryOptions = [];
+            let selectedValue = activityData.subcategory;
+
+            if (userCategory === 'teaching' || userCategory === 'Dean' || userCategory === 'Vice Dean') {
+                if (selectedCategory === 'Teaching') {
+                    subcategoryOptions = [
+                        '60/75 Hours per subject/lab/studio module',
+                        'Applicable to content and lecture time with partner universities (minimum 4 hours, in person)',
+                        'Applicable to e-content and lecture time with partner universities (minimum 3 hours, online)',
+                        'E-learning content: Development of e-learning courses on Woxsen Metaverse platform or video for e-Woxsen portal',
+                        'E-learning content: Development of e-learning courses available on in-house or external platforms such as Udemy, Coursera, Swayam, among others (please refer to NAAC for the same) Per course: minimum of 10 hours Holistic development of the course',
+                        'E-learning Coordinator - e-learning management, coordination with the platform ensuring the development of content and delivery of material as per the agreed timetable by the concerned faculty'
+                    ];
+                } else if (selectedCategory === 'Research') {
+                    subcategoryOptions = [
+                        'Research admin load to mentor students for their graduation criteria of research (subject to successful publication as per the criteria)',
+                        'Whitepaper (only 1 in academic year)',
+                        'Journal Articles (refer criticality calculation for point distribution)',
+                        'CASE Writings (refer criticality calculation for point distribution)',
+                        'Conference Proceeding – Faculty Publication',
+                        'BOOKS (refer criticality calculation for point distribution)',
+                        'INTELLECTUAL PROPERTY RIGHTS',
+                        'RESEARCH CONSULTANCY',
+                        'GOVT FUNDING',
+                        'PHD Scholar Supervision',
+                        'FDP Programs',
+                        'Others'
+                    ];
+                } else if (selectedCategory === 'Executive Education & Consulting') {
+                    subcategoryOptions = [
+                        'Organize and drive Executive Education programmes for a minimum revenue of INR 10,00,000/- net (per program)',
+                        'Industry conference and networking participation',
+                        'Joint Projects and Research Programs:Collaborate with corporate partners and academic institutions to develop and implement joint projects, initiatives, and research programs',
+                        'MDP / EDP / Corporate Training / Consultancy Projects - Identify business opportunities from the school’s domain and create training programs for the industry. Approach industries and professionals to pitch and close deals for such training programs',
+                        'School Endowment: Identify organizations or people, pitch and close deals for school endowment fund (Up to Rs.2 Cr)',
+                        'School Endowment: Identify organizations or people, pitch and close deals for school endowment fund (Rs.2 Cr – Rs.5 Cr)',
+                        'School Endowment: Identify organizations or people, pitch and close deals for school endowment fund (Rs. 5 Cr & Above)',
+                        'Program management + Curriculum development - Executive Education',
+                        'Others'
+                    ];
+                } else if (selectedCategory === 'Administration') {
+                    subcategoryOptions = [
+                        '2 workshops (4 hours each) OR 8 hours for events that can be lecture series, brainstorming sessions, agglomeration of such type of events resulting for 8 hours of duration',
+                        'Conference in capacity of convener (Non Scopus Proceeding)',
+                        'Conference in capacity of co-convener (Non Scopus Proceeding)',
+                        'Conference in capacity of team member (with documented contributions) (Non Scopus Proceeding)',
+                        'Conference in capacity of convener (Scopus Proceeding)',
+                        'Conference in capacity of co-convener (Scopus Proceeding)',
+                        'Conference in capacity of team member (with documented contributions) (Scopus Proceeding)',
+                        'Assisting faculties for MOU collaborations, accreditations, and any other related administrative tasks, without being the member in- charge of the task',
+                        'Per MOU signed as leading member and activation of the same with at least 2 tangible activities',
+                        'Ensuring the MOU has been operationalized and produced at least 2 tangible outcomes which may be reflected in other components of the KRA',
+                        'Student club patron (ensuring a minimum of 8 activities per academic year)',
+                        'NAAC Coordinator (School)',
+                        'IQA Co-ordinator',
+                        'IQA Auditor',
+                        'AACSB/EFMD/AMBA/ABET/Other International accreditations (each,subject to successful progress) team member subject to certified contribution by the Accreditation leader',
+                        'IIC/ARIIA/NIRF/ǪS (each, subject to successful progress) team member',
+                        'Support in student competitions (International- top 3)',
+                        'Support in student competitions (International - winner)',
+                        'Organising or Supporting in student competitions (National-top 3)',
+                        'Admission interviews (per-interview)',
+                        'External sessions organised by the admissions team',
+                        'Faculty intrapreneurship (per company registration and revenue generation of minimum INR 3,00,000/-)',
+                        'Government engagement through events/initiatives not covered in other headers',
+                        'COE co-chair (subject to meeting at least 60% of the required COE KRAs)',
+                        'Chair Professorship – holder (subject to meeting at least 40% of the required Chair KRAs)',
+                        'Program Directors: curriculum development, appointment of visiting faculty, measuring outcomes of full time/visiting/adjunct faculty, development of delivery techniques, corporate alignment within the curriculum, measuring program and course outcomes and student progression',
+                        'Area Chairs',
+                        'Examinations Coordinator',
+                        'Examinations assistance (per school)',
+                        'Faculty Lab in charge',
+                        'Faculty in charge of Entrepreneurial activities and Trade Tower liaison',
+                        'Others'
+                    ];
+                } else if (selectedCategory === 'ERS') {
+                    subcategoryOptions = [
+                        'Cohort of 2 major ERS activities linked to SDGs',
+                        'Cohort of 1 minor ERS activities linked to SDGs',
+                        'ERS Committee member',
+                        'Others'
+                    ];
+                } else if (selectedCategory === 'Media' || selectedCategory === 'Policy') {
+                    createTextInput(subcategoryContainer, 'Specify details:', 'subcategory', selectedValue);
+                    return;
+                }
+            } else if (userCategory === 'non-teaching') {
+                if (selectedCategory === 'Projects') {
+                    subcategoryOptions = [
+                        'Design stage',
+                        'Development phase',
+                        'Project – Beta testing',
+                        'Handed over to Manager/ Client or Deployed',
+                        'Project Technical Documentation'
+                    ];
+                } else if (selectedCategory === 'Patents') {
+                    subcategoryOptions = [
+                        'Patent Drafting and filing',
+                        'Patent Published',
+                        'Patent Granted'
+                    ];
+                } else if (selectedCategory === 'Administration (AI Research Centre)') {
+                    subcategoryOptions = [
+                        'Internships monitoring – per candidate',
+                        'Faculty Development Programs support',
+                        'Research Grant / funded project support in drafting',
+                        'Guiding students in projects development – per student project',
+                        'Interviews for Engineers recruitment – per candidate',
+                        'Certificate courses – Revenue generation above',
+                        'Research / Publication – Mentioned Below'
+                    ];
+                }
+            }
+
+            if (subcategoryOptions.length > 0) {
+                const subcategorySelect = createDropdown(
+                    subcategoryContainer,
+                    'Subcategory:',
+                    subcategoryOptions,
+                    'subcategory',
+                    selectedValue
+                );
+
+                subcategorySelect.addEventListener('change', handleSubcategoryChange);
+
+                // Trigger initial population of research type if needed
+                handleSubcategoryChange();
+            }
+        }
+
+        function handleSubcategoryChange() {
+            const subcategorySelect = document.querySelector('select[name="subcategory"]');
+            if (!subcategorySelect) return;
+
+            const selectedSubcategory = subcategorySelect.value;
+
+            // Handle research type population
+            populateResearchType(selectedSubcategory);
+
+            // Handle criticality detail population
+            populateCriticalityDetail(selectedSubcategory);
+        }
+
+        function populateResearchType(selectedSubcategory) {
+            const researchTypeContainer = document.getElementById('researchTypeContainer');
+            if (!researchTypeContainer) return;
+
+            let researchTypeOptions = [];
+            let selectedValue = activityData.researchType;
+
+            if (selectedSubcategory === '60/75 Hours per subject/lab/studio module') {
+                researchTypeOptions = [
+                    'Total average feedback of 4.5/5',
+                    '60 Hours per subject with total average feedback between 4.0 and 4.5 out of 5'
+                ];
+            }
+            else if (selectedSubcategory === 'Journal Articles (refer criticality calculation for point distribution)') {
+                researchTypeOptions = [
+                    'SCOPUS Q4, UGC CARE (School of Business, Technology, Sciences, Liberal Arts and Humanities)',
+                    'UGC CARE (School of Design, Law, Architecture and Planning)',
+                    'SCOPUS Q4 (School of Design, Law, Architecture and Planning)',
+                    'ABDC C, IF 0 – 1 (SCI/SSCI/SCI-E)',
+                    'ABDC B, IF 1.01-4 (SCI/SSCI/SCI-E), SCOPUS Q3, Q2',
+                    'ABDC A, IF 4.01(SCI/SSCI/SCI-E) and above, SCOPUS Q1',
+                    'FT 50, ADBC A* , TRANSACTIONS, Journal with H-index above 800 (SJR)'
+                ];
+            } else if (selectedSubcategory === 'CASE Writings (refer criticality calculation for point distribution)') {
+                researchTypeOptions = [
+                    'CASE (HBR/ IVEY/ DARDEN/ Emerald/ Kellog/Any other with rigorous peer review)',
+                    'Case Centre'
+                ];
+            } else if (selectedSubcategory === 'Conference Proceeding – Faculty Publication') {
+                researchTypeOptions = [
+                    'Conference Proceeding (UGC Care)',
+                    'Conference Proceeding (SCOPUS)',
+                    'Conference Proceeding (AOM/AMA/AMS/EMA/MSI or any such top global prestigious agencies)'
+                ];
+            } else if (selectedSubcategory === 'BOOKS (refer criticality calculation for point distribution)') {
+                researchTypeOptions = [
+                    'Book EDITED',
+                    'BOOK AUTHORED',
+                    'Book Chapter SCOPUS (Maximum 5 book chapters per Faculty)'
+                ];
+            } else if (selectedSubcategory === 'INTELLECTUAL PROPERTY RIGHTS') {
+                researchTypeOptions = [
+                    'Design Registration',
+                    'Copyrights/ Trademarks',
+                    'Patent Published (financial support will be given on case to case basis, prior approval)',
+                    'Patent Granted'
+                ];
+            } else if (selectedSubcategory === 'RESEARCH CONSULTANCY') {
+                researchTypeOptions = [
+                    'With Funds',
+                    'Without Funds (Use Cases)'
+                ];
+            } else if (selectedSubcategory === 'GOVT FUNDING') {
+                researchTypeOptions = [
+                    'Project Sanctioned (Applicable Only For Project Sanctioned Year)',
+                    'Project (Ongoing)'
+                ];
+            } else if (selectedSubcategory === 'PHD Scholar Supervision') {
+                researchTypeOptions = [
+                    'Scholar yet to appear Coursework',
+                    'Scholar cleared Coursework',
+                    'Scholar cleared Research Proposal Presentation',
+                    'Scholar Cleared Synopsis Presentation',
+                    'Scholar Submitted Thesis'
+                ];
+            } else if (selectedSubcategory === 'FDP Programs') {
+                researchTypeOptions = [
+                    'Program with a total revenue generation of minimum Rs. 10,000/- and above'
+                ];
+            } else if (selectedSubcategory === 'Research / Publication – Mentioned Below') {
+                researchTypeOptions = [
+                    'Research admin load to mentor students',
+                    'Whitepaper (only 2 in academic year)',
+                    'Journal Articles (refer criticality calculation for point distribution)',
+                    'CASE Writings (refer criticality calculation for point distribution)',
+                    'Conference Proceeding'
+                ];
+            }
+
+            if (researchTypeOptions.length > 0) {
+                createDropdown(
+                    researchTypeContainer,
+                    'Research Type:',
+                    researchTypeOptions,
+                    'admin_research_type',
+                    selectedValue
+                );
+            } else {
+                researchTypeContainer.innerHTML = '';
+            }
+        }
+
+        function populateCriticalityDetail(selectedSubcategory) {
+            const criticalityContainer = document.getElementById('criticalityContainer');
+            if (!criticalityContainer) return;
+
+            let criticalityOptions = [];
+            let selectedValue = activityData.criticalityDetail;
+
+            // This can be expanded based on specific criticality requirements
+            if (selectedSubcategory.includes('Journal Articles') || selectedSubcategory.includes('CASE Writings')) {
+                criticalityOptions = [
+                    'High Impact',
+                    'Medium Impact',
+                    'Standard Impact'
+                ];
+            }
+
+            if (criticalityOptions.length > 0) {
+                createDropdown(
+                    criticalityContainer,
+                    'Criticality Detail:',
+                    criticalityOptions,
+                    'criticality_detail',
+                    selectedValue
+                );
+            } else {
+                // If no specific options, create text input
+                createTextInput(criticalityContainer, 'Criticality Detail:', 'criticality_detail', selectedValue);
+            }
+        }
+
+        function populateCurrentStage(selectedCategory) {
+            const currentStageContainer = document.getElementById('currentStageContainer');
+            if (!currentStageContainer) return;
+
+            let currentStageOptions = [];
+            let selectedValue = activityData.currentStage;
+
+            if (selectedCategory === 'Teaching') {
+                currentStageOptions = ['Completed', 'Currently Running'];
+            } else if (selectedCategory === 'Research') {
+                currentStageOptions = ['Published', 'Accepted / Impress', 'Submitted / In Review'];
+            } else if (selectedCategory === 'Projects') {
+                currentStageOptions = [
+                    'Design stage',
+                    'Development phase',
+                    'Project – Beta testing',
+                    'Handed over to Manager/ Client or Deployed',
+                    'Project Technical Documentation'
+                ];
+            } else {
+                // For other categories, use text input
+                createTextInput(currentStageContainer, 'Current Stage:', 'current_stage', selectedValue);
+                return;
+            }
+
+            createDropdown(
+                currentStageContainer,
+                'Current Stage:',
+                currentStageOptions,
+                'current_stage',
+                selectedValue
+            );
+        }
+
+        // Initialize edit mode if there are query parameters indicating edit mode
+        document.addEventListener('DOMContentLoaded', function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('edit') === 'true') {
+                toggleEditMode();
+            }
+        });
+    </script>
+</body>
+
+</html>

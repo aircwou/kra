@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Dean Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f8;
+        }
+
+        /* Top navigation */
+        .navbar {
+            background-color: #2f3e46;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .navbar h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .logout {
+            color: #FFA500;
+            text-decoration: none;
+        }
+
+        .logout:hover {
+            text-decoration: underline;
+        }
+
+        /* Secondary nav */
+        .secondary-nav {
+            display: flex;
+            justify-content: center;
+            background-color: #ffffff;
+            padding: 10px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            flex-wrap: wrap;
+        }
+
+        .secondary-nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: #007BFF;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .secondary-nav a:hover {
+            background-color: #f0f0f0;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .flash-messages .alert {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .alert-success {
+            background-color: #e6ffed;
+            color: #1a7f37;
+        }
+
+        .alert-error {
+            background-color: #ffe6e6;
+            color: #d93025;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Responsive behavior */
+        @media (max-width: 768px) {
+
+            .navbar,
+            .secondary-nav {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .navbar h2 {
+                margin-bottom: 10px;
+            }
+
+            .secondary-nav a {
+                margin: 8px 10px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+        }
+
+        #fileList {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 10px;
+        }
+
+        #fileList li {
+            margin-bottom: 5px;
+        }
+
+        /* .employee-columns ul li {
+            margin-bottom: 10px;
+            transition: background-color 0.2s ease;
+        }
+
+        .employee-link {
+            display: block;
+            text-decoration: none;
+            color: #333;
+            padding: 10px;
+            border-radius: 6px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+        }
+
+        .employee-link:hover {
+            background-color: #eef;
+            color: #000;
+        } */
+
+        .notification-wrapper {
+            position: relative;
+            margin-right: 20px;
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+        }
+
+        .bell {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .notif-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: red;
+            color: white;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        .notif-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 30px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-width: 300px;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+        }
+
+        .notif-item {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+
+        .notif-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .notif-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .notif-item.read {
+            background-color: #f0f0f0;
+            color: #888;
+        }
+
+        .notif-meta {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .notif-message {
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .notif-date {
+            font-size: 11px;
+            color: #aaa;
+            text-align: right;
+        }
+
+        /* Employee Card Styling */
+        .employee-card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .employee-card {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            overflow: hidden;
+        }
+
+        .employee-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .employee-card-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            height: 100%;
+        }
+
+        .employee-card-content {
+            padding: 20px;
+        }
+
+        .employee-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .employee-category {
+            font-size: 14px;
+            color: #7f8c8d;
+            padding-top: 8px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .employee-card-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .employee-card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .modal {
+            display: none;
+            /* Hide modal by default */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border: none;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #2f3e46;
+            font-size: 18px;
+        }
+
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #000;
+            text-decoration: none;
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: visible;
+            /* Allow content to flow naturally */
+            max-height: none;
+            /* Remove height restriction */
+        }
+
+
+        .user-info-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .add-subject-section {
+            border: 2px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            background-color: #fff;
+        }
+
+        .add-subject-section h4 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #2f3e46;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .add-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .add-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .subjects-list-section {
+            margin-top: 10px;
+        }
+
+        .subjects-list-section h4 {
+            color: #2f3e46;
+            margin-bottom: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        .subject-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            background-color: #f8f9fa;
+            transition: background-color 0.2s ease;
+        }
+
+        .subject-item:hover {
+            background-color: #e9ecef;
+        }
+
+        .subject-info {
+            flex: 1;
+        }
+
+        .subject-name {
+            font-weight: 600;
+            color: #2f3e46;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .subject-code {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .remove-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background-color: #c82333;
+        }
+
+        .no-subjects {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 30px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px dashed #ddd;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .modal {
+                padding: 10px 0;
+            }
+
+            .modal-content {
+                width: 95%;
+                top: 10px;
+                margin-bottom: 20px;
+            }
+
+            .modal-header {
+                padding: 15px;
+            }
+
+            .modal-header h3 {
+                font-size: 16px;
+            }
+
+            .modal-body {
+                padding: 15px;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .form-row .form-group {
+                min-width: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal-content {
+                width: 98%;
+            }
+
+            .form-group input {
+                font-size: 16px;
+                /* Prevent zoom on iOS */
+            }
+        }
+
+        /* Add loading state styles */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        /* Style for persistent user info fields */
+        .user-info-section .form-group input[readonly] {
+            background-color: #f8f9fa;
+            color: #495057;
+            opacity: 1;
+        }
+
+        /* Highlight important fields */
+        .form-group label .required {
+            color: red;
+            font-weight: bold;
+        }
+
+        .subject-dates {
+            color: #666;
+            font-size: 12px;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* Date input styling */
+        input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        /* Mobile responsiveness for form rows */
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .form-row .form-group {
+                min-width: auto;
+            }
+        }
+
+        .toggle-reviewer-btn {
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .toggle-reviewer-btn:hover {
+            opacity: 0.8;
+            transform: translateY(-1px);
+        }
+
+        .toggle-reviewer-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .reviewer-status {
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .employee-card-content {
+            position: relative;
+        }
+
+        .employee-card-link {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Prevent the toggle button from being affected by the card link */
+        .reviewer-toggle {
+            position: relative;
+            z-index: 2;
+            pointer-events: auto;
+        }
+
+        .reviewer-toggle button {
+            pointer-events: auto;
+        }
+
+        .download-self-assessment-btn {
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .download-self-assessment-btn:hover {
+            background-color: #0056b3 !important;
+            transform: translateY(-1px);
+        }
+
+        .download-self-assessment-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .download-self-assessment {
+            position: relative;
+            z-index: 2;
+            pointer-events: auto;
+        }
+
+        .download-self-assessment button {
+            pointer-events: auto;
+        }
+
+        .click-here-text {
+            transition: all 0.3s ease;
+            text-decoration: underline;
+            opacity: 0.8;
+        }
+
+        .employee-card-link:hover .click-here-text {
+            color: #0056b3 !important;
+            opacity: 1;
+            font-weight: 500;
+        }
+
+        .employee-name {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        /* Make it responsive */
+        @media (max-width: 480px) {
+            .employee-name {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .click-here-text {
+                margin-left: 0 !important;
+                margin-top: 5px;
+            }
+        }
+
+        /* KRA Points Badge */
+        .kra-points-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-left: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Dashboard Layout with Leaderboard */
+        .dashboard-layout {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .employees-section {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .leaderboard-container {
+            width: 320px;
+            position: sticky;
+            top: 20px;
+            align-self: flex-start;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .leaderboard-header {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2f3e46;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .leaderboard-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .leaderboard-rank {
+            font-size: 16px;
+            font-weight: 700;
+            color: #6c757d;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .leaderboard-info {
+            flex: 1;
+            margin-left: 12px;
+            min-width: 0;
+        }
+
+        .leaderboard-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2f3e46;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .leaderboard-points {
+            font-size: 15px;
+            font-weight: 700;
+            color: #667eea;
+            white-space: nowrap;
+        }
+
+        /* Top 3 Highlighting */
+        .leaderboard-item.rank-1 {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            box-shadow: 0 4px 8px rgba(255, 215, 0, 0.3);
+        }
+
+        .leaderboard-item.rank-1 .leaderboard-rank {
+            color: #b8860b;
+        }
+
+        .leaderboard-item.rank-1 .leaderboard-name {
+            color: #1a1a1a;
+        }
+
+        .leaderboard-item.rank-2 {
+            background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+            box-shadow: 0 4px 8px rgba(192, 192, 192, 0.3);
+        }
+
+        .leaderboard-item.rank-2 .leaderboard-rank {
+            color: #696969;
+        }
+
+        .leaderboard-item.rank-3 {
+            background: linear-gradient(135deg, #cd7f32 0%, #e9a76a 100%);
+            box-shadow: 0 4px 8px rgba(205, 127, 50, 0.3);
+        }
+
+        .leaderboard-item.rank-3 .leaderboard-rank {
+            color: #8b4513;
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 1200px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+
+            .leaderboard-container {
+                width: 100%;
+                position: relative;
+                top: 0;
+                max-height: 500px;
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .kra-points-badge {
+                margin-left: 0;
+                margin-top: 5px;
+            }
+
+            .leaderboard-container {
+                padding: 15px;
+            }
+
+            .leaderboard-header {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="navbar">
+            <div class="notification-wrapper">
+                <a href="{{ url_for('view_notification')}}"><span class="bell">🔔</span></a>
+                {% if notifications_unread_count > 0 %}
+                <span class="notif-count">{{ notifications_unread_count }}</span>
+                {% endif %}
+            </div>
+            <h2>Dean Dashboard</h2>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+
+        <!-- Centered Secondary Navigation -->
+        <div class="secondary-nav">
+            <a href="#" id="EmpKRA">Employees</a>
+            <a href="{{ url_for('review_dash') }}" id="navreviewHome">Faculty Review Dashboard</a>
+            {% if reviewer_status == 'Reviewer' %}
+            <a href="{{ url_for('reviewer_dash') }}" id="navreviewerHome">Reviewer Dashboard</a>
+            {% endif %}
+            <a href="#" id="teachingSubjectsBtn" onclick="openTeachingSubjectsModal()">Ongoing Subjects</a>
+
+            <a href="{{ url_for('self_assessment_dashboard', faculty_id=employee_id)  }}" id="navSelfAssessment">Self
+                Assessment</a>
+            <!-- <a href="#" id="navStudentEngagement">Student Engagement Forms</a> -->
+
+        </div>
+
+        <div id="teachingSubjectsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Teaching Subjects Management</h3>
+                    <span class="close" onclick="closeTeachingSubjectsModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <!-- User Info Section -->
+                    <div class="user-info-section">
+                        <div class="form-group">
+                            <label for="teacherName">Name: <span style="color: red;">*</span></label>
+                            <input type="text" id="teacherName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="employeeId">Employee ID: <span style="color: red;">*</span></label>
+                            <input type="text" id="employeeId" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="teachingPosition">Position: <span style="color: red;">*</span> <span
+                                    style="color: grey;"> e.g, Professor, Assistant Professor</span></label>
+                            <input type="text" id="teachingPosition" placeholder="e.g., Assistant Professor, Professor"
+                                required>
+                        </div>
+                    </div>
+
+                    <!-- Add Subject Form -->
+                    <div class="add-subject-section">
+                        <h4>Add Current Subject</h4>
+                        <form id="addSubjectForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="subjectName">Subject Name:</label>
+                                    <input type="text" id="subjectName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="subjectCode">Subject Code:</label>
+                                    <input type="text" id="subjectCode" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="subjectStartDate">Start Date: <span style="color: red;">*</span></label>
+                                    <input type="date" id="subjectStartDate" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="subjectEndDate">End Date: <span style="color: red;">*</span></label>
+                                    <input type="date" id="subjectEndDate" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="add-btn">Add Subject</button>
+                        </form>
+                    </div>
+
+                    <!-- Subjects List -->
+                    <div class="subjects-list-section">
+                        <h4>Current Subjects</h4>
+                        <div id="subjectsList">
+                            <!-- Subjects will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="EmpKRAPts" class="section">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                <h3>Employees list</h3>
+                <button type="button" onclick="downloadSelfAssessmentAll()"
+                    style="background-color: #28a745; color: white; border: none; padding: 10px 15px; border-radius: 5px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                    <span>📊</span>
+                    Download All Self Reports
+                </button>
+                <!-- <button type="button" onclick="downloadAllStudentEngagement()"
+                    style="background-color: #17a2b8; color: white; border: none; padding: 10px 15px; border-radius: 5px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 5px; margin-left: 10px;">
+                    <span>📚</span>
+                    Download All Student Engagement
+                </button> -->
+                <button type="button" onclick="downloadAllKRAReports()"
+                    style="background-color: #6f42c1; color: white; border: none; padding: 10px 15px; border-radius: 5px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 5px; margin-left: 10px;">
+                    <span>📋</span>
+                    Download All KRA Reports
+                </button>
+            </div>
+
+            <!-- Dashboard Layout with Employees and Leaderboard -->
+            <div class="dashboard-layout">
+                <!-- Employees Section -->
+                <div class="employees-section">
+                    {% if employees %}
+                    <!-- Vice Dean Section -->
+                    {% set vice_dean_employees = employees | selectattr('6', 'equalto', 'Vice Dean') | list %}
+                    {% if vice_dean_employees %}
+                    <div class="employee-section">
+                        <h4
+                            style="color: #2f3e46; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e9ecef;">
+                            Vice Dean</h4>
+                        <div class="employee-card-grid">
+                            {% for emp in vice_dean_employees %}
+                            <div class="employee-card">
+                                <div class="employee-card-content">
+                                    <a href="/employee/{{emp[1]}}" class="employee-card-link">
+                                        <div class="employee-name">
+                                            {{ emp[7] if emp[7] else emp[1] }}
+                                            <span class="kra-points-badge">{{ employee_kra_points[emp[1]] }} KRA
+                                                Points</span>
+                                            <span class="click-here-text"
+                                                style="font-size: 12px; color: #007bff; font-weight: normal; margin-left: 10px;">View
+                                                Activities
+                                            </span>
+                                        </div>
+                                    </a>
+                                    <!-- <div class="employee-name">{{ emp[7] if emp[7] else emp[1] }}</div> -->
+                                    <div class="employee-category">{{ emp[6] if emp[6] else emp[5] }}</div>
+
+
+                                    <!-- Reviewer Status Display -->
+                                    <div class="reviewer-status" style="margin-top: 10px;">
+                                        <span class="status-label"
+                                            style="font-size: 12px; font-weight: bold; color: #666;">
+                                            Status:
+                                            {% if emp[8] == 'Reviewer' %}
+                                            <span style="color: #28a745;">Reviewer</span>
+                                            {% else %}
+                                            <span style="color: #6c757d;">Not a Reviewer</span>
+                                            {% endif %}
+                                        </span>
+                                    </div>
+
+                                    <!-- Toggle Reviewer Button -->
+                                    <div class="reviewer-toggle" style="margin-top: 8px;">
+                                        {% if emp[8] == 'Reviewer' %}
+                                        <button type="button" class="toggle-reviewer-btn remove-reviewer"
+                                            data-email="{{ emp[1] }}" data-school="{{ emp[5] }}"
+                                            data-category="{{ emp[6] }}"
+                                            style="background-color: #dc3545; color: white; border: none; padding: 4px 8px; border-radius: 3px; font-size: 11px; cursor: pointer;">
+                                            Remove Reviewer
+                                        </button>
+                                        {% else %}
+                                        <button type="button" class="toggle-reviewer-btn assign-reviewer"
+                                            data-email="{{ emp[1] }}" data-school="{{ emp[5] }}"
+                                            data-category="{{ emp[6] }}"
+                                            style="background-color: #28a745; color: white; border: none; padding: 4px 8px; border-radius: 3px; font-size: 11px; cursor: pointer;">
+                                            Make Reviewer
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                    <div class="download-self-assessment"
+                                        style="margin-top: 8px; position: relative; z-index: 3;">
+                                        <button type="button" class="download-self-assessment-btn"
+                                            data-email="{{ emp[1] }}" data-school="{{ emp[5] }}"
+                                            onclick="event.stopPropagation(); downloadSelfAssessment('{{ emp[1] }}', '{{ emp[5] }}');"
+                                            style="background-color: #007bff; color: white; border: none; padding: 4px 8px; border-radius: 3px; font-size: 11px; cursor: pointer;">
+                                            Download Self Assessment
+                                        </button>
+                                    </div>
+                                    <!-- <div class="download-student-engagement"
+                                style="margin-top: 8px; position: relative; z-index: 3;">
+                                <button type="button" class="download-student-engagement-btn" data-email="{{ emp[1] }}"
+                                    data-school="{{ emp[5] }}"
+                                    onclick="event.stopPropagation(); downloadStudentEngagement('{{ emp[1] }}', '{{ emp[5] }}');"
+                                    style="background-color: #17a2b8; color: white; border: none; padding: 4px 8px; border-radius: 3px; font-size: 11px; cursor: pointer;">
+                                    Download Student Engagement
+                                </button>
+                            </div> -->
+                                    <div class="download-kra-report"
+                                        style="margin-top: 8px; position: relative; z-index: 3;">
+                                        <button type="button" class="download-kra-report-btn" data-email="{{ emp[1] }}"
+                                            data-school="{{ emp[5] }}" data-category="{{ emp[6] }}"
+                                            onclick="event.stopPropagation(); downloadKRAReport('{{ emp[1] }}', '{{ emp[5] }}', '{{ emp[6] }}');"
+                                            style="background-color: #28a745; color: white; border: none; padding: 4px 8px; border-radius: 3px; font-size: 11px; cursor: pointer;">
+                                            Download KRA Report
+                                        </button>
+                                    </div>
+
+                                    {% set emp_email = emp[1] %}
+                                    {% if employee_pending_counts[emp[1]] > 0 %}
+                                    <div class="employee-status"
+                                        style="background-color: red; border-radius: 5px; padding: 10px; display: flex; justify-content: center; align-items: center;">
+                                        <p style="margin: 0;color: white;">Not Yet Reviewed: {{
+                                            employee_pending_counts[emp[1]]
+                                            }}
+                                        </p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Teaching Employees Section -->
+                    {% set teaching_employees = employees | selectattr('6', 'equalto', 'teaching') | list %}
+                    {% if teaching_employees %}
+                    <div class="employee-section" style="margin-top: 40px;">
+                        <h4
+                            style="color: #2f3e46; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e9ecef;">
+                            Teaching Faculty</h4>
+                        <div class="employee-card-grid">
+                            {% for emp in teaching_employees %}
+                            <div class="employee-card">
+                                <div class="employee-card-content">
+
+                                    <a href="/employee/{{emp[1]}}" class="employee-card-link">
+                                        <div class="employee-name">
+                                            {{ emp[7] if emp[7] else emp[1] }}
+                                            <span class="kra-points-badge">{{ employee_kra_points[emp[1]] }} KRA
+                                                Points</span>
+                                            <span class="click-here-text"
+                                                style="font-size: 12px; color: #007bff; font-weight: normal; margin-left: 10px;">View
+                                                Activities
+                                            </span>
+                                        </div>
+                                    </a>
+                                    <!-- <div class="employee-name">{{ emp[7] if emp[7] else emp[1] }}</div> -->
+                                    <div class="employee-category">{{ emp[6] if emp[6] else emp[5] }}</div>
+
+                                    <!-- Reviewer Status Display -->
+                                    <div class="reviewer-status" style="margin-top: 10px;">
+                                        <span class="status-label"
+                                            style="font-size: 12px; font-weight: bold; color: #666;">
+                                            Status:
+                                            {% if emp[8] == 'Reviewer' %}
+                                            <span style="color: #28a745;">Reviewer</span>
+                                            {% else %}
+                                            <span style="color: #6c757d;">Not a Reviewer</span>
+                                            {% endif %}
+                                        </span>
+                                    </div>
+
+                                    <!-- Toggle Reviewer Button -->
+                                    <div class="reviewer-toggle" style="margin-top: 8px;">
+                                        {% if emp[8] == 'Reviewer' %}
+                                        <button type="button" class="toggle-reviewer-btn remove-reviewer"
+                                            data-email="{{ emp[1] }}" data-school="{{ emp[5] }}"
+                                            data-category="{{ emp[6] }}"
+                                            style="background-color: #dc3545; color: white; border: none; padding: 4px 8px; border-radius: 3px; font-size: 11px; cursor: pointer;">
+                                            Remove Reviewer
+                                        </button>
+                                        {% else %}
+                                        <button type="button" class="toggle-reviewer-btn assign-reviewer"
+                                            data-email="{{ emp[1] }}" data-school="{{ emp[5] }}"
+                                            data-category="{{ emp[6] }}"
+                                            style="background-color: #28a745; color: white; border: none; padding: 4px 8px; border-radius: 3px; font-size: 11px; cursor: pointer;">
+                                            Make Reviewer
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                    <div class="download-self-assessment"
+                                        style="margin-top: 8px; position: relative; z-index: 3;">
+                                        <button type="button" class="download-self-assessment-btn"
+                                            data-email="{{ emp[1] }}" data-school="{{ emp[5] }}"
+                                            onclick="event.stopPropagation(); downloadSelfAssessment('{{ emp[1] }}', '{{ emp[5] }}');"
+                                            style="background-color: #007bff; color: white; border: none; padding: 4px 8px; border-radius: 3px; font-size: 11px; cursor: pointer;">
+                                            Download Self Assessment
+                                        </button>
+                                    </div>
+                                    <!-- <div class="download-student-engagement"
+                                style="margin-top: 8px; position: relative; z-index: 3;">
+                                <button type="button" class="download-student-engagement-btn" data-email="{{ emp[1] }}"
+                                    data-school="{{ emp[5] }}"
+                                    onclick="event.stopPropagation(); downloadStudentEngagement('{{ emp[1] }}', '{{ emp[5] }}');"
+                                    style="background-color: #17a2b8; color: white; border: none; padding: 4px 8px; border-radius: 3px; font-size: 11px; cursor: pointer;">
+                                    Download Student Engagement
+                                </button>
+                            </div> -->
+                                    <div class="download-kra-report"
+                                        style="margin-top: 8px; position: relative; z-index: 3;">
+                                        <button type="button" class="download-kra-report-btn" data-email="{{ emp[1] }}"
+                                            data-school="{{ emp[5] }}" data-category="{{ emp[6] }}"
+                                            onclick="event.stopPropagation(); downloadKRAReport('{{ emp[1] }}', '{{ emp[5] }}', '{{ emp[6] }}');"
+                                            style="background-color: #28a745; color: white; border: none; padding: 4px 8px; border-radius: 3px; font-size: 11px; cursor: pointer;">
+                                            Download KRA Report
+                                        </button>
+                                    </div>
+
+                                    {% set emp_email = emp[1] %}
+                                    {% if employee_pending_counts[emp[1]] > 0 %}
+                                    <div class="employee-status"
+                                        style="background-color: red; border-radius: 5px; padding: 10px; display: flex; justify-content: center; align-items: center;">
+                                        <p style="margin: 0;color: white;">Not Yet Reviewed: {{
+                                            employee_pending_counts[emp[1]]
+                                            }}
+                                        </p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Non-Teaching Employees Section -->
+                    {% set non_teaching_employees = employees | selectattr('6', 'equalto', 'non-teaching') | list %}
+                    {% if non_teaching_employees %}
+                    <div class="employee-section" style="margin-top: 40px;">
+                        <h4
+                            style="color: #2f3e46; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e9ecef;">
+                            Non-Teaching Staff</h4>
+                        <div class="employee-card-grid">
+                            {% for emp in non_teaching_employees %}
+                            <div class="employee-card">
+                                <a href="/employee/{{emp[1]}}" class="employee-card-link">
+                                    <div class="employee-card-content">
+                                        <div class="employee-name">
+                                            {{ emp[7] if emp[7] else emp[1] }}
+                                            <span class="kra-points-badge">{{ employee_kra_points[emp[1]] }} KRA
+                                                Points</span>
+                                        </div>
+                                        <div class="employee-category">{{ emp[6] if emp[6] else emp[5] }}</div>
+
+                                        <!-- No reviewer toggle for non-teaching staff -->
+                                    </div>
+
+                                    {% set emp_email = emp[1] %}
+                                    {% if employee_pending_counts[emp[1]] > 0 %}
+                                    <div class="employee-status"
+                                        style="background-color: red; border-radius: 5px; padding: 10px; display: flex; justify-content: center; align-items: center;">
+                                        <p style="margin: 0;color: white;">Not Yet Reviewed: {{
+                                            employee_pending_counts[emp[1]]
+                                            }}
+                                        </p>
+                                    </div>
+                                    {% endif %}
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+
+                    <!-- If no employees in any category -->
+                    {% if not vice_dean_employees and not teaching_employees and not non_teaching_employees %}
+                    <p>No employees from your school.</p>
+                    {% endif %}
+
+                    {% else %}
+                    <p>No employees from your school.</p>
+                    {% endif %}
+                </div>
+                <!-- End Employees Section -->
+
+                <!-- Leaderboard Sidebar -->
+                <div class="leaderboard-container">
+                    <div class="leaderboard-header">
+                        🏆 KRA Leaderboard (Teaching Faculty)
+                    </div>
+
+                    <!-- KRA Type Dropdown -->
+                    <div style="margin-bottom: 15px;">
+                        <select id="kraTypeSelector" onchange="switchLeaderboard()"
+                            style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ddd; font-size: 14px; cursor: pointer;">
+                            <option value="overall">Overall KRA</option>
+                            <option value="monthly">Monthly KRA</option>
+                        </select>
+                    </div>
+
+                    <!-- Overall KRA Leaderboard -->
+                    <ul class="leaderboard-list" id="leaderboard-overall">
+                        {% for entry in leaderboard_overall %}
+                        <li
+                            class="leaderboard-item {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% endif %}">
+                            <div class="leaderboard-rank">{{ loop.index }}</div>
+                            <div class="leaderboard-info">
+                                <div class="leaderboard-name" title="{{ entry.name }}">{{ entry.name }}</div>
+                            </div>
+                            <div class="leaderboard-points">{{ entry.points }}</div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+
+                    <!-- Monthly KRA Leaderboard (Hidden by default) -->
+                    <ul class="leaderboard-list" id="leaderboard-monthly" style="display: none;">
+                        {% for entry in leaderboard_monthly %}
+                        <li
+                            class="leaderboard-item {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% endif %}">
+                            <div class="leaderboard-rank">{{ loop.index }}</div>
+                            <div class="leaderboard-info">
+                                <div class="leaderboard-name" title="{{ entry.name }}">{{ entry.name }}</div>
+                            </div>
+                            <div class="leaderboard-points">{{ entry.points }}</div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <!-- End Leaderboard -->
+            </div>
+            <!-- End Dashboard Layout -->
+
+            <div id="studentEngagementModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Student Engagement Forms</h3>
+                        <span class="close" onclick="closeStudentEngagementModal()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div id="studentEngagementList">
+                            <!-- Dynamic subject rows will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // const navHome = document.getElementById('navHome');
+            //     const navpoints = document.getElementById('navpoints');
+            //     const navForm = document.getElementById('navForm');
+            const EmpKRA = document.getElementById('EmpKRA');
+            // const homeSection = document.getElementById('homeSection');
+            // const formSection = document.getElementById('formSection');
+            const EmpKRAPts = document.getElementById('EmpKRAPts');
+            // const cancelForm = document.getElementById('cancelForm');
+
+            // const statusRadios = document.getElementsByName('status');
+            // const submitBtn = document.getElementById('submitBtn');
+            // const draftBtn = document.getElementById('draftBtn');
+
+            // Utility to hide all sections
+            function hideAllSections() {
+                // homeSection.classList.add('hidden');
+                // homeSectionPoints.classList.add('hidden');
+                // formSection.classList.add('hidden');
+                // EmpKRAPts.classList.add('hidden');
+            }
+
+            // Load content dynamically
+            function loadContent(url, targetElement) {
+                fetch(url)
+                    .then(response => response.text())
+                    .then(html => {
+                        targetElement.innerHTML = html;
+                    })
+                    .catch(error => {
+                        targetElement.innerHTML = "<p>Error loading content.</p>";
+                        console.error('Error loading:', error);
+                    });
+            }
+
+            // navHome.addEventListener('click', (e) => {
+            //     e.preventDefault();
+            //     hideAllSections();
+            //     loadContent(navHome.getAttribute('href'), homeSection);
+            //     homeSection.classList.remove('hidden');
+            // });
+
+            // navpoints.addEventListener('click', (e) => {
+            //     e.preventDefault();
+            //     hideAllSections();
+            //     loadContent(navpoints.getAttribute('href'), homeSectionPoints);
+            //     homeSectionPoints.classList.remove('hidden');
+            // });
+
+            // navForm.addEventListener('click', (e) => {
+            //     e.preventDefault();
+            //     hideAllSections();
+            //     formSection.classList.remove('hidden');
+            // });
+
+            EmpKRA.addEventListener('click', (e) => {
+                e.preventDefault();
+                hideAllSections();
+                EmpKRAPts.classList.remove('hidden');
+            });
+
+            // cancelForm.addEventListener('click', () => {
+            //     hideAllSections();
+            //     homeSection.classList.remove('hidden');
+            //     loadContent(navHome.getAttribute('href'), homeSection);
+            // });
+
+            // window.addEventListener('DOMContentLoaded', () => {
+            //     loadContent(navHome.getAttribute('href'), homeSection);
+            // });
+            // // Show appropriate button based on selected radio
+            // statusRadios.forEach(radio => {
+            //     radio.addEventListener('change', () => {
+            //         if (radio.checked && radio.value === 'draft') {
+            //             submitBtn.classList.add('hidden');
+            //             draftBtn.classList.remove('hidden');
+            //         } else if (radio.checked && radio.value === 'approval') {
+            //             draftBtn.classList.add('hidden');
+            //             submitBtn.classList.remove('hidden');
+            //         }
+            //     });
+            // });
+
+            // Function to hide flash messages after 5 seconds
+            setTimeout(function () {
+                const flashMessages = document.querySelector('.flash-messages');
+                if (flashMessages) {
+                    flashMessages.style.display = 'none';
+                }
+            }, 4000); // 5000 milliseconds = 5 seconds
+        </script>
+        <script>
+            // Add this to the existing JavaScript section
+
+            // Modal functions
+            function openTeachingSubjectsModal() {
+                document.getElementById('teachingSubjectsModal').style.display = 'block';
+                loadUserInfo();
+                loadSubjects();
+            }
+
+            function closeTeachingSubjectsModal() {
+                document.getElementById('teachingSubjectsModal').style.display = 'none';
+                // Reset form
+                document.getElementById('addSubjectForm').reset();
+            }
+
+            // Close modal when clicking outside
+            window.onclick = function (event) {
+                const modal = document.getElementById('teachingSubjectsModal');
+                if (event.target == modal) {
+                    closeTeachingSubjectsModal();
+                }
+            }
+
+            // Load user information
+            function loadUserInfo() {
+                console.log('Loading user info...');
+
+                const nameField = document.getElementById('teacherName');
+                const employeeIdField = document.getElementById('employeeId');
+                const positionField = document.getElementById('teachingPosition');
+
+                if (!nameField || !employeeIdField || !positionField) {
+                    console.error('Name, Employee ID, or position fields not found!');
+                    return;
+                }
+
+                fetch('/api/user_info')
+                    .then(response => {
+                        console.log('User info response status:', response.status);
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('User info data received:', data);
+
+                        // Only auto-fill name and employee ID from existing teaching subjects data
+                        if (data.success && data.existing_name && data.existing_employee_id) {
+                            nameField.value = data.existing_name;
+                            employeeIdField.value = data.existing_employee_id;
+                            console.log('Pre-filled name and employee ID from teaching subjects data');
+
+                            // Load teaching position from existing data if available, but keep it editable
+                            if (data.existing_position) {
+                                positionField.value = data.existing_position;
+                                console.log('Loaded existing teaching position, but keeping it editable');
+                            }
+                        }
+                        // If no teaching subjects data, try to get name and employee ID from session
+                        else if (data.success && (data.session_name || data.session_employee_id)) {
+                            nameField.value = data.session_name || '';
+                            employeeIdField.value = data.session_employee_id || '';
+                            console.log('Pre-filled name and employee ID from session data');
+
+                            // Teaching position always starts empty for manual entry
+                            positionField.value = '';
+                            console.log('Teaching position left empty for manual entry');
+                        }
+                        // If no data at all, leave all fields empty
+                        else {
+                            nameField.value = '';
+                            employeeIdField.value = '';
+                            positionField.value = '';
+                            console.log('No existing data, all fields left empty for manual entry');
+                        }
+
+                        // Always ensure teaching position is editable and focused for attention
+                        positionField.readOnly = false;
+                        positionField.style.backgroundColor = '#fff';
+                        positionField.style.borderColor = '#007bff';
+                    })
+                    .catch(error => {
+                        console.error('Error loading user info:', error);
+                        // On error, leave fields empty for manual entry
+                        nameField.value = '';
+                        employeeIdField.value = '';
+                        positionField.value = '';
+                        showMessage('Could not load user information. Please enter manually.', 'warning');
+                    });
+            }
+
+            // Load subjects
+            function loadSubjects() {
+                fetch('/api/teaching_subjects')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            displaySubjects(data.subjects);
+                        } else {
+                            console.error('Failed to load subjects:', data.error);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error loading subjects:', error);
+                    });
+            }
+
+            // Display subjects in the list
+            function displaySubjects(subjects) {
+                const subjectsList = document.getElementById('subjectsList');
+
+                if (subjects.length === 0) {
+                    subjectsList.innerHTML = '<div class="no-subjects">No subjects added yet.</div>';
+                    return;
+                }
+
+                subjectsList.innerHTML = subjects.map(subject => `
+        <div class="subject-item">
+            <div class="subject-info">
+                <div class="subject-name">${subject.subject_name}</div>
+                <div class="subject-code">Code: ${subject.subject_code}</div>
+                <div class="subject-dates" style="color: #666; font-size: 12px; margin-top: 4px;">
+                    ${subject.start_date ? `Start: ${formatDate(subject.start_date)}` : ''} 
+                    ${subject.end_date ? ` | End: ${formatDate(subject.end_date)}` : ''}
+                </div>
+            </div>
+            <button class="remove-btn" onclick="removeSubject(${subject.id})">Remove</button>
+        </div>
+    `).join('');
+            }
+
+            // Helper function to format dates
+            function formatDate(dateString) {
+                if (!dateString) return '';
+                try {
+                    const date = new Date(dateString);
+                    return date.toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                } catch (e) {
+                    return dateString;
+                }
+            }
+
+            // Add subject form submission with enhanced validation
+            document.addEventListener('DOMContentLoaded', function () {
+                const addSubjectForm = document.getElementById('addSubjectForm');
+                if (addSubjectForm) {
+                    addSubjectForm.addEventListener('submit', function (e) {
+                        e.preventDefault();
+
+                        const teacherName = document.getElementById('teacherName').value.trim();
+                        const employeeId = document.getElementById('employeeId').value.trim();
+                        const teachingPosition = document.getElementById('teachingPosition').value.trim();
+                        const subjectName = document.getElementById('subjectName').value.trim();
+                        const subjectCode = document.getElementById('subjectCode').value.trim();
+                        const subjectStartDate = document.getElementById('subjectStartDate').value;
+                        const subjectEndDate = document.getElementById('subjectEndDate').value;
+
+                        // Validate all required fields
+                        if (!teacherName) {
+                            alert('Please enter your name.');
+                            document.getElementById('teacherName').focus();
+                            return;
+                        }
+
+                        if (!employeeId) {
+                            alert('Please enter your Employee ID.');
+                            document.getElementById('employeeId').focus();
+                            return;
+                        }
+
+                        if (!teachingPosition) {
+                            alert('Please enter your teaching position.');
+                            document.getElementById('teachingPosition').focus();
+                            return;
+                        }
+
+                        if (!subjectName) {
+                            alert('Please enter the subject name.');
+                            document.getElementById('subjectName').focus();
+                            return;
+                        }
+
+                        if (!subjectCode) {
+                            alert('Please enter the subject code.');
+                            document.getElementById('subjectCode').focus();
+                            return;
+                        }
+
+                        if (!subjectStartDate) {
+                            alert('Please select the start date.');
+                            document.getElementById('subjectStartDate').focus();
+                            return;
+                        }
+
+                        if (!subjectEndDate) {
+                            alert('Please select the end date.');
+                            document.getElementById('subjectEndDate').focus();
+                            return;
+                        }
+
+                        // Validate that end date is after start date
+                        if (new Date(subjectEndDate) <= new Date(subjectStartDate)) {
+                            alert('End date must be after start date.');
+                            document.getElementById('subjectEndDate').focus();
+                            return;
+                        }
+
+                        // Show loading state
+                        const submitButton = addSubjectForm.querySelector('.add-btn');
+                        const originalText = submitButton.textContent;
+                        submitButton.textContent = 'Adding...';
+                        submitButton.disabled = true;
+
+                        fetch('/api/teaching_subjects', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                name: teacherName,
+                                employee_id: employeeId,
+                                position: teachingPosition,
+                                subject_name: subjectName,
+                                subject_code: subjectCode,
+                                start_date: subjectStartDate,
+                                end_date: subjectEndDate
+                            })
+                        })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    // Reset only the subject fields, keep name, employee ID, and position
+                                    document.getElementById('subjectName').value = '';
+                                    document.getElementById('subjectCode').value = '';
+                                    document.getElementById('subjectStartDate').value = '';
+                                    document.getElementById('subjectEndDate').value = '';
+
+                                    // The name, employee ID, and position fields remain filled
+                                    // This ensures they persist for future subject additions
+
+                                    // Reload subjects list
+                                    loadSubjects();
+
+                                    // Show success message
+                                    showMessage('Subject added successfully!', 'success');
+                                } else {
+                                    showMessage('Failed to add subject: ' + (data.error || 'Unknown error'), 'error');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error adding subject:', error);
+                                showMessage('Error adding subject. Please try again.', 'error');
+                            })
+                            .finally(() => {
+                                // Reset button state
+                                submitButton.textContent = originalText;
+                                submitButton.disabled = false;
+                            });
+                    });
+                }
+            });
+
+            // Remove subject
+            function removeSubject(subjectId) {
+                if (confirm('Are you sure you want to remove this subject?')) {
+                    fetch(`/api/teaching_subjects/${subjectId}`, {
+                        method: 'DELETE'
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                loadSubjects();
+                                showMessage('Subject removed successfully!', 'success');
+                            } else {
+                                showMessage('Failed to remove subject: ' + data.error, 'error');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error removing subject:', error);
+                            showMessage('Error removing subject. Please try again.', 'error');
+                        });
+                }
+            }
+
+            // Show message function
+            function showMessage(message, type) {
+                // Create a temporary message element
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `alert alert-${type}`;
+                messageDiv.textContent = message;
+                messageDiv.style.position = 'fixed';
+                messageDiv.style.top = '20px';
+                messageDiv.style.right = '20px';
+                messageDiv.style.zIndex = '10000';
+                messageDiv.style.padding = '10px 15px';
+                messageDiv.style.borderRadius = '5px';
+                messageDiv.style.backgroundColor = type === 'success' ? '#d4edda' : '#f8d7da';
+                messageDiv.style.color = type === 'success' ? '#155724' : '#721c24';
+                messageDiv.style.border = `1px solid ${type === 'success' ? '#c3e6cb' : '#f5c6cb'}`;
+
+                document.body.appendChild(messageDiv);
+
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    document.body.removeChild(messageDiv);
+                }, 3000);
+            }
+        </script>
+        <script>
+            // Open modal on link click
+            document.getElementById('navStudentEngagement').addEventListener('click', function (e) {
+                e.preventDefault();
+                openStudentEngagementModal();
+            });
+
+            function openStudentEngagementModal() {
+                document.getElementById('studentEngagementModal').style.display = 'block';
+                loadStudentEngagementSubjects();
+            }
+
+            function closeStudentEngagementModal() {
+                document.getElementById('studentEngagementModal').style.display = 'none';
+            }
+
+            // Close modal when clicking outside
+            window.addEventListener('click', function (event) {
+                const modal = document.getElementById('studentEngagementModal');
+                if (event.target == modal) {
+                    closeStudentEngagementModal();
+                }
+            });
+
+            // Load teaching subjects and render rows
+            function loadStudentEngagementSubjects() {
+                fetch('/api/all_teaching_subjects')
+                    .then(response => response.json())
+                    .then(data => {
+                        const listDiv = document.getElementById('studentEngagementList');
+                        let html = '';
+
+                        // Current subjects
+                        html += '<h4>Current Subjects</h4>';
+                        if (!data.success || !data.current_subjects || data.current_subjects.length === 0) {
+                            html += '<div class="no-subjects">No current teaching subjects found.</div>';
+                        } else {
+                            html += '<table style="width:100%;border-collapse:collapse;"><tr><th>Subject</th><th>Action</th></tr>';
+                            data.current_subjects.forEach(subject => {
+                                html += `<tr>
+                        <td>
+                            <b>${subject.subject_name}</b> <span style="color:#888;">(${subject.subject_code})</span>
+                        </td>
+                        <td>
+                            <button onclick="fillStudentEngagementForm('${subject.subject_name}', '${subject.subject_code}')">Fill Form</button>
+                            <button onclick="downloadStudentEngagementForm('${subject.subject_name}', '${subject.subject_code}')">Download</button>
+                        </td>
+                    </tr>`;
+                            });
+                            html += '</table>';
+                        }
+
+                        // Previous (deleted) subjects
+                        html += '<h4 style="margin-top:30px;">Previous Subjects</h4>';
+                        if (!data.deleted_subjects || data.deleted_subjects.length === 0) {
+                            html += '<div class="no-subjects">No previous subjects found.</div>';
+                        } else {
+                            html += '<table style="width:100%;border-collapse:collapse;"><tr><th>Subject</th><th>Action</th></tr>';
+                            data.deleted_subjects.forEach(subject => {
+                                html += `<tr>
+                        <td>
+                            <b>${subject.subject_name}</b> <span style="color:#888;">(${subject.subject_code})</span>
+                        </td>
+                        <td>
+                            <button onclick="downloadStudentEngagementForm('${subject.subject_name}', '${subject.subject_code}')">Download</button>
+                            <button onclick="deletePreviousSubject(${subject.id})" style="background:#dc3545;color:#fff;">Delete</button>
+                        </td>
+                    </tr>`;
+                            });
+                            html += '</table>';
+                        }
+
+                        listDiv.innerHTML = html;
+                    })
+                    .catch(() => {
+                        document.getElementById('studentEngagementList').innerHTML = '<div class="no-subjects">Error loading subjects.</div>';
+                    });
+            }
+
+            // Add this function for deleting previous subjects
+            function deletePreviousSubject(subjectId) {
+                if (confirm('Are you sure you want to permanently delete this previous subject?')) {
+                    fetch(`/api/deleted_teaching_subjects/${subjectId}`, {
+                        method: 'DELETE'
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                loadStudentEngagementSubjects();
+                                showMessage('Previous subject deleted successfully!', 'success');
+                            } else {
+                                showMessage('Failed to delete previous subject: ' + (data.error || 'Unknown error'), 'error');
+                            }
+                        })
+                        .catch(() => {
+                            showMessage('Error deleting previous subject. Please try again.', 'error');
+                        });
+                }
+            }
+
+            // Redirect to fill form page with subject details
+            function fillStudentEngagementForm(subjectName, subjectCode) {
+                // You may need to adjust the URL and parameters as per your form route
+                const url = `/student_engagement_form?subject_name=${encodeURIComponent(subjectName)}&subject_code=${encodeURIComponent(subjectCode)}`;
+                window.location.href = url;
+            }
+
+            // Download filled form (implement this endpoint in Flask)
+            function downloadStudentEngagementForm(subjectName, subjectCode) {
+                const url = `/download_student_engagement_form?subject_name=${encodeURIComponent(subjectName)}&subject_code=${encodeURIComponent(subjectCode)}`;
+                window.open(url, '_blank');
+            }
+
+            function downloadKRAReport(email, school, category) {
+                // Get current academic year
+                const currentYear = new Date().getFullYear();
+                const currentMonth = new Date().getMonth();
+                const academicYear = currentMonth >= 6 ? `${currentYear}-${currentYear + 1}` : `${currentYear - 1}-${currentYear}`;
+
+                // Create download URL
+                window.location.href = `/download_kra_report/${email}/${school}/${category}?academic_year=${academicYear}`;
+
+                // Show success message
+                showMessage('KRA report download initiated!', 'success');
+            }
+
+            function downloadAllKRAReports() {
+                // Get the current user's school from session
+                const school = "{{ school }}";
+
+                // Get current academic year
+                const currentYear = new Date().getFullYear();
+                const currentMonth = new Date().getMonth();
+                const academicYear = currentMonth >= 6 ? `${currentYear}-${currentYear + 1}` : `${currentYear - 1}-${currentYear}`;
+
+                // Trigger the download
+                window.location.href = `/download_all_kra_reports_zip?academic_year=${encodeURIComponent(academicYear)}&school=${encodeURIComponent(school)}`;
+
+                // Show success message
+                showMessage('All KRA reports download initiated!', 'success');
+            }
+
+            function downloadStudentEngagement(email, school) {
+                // Get current academic year
+                const currentYear = new Date().getFullYear();
+                const currentMonth = new Date().getMonth();
+                const academicYear = currentMonth >= 6 ? `${currentYear}-${currentYear + 1}` : `${currentYear - 1}-${currentYear}`;
+
+                // Create download URL
+                window.location.href = `/download_student_engagement_reports/${email}/${school}?academic_year=${academicYear}`;
+
+                // Show success message
+                showMessage('Student engagement download initiated!', 'success');
+            }
+
+            function downloadAllStudentEngagement() {
+                // Get the current user's school from session
+                const school = "{{ school }}";
+
+                // Get current academic year
+                const currentYear = new Date().getFullYear();
+                const currentMonth = new Date().getMonth();
+                const academicYear = currentMonth >= 6 ? `${currentYear}-${currentYear + 1}` : `${currentYear - 1}-${currentYear}`;
+
+                // Trigger the download
+                window.location.href = `/download_all_student_engagement_zip?academic_year=${encodeURIComponent(academicYear)}&school=${encodeURIComponent(school)}`;
+            }
+
+            function downloadSelfAssessment(email, school) {
+                // Get current academic year
+                const currentYear = new Date().getFullYear();
+                const currentMonth = new Date().getMonth();
+                const academicYear = currentMonth >= 6 ? `${currentYear}-${currentYear + 1}` : `${currentYear - 1}-${currentYear}`;
+
+                // Create download URL
+                window.location.href = `/download_self_assessment_excel/${email}/${school}?academic_year=${academicYear}`;
+
+                // Directly trigger download
+                // window.open(downloadUrl, '_blank');
+
+                // Show success message
+                showMessage('Self assessment download initiated!', 'success');
+            }
+
+            // Update your existing showMessage function if it doesn't exist
+            function showMessage(message, type) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `alert alert-${type}`;
+                messageDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        padding: 12px 20px;
+        border-radius: 5px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        max-width: 300px;
+    `;
+
+                if (type === 'success') {
+                    messageDiv.style.backgroundColor = '#d4edda';
+                    messageDiv.style.color = '#155724';
+                    messageDiv.style.border = '1px solid #c3e6cb';
+                } else {
+                    messageDiv.style.backgroundColor = '#f8d7da';
+                    messageDiv.style.color = '#721c24';
+                    messageDiv.style.border = '1px solid #f5c6cb';
+                }
+
+                messageDiv.textContent = message;
+                document.body.appendChild(messageDiv);
+
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.parentNode.removeChild(messageDiv);
+                    }
+                }, 3000);
+            }
+
+
+            document.addEventListener('DOMContentLoaded', function () {
+
+                // Handle reviewer toggle buttons
+                document.addEventListener('click', function (e) {
+                    if (e.target.classList.contains('toggle-reviewer-btn')) {
+                        e.preventDefault();
+                        e.stopPropagation();
+
+                        const button = e.target;
+                        const email = button.dataset.email;
+                        const school = button.dataset.school;
+                        const category = button.dataset.category;
+                        const isAssigning = button.classList.contains('assign-reviewer');
+
+                        // Disable button during request
+                        button.disabled = true;
+                        const originalText = button.textContent;
+                        button.textContent = isAssigning ? 'Assigning...' : 'Removing...';
+
+                        // Determine the action URL
+                        const actionUrl = isAssigning ?
+                            `/assign_reviewer/${email}/${school}/${category}` :
+                            `/remove_reviewer/${email}/${school}/${category}`;
+
+                        // Send request
+                        fetch(actionUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({})
+                        })
+                            .then(response => {
+                                if (response.ok) {
+                                    // Update button appearance and functionality
+                                    if (isAssigning) {
+                                        button.textContent = 'Remove Reviewer';
+                                        button.classList.remove('assign-reviewer');
+                                        button.classList.add('remove-reviewer');
+                                        button.style.backgroundColor = '#dc3545';
+
+                                        // Update status text
+                                        const statusSpan = button.closest('.employee-card-content').querySelector('.status-label span:last-child');
+                                        if (statusSpan) {
+                                            statusSpan.textContent = 'Reviewer';
+                                            statusSpan.style.color = '#28a745';
+                                        }
+                                    } else {
+                                        button.textContent = 'Make Reviewer';
+                                        button.classList.remove('remove-reviewer');
+                                        button.classList.add('assign-reviewer');
+                                        button.style.backgroundColor = '#28a745';
+
+                                        // Update status text
+                                        const statusSpan = button.closest('.employee-card-content').querySelector('.status-label span:last-child');
+                                        if (statusSpan) {
+                                            statusSpan.textContent = 'Not a Reviewer';
+                                            statusSpan.style.color = '#6c757d';
+                                        }
+                                    }
+
+                                    // Show success message
+                                    showMessage(isAssigning ? 'Reviewer assigned successfully!' : 'Reviewer status removed successfully!', 'success');
+                                } else {
+                                    throw new Error('Network response was not ok');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                showMessage('An error occurred. Please try again.', 'error');
+
+                                // Restore button state
+                                button.textContent = originalText;
+                            })
+                            .finally(() => {
+                                button.disabled = false;
+                            });
+                    }
+                });
+
+                // Function to show messages
+                function showMessage(message, type) {
+                    // Create message element
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = `alert alert-${type}`;
+                    messageDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            padding: 12px 20px;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 300px;
+        `;
+
+                    if (type === 'success') {
+                        messageDiv.style.backgroundColor = '#d4edda';
+                        messageDiv.style.color = '#155724';
+                        messageDiv.style.border = '1px solid #c3e6cb';
+                    } else {
+                        messageDiv.style.backgroundColor = '#f8d7da';
+                        messageDiv.style.color = '#721c24';
+                        messageDiv.style.border = '1px solid #f5c6cb';
+                    }
+
+                    messageDiv.textContent = message;
+
+                    // Add to page
+                    document.body.appendChild(messageDiv);
+
+                    // Remove after 3 seconds
+                    setTimeout(() => {
+                        if (messageDiv.parentNode) {
+                            messageDiv.parentNode.removeChild(messageDiv);
+                        }
+                    }, 3000);
+                }
+            });
+
+            function downloadSelfAssessmentAll() {
+                // Get the current user's school from session
+                const school = "{{ school }}";
+
+                // Get current academic year (you can also make this dynamic with a dropdown)
+                const currentYear = new Date().getFullYear();
+                const currentMonth = new Date().getMonth();
+                const academicYear = currentMonth >= 6 ? `${currentYear}-${currentYear + 1}` : `${currentYear - 1}-${currentYear}`;
+
+                // Trigger the download
+                window.location.href = `/download_self_assessment_zip_DV?academic_year=${encodeURIComponent(academicYear)}&school=${encodeURIComponent(school)}`;
+            }
+
+            // Function to switch between Overall and Monthly KRA leaderboards
+            function switchLeaderboard() {
+                const selector = document.getElementById('kraTypeSelector');
+                const overallLeaderboard = document.getElementById('leaderboard-overall');
+                const monthlyLeaderboard = document.getElementById('leaderboard-monthly');
+
+                if (selector.value === 'overall') {
+                    overallLeaderboard.style.display = 'block';
+                    monthlyLeaderboard.style.display = 'none';
+                } else {
+                    overallLeaderboard.style.display = 'none';
+                    monthlyLeaderboard.style.display = 'block';
+                }
+            }
+        </script>
+</body>
+
+</html>

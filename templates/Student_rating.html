@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Rating</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <ul class="flashes">
+        {% for category, message in messages %}
+        <li class="{{ category }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% endwith %}
+
+    <h1>Rate Your Teacher</h1>
+    <form method="POST" action="/student_rating">
+        <label for="email">Your Email:</label>
+        <input type="email" name="email" required>
+
+        <label for="school">Select School:</label>
+        <label for="school">Select School:</label>
+        <select name="school" id="school" required>
+            <option value="">Select a school</option>
+            {% for school in schools %}
+            <option value="{{ school }}">{{ school }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="teacher_name">Select Teacher:</label>
+        <select name="teacher_name" id="teacher_name" required>
+            <option value="">Select a teacher</option>
+        </select>
+
+        <!-- <label for="rating">Rating (1-5):</label>
+        <input type="number" name="rating" min="1" max="5" required> -->
+
+        <!-- <label for="comments">Comments:</label>
+        <textarea name="comments"></textarea> -->
+
+        <hr>
+        <h3>Detailed Feedback</h3>
+
+        {% set questions = [
+        "The instructor increased my understanding of course content.",
+        "Instructor's preparation, clarity and understandability of the course helped me learn better.",
+        "The instructor was helpful when I had questions about the course.",
+        "The instructor provided clear and constructive feedback on Internal Assessment Conducted.",
+        "The course instructions (including, outline, handouts, etc.) were clear and accessible.",
+        "I was challenged to think deeply/critically about the subject matter.",
+        "I was well-prepared for class/discussion sections.",
+        "Overall rating of the course.",
+        "Overall rating of the instructor.",
+        "Overall, I was satisfied with this instructor."
+        ] %}
+
+        {% for i in range(10) %}
+        <p><strong>{{ i+1 }}. {{ questions[i] }}</strong></p>
+        {% for option in ['Excellent', 'Good', 'Neutral', 'Poor', 'Very Poor'] %}
+        <label>
+            <input type="radio" name="q{{ i+1 }}" value="{{ option }}" required> {{ option }}
+        </label>
+        {% endfor %}
+        <br><br>
+        {% endfor %}
+
+        <button type="submit">Submit Rating</button>
+    </form>
+
+
+    <script>
+        $(document).ready(function () {
+            $('#school').change(function () {
+                var school = $(this).val();
+                if (school) {
+                    $.ajax({
+                        url: '/get_teachers/' + school,
+                        method: 'GET',
+                        success: function (data) {
+                            $('#teacher_name').empty();
+                            $('#teacher_name').append('<option value="">Select a teacher</option>');
+                            $.each(data.teachers, function (index, teacher) {
+                                $('#teacher_name').append('<option value="' + teacher + '">' + teacher + '</option>');
+                            });
+                        }
+                    });
+                } else {
+                    $('#teacher_name').empty();
+                    $('#teacher_name').append('<option value="">Select a teacher</option>');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

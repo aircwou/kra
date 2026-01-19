@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Faculty Performance Tracking - Reviewer Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google Fonts for better UI -->
+    <link href="https://fonts.googleapis.com/css?family=Roboto:500,700,400" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Roboto', Arial, sans-serif;
+            background: linear-gradient(135deg, #6a89cc 0%, #b8e994 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #fff;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            height: 56px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            justify-content: space-between;
+        }
+
+        .navbar .logo {
+            font-weight: 700;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar .logo i {
+            margin-right: 8px;
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .navbar .nav-links a {
+            text-decoration: none;
+            color: #444;
+            font-weight: 500;
+            padding: 8px 0;
+            border-bottom: 2px solid transparent;
+            transition: border 0.2s;
+        }
+
+        .navbar .nav-links a.active {
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .navbar .profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar .profile .avatar {
+            background: #2ecc71;
+            color: #fff;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(44, 62, 80, 0.10);
+            padding: 32px 32px 40px 32px;
+        }
+
+        /* Dashboard Section */
+        #dashboard-section {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .dashboard-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .dashboard-cards {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+            padding: 28px 32px;
+            min-width: 240px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .dashboard-card .icon {
+            font-size: 1.7rem;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .dashboard-card .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .dashboard-card .desc {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        .dashboard-card.orange .value {
+            color: #f39c12;
+        }
+
+        .dashboard-card.blue .value {
+            color: #3498db;
+        }
+
+        .dashboard-card.green .value {
+            color: #27ae60;
+        }
+
+        .dashboard-card .icon {
+            color: #888;
+        }
+
+        .dashboard-card:last-child {
+            margin-right: 0;
+        }
+
+        .dashboard-bottom-cards {
+            display: flex;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .dashboard-bottom-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+            padding: 28px 32px;
+            min-width: 240px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .dashboard-bottom-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .dashboard-bottom-card .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #3498db;
+            margin-bottom: 6px;
+        }
+
+        .dashboard-bottom-card .desc {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        /* Assessment Section */
+        #assessment-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .assessment-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .assessment-desc {
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        .faculty-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .faculty-card {
+            background: #f8fafd;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+            padding: 20px 24px;
+            min-width: 260px;
+            flex: 1 1 260px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: border 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .faculty-card.selected {
+            border: 2px solid #3498db;
+            box-shadow: 0 4px 16px rgba(52, 152, 219, 0.10);
+        }
+
+        .faculty-avatar {
+            background: #38ada9;
+            color: #fff;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .faculty-info {
+            flex: 1;
+        }
+
+        .faculty-info .name {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .faculty-info .dept {
+            color: #555;
+            font-size: 0.98rem;
+        }
+
+        .faculty-info .courses,
+        .faculty-info .last {
+            color: #888;
+            font-size: 0.93rem;
+        }
+
+        .faculty-status {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 2px 12px;
+            border-radius: 12px;
+            background: #f6e58d;
+            color: #b7950b;
+        }
+
+        .faculty-status.completed {
+            background: #b8e994;
+            color: #218c5b;
+        }
+
+        .faculty-status.overdue {
+            background: #f8d7da;
+            color: #c0392b;
+        }
+
+        .faculty-status.pending {
+            background: #f6e58d;
+            color: #b7950b;
+        }
+
+        .assessment-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #38ada9 0%, #43e97b 100%);
+            color: #fff;
+        }
+
+        .btn-primary:disabled {
+            background: #b2bec3;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #b2bec3;
+            color: #fff;
+        }
+
+        /* Assessment Form Section */
+        #assessment-form-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .assessment-form-header {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .assessment-form-subheader {
+            color: #666;
+            margin-bottom: 18px;
+        }
+
+        .assessment-form-row {
+            margin-bottom: 18px;
+        }
+
+        .assessment-form-label {
+            font-weight: 500;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .assessment-form-input,
+        .assessment-form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid #b2bec3;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .assessment-form-textarea {
+            min-height: 48px;
+            resize: vertical;
+        }
+
+        .rating-row {
+            display: flex;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .rating-card {
+            background: #f8fafd;
+            border-radius: 10px;
+            padding: 14px 18px;
+            flex: 1;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+        }
+
+        .rating-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 6px;
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 2px;
+            margin-bottom: 4px;
+        }
+
+        .star {
+            font-size: 1.3rem;
+            color: #b2bec3;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .star.selected {
+            color: #f1c40f;
+        }
+
+        .assessment-form-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .assessment-form-score {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 900px) {
+
+            .dashboard-cards,
+            .dashboard-bottom-cards,
+            .faculty-list,
+            .rating-row {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .container {
+                padding: 18px 6px 24px 6px;
+            }
+        }
+
+        /* Assessment Form Section */
+        #assessment-form-section,
+        #monthly-assessment-form-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        /* Monthly Assessment Form Styles */
+        #monthly-assessment-form-section h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        #monthly-assessment-form-section h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #444;
+        }
+
+        #monthly-assessment-form-section table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        #monthly-assessment-form-section th,
+        #monthly-assessment-form-section td {
+            border: 1px solid #ccc;
+            padding: 12px;
+            text-align: left;
+        }
+
+        #monthly-assessment-form-section th {
+            background-color: #f2f2f2;
+        }
+
+        #monthly-assessment-form-section .section {
+            margin-bottom: 30px;
+        }
+
+        #monthly-assessment-form-section input[type="number"],
+        #monthly-assessment-form-section input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #b2bec3;
+            font-size: 0.9rem;
+        }
+
+        #monthly-assessment-form-section input[type="checkbox"],
+        #monthly-assessment-form-section input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        #monthly-assessment-form-section label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .faculty-status.partially-completed {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .faculty-card {
+            transition: all 0.3s ease;
+        }
+
+        .faculty-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.15);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        .delete-faculty-btn:hover {
+            background: #c0392b !important;
+            transform: scale(1.1);
+            transition: all 0.2s ease;
+        }
+
+        .faculty-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Add to your existing CSS */
+        #back-to-main-dashboard {
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: fit-content;
+        }
+
+        #back-to-main-dashboard span {
+            font-size: 1.1rem;
+        }
+
+        #back-to-main-dashboard:hover {
+            background: #95a5a6;
+            transform: translateY(-1px);
+        }
+
+        /* Responsive adjustment */
+        @media (max-width: 768px) {
+            .dashboard-header>div {
+                flex-direction: column !important;
+                gap: 16px;
+            }
+
+            #back-to-main-dashboard {
+                align-self: flex-start;
+                order: -1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="logo"><i>🏛️</i> Faculty Performance Tracking</div>
+        <div class="nav-links">
+            <a href="#" id="nav-dashboard" class="active">Dashboard</a>
+            <a href="#" id="nav-assessments">Assessments</a>
+        </div>
+        <div class="profile">
+            <div class="avatar">DMC</div>
+            <span>{{email}}</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Dashboard Section -->
+        <section id="dashboard-section">
+            <div class="dashboard-header">
+                <h2><span>📈</span> Reviewer Dashboard</h2>
+                <p>Conduct faculty assessments and track review progress.</p>
+            </div>
+            <button id="back-to-main-dashboard" class="btn btn-secondary" style="margin-left: auto;">
+                <span>←</span> Back to Main Dashboard
+            </button>
+
+            <div class="academic-year-section"
+                style="background: #f8fafd; padding: 20px; border-radius: 12px; margin-bottom: 24px;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                    <div>
+                        <h3 style="margin: 0 0 8px 0; color: #333; font-size: 1.1rem;">📅 Academic Year Selection</h3>
+                        <p style="margin: 0; color: #666; font-size: 0.9rem;">Select an academic year to view
+                            assessments and faculty data</p>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <label for="academic-year-select" style="font-weight: 500; color: #333;">Academic Year:</label>
+                        <select id="academic-year-select"
+                            style="padding: 8px 12px; border-radius: 6px; border: 1px solid #b2bec3; min-width: 140px;">
+                            {% for year in available_academic_years %}
+                            <option value="{{ year }}" {% if year==selected_academic_year %}selected{% endif %}>
+                                {{ year }}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <button onclick="changeAcademicYear()" class="btn btn-primary"
+                            style="padding: 8px 16px; font-size: 0.9rem;">
+                            Apply Filter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Academic Year Summary -->
+                <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e0e0e0;">
+                    <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <div style="font-size: 0.85em; color: #666; margin-bottom: 4px;">Current Selection</div>
+                            <div style="font-weight: 600; color: #3498db; font-size: 1.1em;">{{ selected_academic_year
+                                }}</div>
+                        </div>
+                        <div style="flex: 1; min-width: 200px;">
+                            <div style="font-size: 0.85em; color: #666; margin-bottom: 4px;">Assessment Period</div>
+                            <div style="font-weight: 500; color: #555;">
+                                July {{ selected_academic_year.split('-')[0] }} - June {{
+                                selected_academic_year.split('-')[1] }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-cards">
+                <div class="dashboard-card orange">
+                    <div class="icon">📋</div>
+                    <h3>Assessments</h3>
+                    <div class="value" id="weekly-pending-count">0</div>
+                    <div class="desc">Pending reviews</div>
+                    <div style="font-size: 0.85em; margin-top: 8px; color: #27ae60;">
+                        ✓ <span id="weekly-completed-count">0</span> Completed
+                    </div>
+                </div>
+                <div class="dashboard-card green">
+                    <div class="icon">📈</div>
+                    <h3>Overall Progress</h3>
+                    <div class="value" id="overall-progress">0%</div>
+                    <div class="desc">Assessment completion rate</div>
+                    <div style="font-size: 0.85em; margin-top: 8px;">
+                        Total: <span id="total-completed">0</span>/<span id="total-assessments">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="dashboard-bottom-cards">
+                <div class="dashboard-bottom-card">
+                    <h3><span>👥</span> Faculty Under Review</h3>
+                    <div class="value" id="faculty-under-review">0</div>
+                    <div class="desc">Total faculty assigned</div>
+                    <div style="font-size: 0.85em; margin-top: 8px; display: flex; gap: 20px; justify-content: center;">
+                        <span>⏳ <span id="pending-count">0</span> Pending</span>
+                        <span>✅ <span id="completed-count">0</span> All Done</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Assessment Section -->
+        <section id="assessment-section">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                <div>
+                    <div class="assessment-header"><span>👥</span> Select Faculty to Assess</div>
+                    <div class="assessment-desc">
+                        Choose a faculty member to conduct their weekly performance assessment.
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="create-assessment-btn" style="margin-top: 0; white-space: nowrap;">
+                    Create Assessment for Faculty
+                </button>
+            </div>
+
+            <!-- Add Filter Section -->
+            <div class="filter-section"
+                style="background: #f8fafd; padding: 20px; border-radius: 12px; margin-bottom: 24px;">
+                <h3 style="margin-top: 0; color: #333; font-size: 1.1rem;">Filter Faculty Assessments</h3>
+
+                <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: end;">
+                    <!-- School Filter -->
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="font-weight: 500; display: block; margin-bottom: 4px;">School</label>
+                        <select id="filter-school"
+                            style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #b2bec3;">
+                            <option value="">All Schools</option>
+                        </select>
+                    </div>
+
+                    <!-- Faculty Filter -->
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="font-weight: 500; display: block; margin-bottom: 4px;">Faculty Name</label>
+                        <select id="filter-faculty"
+                            style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #b2bec3;" disabled>
+                            <option value="">All Faculty</option>
+                        </select>
+                    </div>
+
+                    <!-- Subject Filter -->
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="font-weight: 500; display: block; margin-bottom: 4px;">Subject</label>
+                        <select id="filter-subject"
+                            style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #b2bec3;" disabled>
+                            <option value="">All Subjects</option>
+                        </select>
+                    </div>
+
+                    <!-- Clear Filter Button -->
+                    <div>
+                        <button id="clear-filters" class="btn btn-secondary" style="padding: 8px 16px;">Clear
+                            Filters</button>
+                    </div>
+                </div>
+
+                <!-- Filter Summary -->
+                <div id="filter-summary" style="margin-top: 12px; font-size: 0.9rem; color: #666;"></div>
+            </div>
+            <div class="faculty-list" id="faculty-list">
+                <!-- Faculty Cards will be rendered here -->
+            </div>
+            <div class="assessment-actions">
+                <!-- <button class="btn btn-primary" id="start-weekly-assessment-btn" disabled>Start Weekly
+                    Assessment</button>
+                <button class="btn btn-primary" id="start-monthly-assessment-btn" disabled>Start Monthly
+                    Assessment</button>
+                <button class="btn btn-secondary" id="back-dashboard-btn">Back to Dashboard</button>
+                <button class="btn btn-primary" id="create-assessment-btn">Create Assessment for Faculty</button> -->
+
+                <!-- Modal for Creating Assessment -->
+                <div id="create-assessment-modal"
+                    style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.25); z-index:1000; align-items:center; justify-content:center;">
+                    <div
+                        style="background:#fff; border-radius:12px; max-width:500px; width:90%; padding:28px 24px; box-shadow:0 8px 32px rgba(44,62,80,0.15); position:relative; max-height:80vh; overflow-y:auto;">
+                        <h3 style="margin-top:0; margin-bottom:18px; font-size:1.3rem; font-weight:700;">Create Faculty
+                            Assessment</h3>
+                        <form id="create-assessment-form">
+                            <!-- School Selection -->
+                            <div style="margin-bottom:14px;">
+                                <label style="font-weight:500; display:block; margin-bottom:4px;">Select School</label>
+                                <select id="modal-school-select" required
+                                    style="width:100%; padding:8px; border-radius:6px; border:1px solid #b2bec3;">
+                                    <option value="">-- Select School --</option>
+                                </select>
+                            </div>
+
+                            <!-- Faculty Selection -->
+                            <div style="margin-bottom:14px;">
+                                <label style="font-weight:500; display:block; margin-bottom:4px;">Select Faculty
+                                    Member</label>
+                                <select id="modal-faculty-select" required
+                                    style="width:100%; padding:8px; border-radius:6px; border:1px solid #b2bec3;"
+                                    disabled>
+                                    <option value="">-- Select Faculty --</option>
+                                </select>
+                            </div>
+
+                            <!-- Faculty Details Display -->
+                            <div id="faculty-details"
+                                style="display:none; margin-bottom:14px; padding:12px; background:#f8f9fa; border-radius:6px;">
+                                <h4 style="margin:0 0 8px 0; color:#495057;">Faculty Details:</h4>
+                                <p style="margin:4px 0;"><strong>Name:</strong> <span id="display-name"></span></p>
+                                <p style="margin:4px 0;"><strong>Employee ID:</strong> <span
+                                        id="display-employee-id"></span></p>
+                                <p style="margin:4px 0;"><strong>Position:</strong> <span id="display-position"></span>
+                                </p>
+                                <p style="margin:4px 0;"><strong>School:</strong> <span id="display-school"></span></p>
+                            </div>
+
+                            <!-- Subject Selection -->
+                            <div style="margin-bottom:14px;">
+                                <label style="font-weight:500; display:block; margin-bottom:4px;">Select Subject</label>
+                                <select id="modal-subject-select" required
+                                    style="width:100%; padding:8px; border-radius:6px; border:1px solid #b2bec3;"
+                                    disabled>
+                                    <option value="">-- Select Subject --</option>
+                                </select>
+                            </div>
+
+                            <!-- Assessment Date -->
+                            <div style="margin-bottom:18px;">
+                                <label for="modal-date"
+                                    style="font-weight:500; display:block; margin-bottom:4px;">Subject End Date</label>
+                                <input type="date" id="modal-date"
+                                    style="width:100%; padding:8px; border-radius:6px; border:1px solid #b2bec3; transition: background-color 0.3s, cursor 0.3s;"
+                                    required>
+                                <small style="color: #6c757d; font-size: 0.85em; margin-top: 4px; display: block;">
+                                    End date will be automatically filled from teaching subjects data when available.
+                                </small>
+                            </div>
+
+                            <div style="display:flex; gap:12px; justify-content:flex-end;">
+                                <button type="button" id="modal-cancel-btn" class="btn btn-secondary">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Create Assessment</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Assessment Form Section -->
+        <section id="assessment-form-section">
+            <div class="assessment-form-header"><span>📝</span> Faculty Performance Assessment</div>
+            <div class="assessment-form-subheader" id="assessment-form-subheader">
+                <!-- Faculty name and department will be shown here -->
+            </div>
+            <form id="assessment-form">
+                <div class="assessment-form-row">
+                    <label class="assessment-form-label">Assessment Week</label>
+                    <input type="date" class="assessment-form-input" id="assessment-week" required>
+                </div>
+                <div class="assessment-form-row">
+                    <label class="assessment-form-label">Performance Ratings</label>
+                    <div class="rating-row">
+                        <div class="rating-card">
+                            <div class="rating-title">Policy Compliance</div>
+                            <div class="stars" data-rating="policy">
+                                <span class="star" data-value="1">&#9733;</span>
+                                <span class="star" data-value="2">&#9733;</span>
+                                <span class="star" data-value="3">&#9733;</span>
+                                <span class="star" data-value="4">&#9733;</span>
+                                <span class="star" data-value="5">&#9733;</span>
+                            </div>
+                            <div class="desc">Adherence to school policies</div>
+                        </div>
+                        <div class="rating-card">
+                            <div class="rating-title">Student Engagement</div>
+                            <div class="stars" data-rating="engagement">
+                                <span class="star" data-value="1">&#9733;</span>
+                                <span class="star" data-value="2">&#9733;</span>
+                                <span class="star" data-value="3">&#9733;</span>
+                                <span class="star" data-value="4">&#9733;</span>
+                                <span class="star" data-value="5">&#9733;</span>
+                            </div>
+                            <div class="desc">Engagement, facilitation quality</div>
+                        </div>
+                        <div class="rating-card">
+                            <div class="rating-title">Teaching Effectiveness</div>
+                            <div class="stars" data-rating="teaching">
+                                <span class="star" data-value="1">&#9733;</span>
+                                <span class="star" data-value="2">&#9733;</span>
+                                <span class="star" data-value="3">&#9733;</span>
+                                <span class="star" data-value="4">&#9733;</span>
+                                <span class="star" data-value="5">&#9733;</span>
+                            </div>
+                            <div class="desc">Course delivery and support</div>
+                        </div>
+                        <div class="rating-card">
+                            <div class="rating-title">Industry Engagement</div>
+                            <div class="stars" data-rating="industry">
+                                <span class="star" data-value="1">&#9733;</span>
+                                <span class="star" data-value="2">&#9733;</span>
+                                <span class="star" data-value="3">&#9733;</span>
+                                <span class="star" data-value="4">&#9733;</span>
+                                <span class="star" data-value="5">&#9733;</span>
+                            </div>
+                            <div class="desc">External partnerships</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="assessment-form-row">
+                    <label class="assessment-form-label">Observed Strengths</label>
+                    <textarea class="assessment-form-textarea" id="strengths"
+                        placeholder="Highlight the faculty member's key strengths..." required></textarea>
+                </div>
+                <div class="assessment-form-row">
+                    <label class="assessment-form-label">Areas for Improvement</label>
+                    <textarea class="assessment-form-textarea" id="improvement"
+                        placeholder="Suggest areas for development..." required></textarea>
+                </div>
+                <div class="assessment-form-row">
+                    <label class="assessment-form-label">Reviewer Recommendations</label>
+                    <textarea class="assessment-form-textarea" id="recommendations"
+                        placeholder="Provide specific recommendations for faculty development..." required></textarea>
+                </div>
+                <div class="assessment-form-row">
+                    <label class="assessment-form-label">Overall Performance Score (0-100)</label>
+                    <input type="number" class="assessment-form-input" id="overall-score" min="0" max="100" required>
+                </div>
+                <div class="assessment-form-actions">
+                    <button type="submit" class="btn btn-primary">Submit Assessment</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-assessment-btn">Cancel</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Monthly Assessment Form Section -->
+        <section id="monthly-assessment-form-section" style="display: none;">
+            <div class="assessment-form-header"><span>📊</span> Polaris Faculty Performance Review</div>
+            <input type="date" class="assessment-form-input" id="monthly-assessment-month" name="assessment_month"
+                required>
+            <div class="assessment-form-subheader" id="monthly-assessment-form-subheader">
+                <!-- Faculty name and department will be shown here -->
+            </div>
+            <form id="monthly-assessment-form">
+                <div class="section">
+                    <h2>SECTION A: ASSESSMENT POLICY COMPLIANCE</h2>
+                    <table>
+                        <tr>
+                            <th>Assessment Component</th>
+                            <th>Compliance</th>
+                        </tr>
+                        <tr>
+                            <td>Practice-based assessments (75% minimum)</td>
+                            <td><input type="checkbox" name="practice_based_yes"> Yes <input type="checkbox"
+                                    name="practice_based_no"> No</td>
+                        </tr>
+                        <tr>
+                            <td>Classroom activities (Max 50% of hours)</td>
+                            <td><input type="checkbox" name="classroom_yes"> Yes <input type="checkbox"
+                                    name="classroom_no"> No</td>
+                        </tr>
+                        <tr>
+                            <td>Field/industry/project work (Min 50% outside classroom)</td>
+                            <td><input type="checkbox" name="field_work_yes"> Yes <input type="checkbox"
+                                    name="field_work_no"> No</td>
+                        </tr>
+                        <tr>
+                            <td>Traditional examinations (Max 25% of total weight)</td>
+                            <td><input type="checkbox" name="traditional_exam_yes"> Yes <input type="checkbox"
+                                    name="traditional_exam_no"> No</td>
+                        </tr>
+                    </table>
+                    <label>Overall Compliance: <input type="checkbox" name="compliant"> COMPLIANT <input type="checkbox"
+                            name="non_compliant"> NON-COMPLIANT</label>
+                </div>
+
+                <div class="section">
+                    <h2>SECTION B: ENGAGEMENT FACILITATION</h2>
+                    <h3>B1. Junior Scholar Engagement</h3>
+                    <table>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Target</th>
+                            <th>This Month Performance</th>
+                        </tr>
+                        <tr>
+                            <td>Average Class Engagement (≥80%)</td>
+                            <td>≥80%</td>
+                            <td><input type="number" name="avg_class_engagement" placeholder="%" min="0" max="100"></td>
+                        </tr>
+                        <tr>
+                            <td>Junior Scholars Engagement (≥80%)</td>
+                            <td>85% of class</td>
+                            <td><input type="number" name="junior_scholars_engagement" placeholder="%" min="0"
+                                    max="100"></td>
+                        </tr>
+                    </table>
+                    <h3>B2. Intervention Actions</h3>
+                    <table>
+                        <tr>
+                            <th>Engagement Level</th>
+                            <th>Number of Junior Scholars</th>
+                        </tr>
+                        <tr>
+                            <td>85-80% (Monitoring)</td>
+                            <td><input type="number" name="monitoring_count" placeholder="#" min="0"></td>
+                        </tr>
+                        <tr>
+                            <td>79-70% (Consultation)</td>
+                            <td><input type="number" name="consultation_count" placeholder="#" min="0"></td>
+                        </tr>
+                        <tr>
+                            <td>&lt;70% (Intervention)</td>
+                            <td><input type="number" name="intervention_count" placeholder="#" min="0"></td>
+                        </tr>
+                    </table>
+                    <label>Intervention Effectiveness:
+                        <input type="radio" name="intervention_effectiveness" value="excellent"> Excellent
+                        <input type="radio" name="intervention_effectiveness" value="good"> Good
+                        <input type="radio" name="intervention_effectiveness" value="needs_improvement"> Needs
+                        Improvement
+                    </label>
+                </div>
+
+                <div class="section">
+                    <h2>SECTION C: TEACHING EFFECTIVENESS</h2>
+                    <h3>C1. Course Delivery Quality</h3>
+                    <table>
+                        <tr>
+                            <th>Teaching Standard</th>
+                            <th>Self-Rating (1-5)</th>
+                        </tr>
+                        <tr>
+                            <td>Practice-based Learning</td>
+                            <td><input type="number" name="practice_learning_rating" placeholder="Rating" min="1"
+                                    max="5"></td>
+                        </tr>
+                        <tr>
+                            <td>Industry Integration</td>
+                            <td><input type="number" name="industry_integration_rating" placeholder="Rating" min="1"
+                                    max="5"></td>
+                        </tr>
+                    </table>
+                    <label>Teaching Effectiveness Score: <input type="number" name="teaching_effectiveness_score"
+                            placeholder="Score" min="0" max="100"></label>
+                </div>
+
+                <div class="section">
+                    <h2>SECTION D: INDUSTRY ENGAGEMENT</h2>
+                    <h3>D1. Industry Partnership Utilization</h3>
+                    <table>
+                        <tr>
+                            <th>Activity Type</th>
+                            <th>This Month Count</th>
+                        </tr>
+                        <tr>
+                            <td>Industry Visits</td>
+                            <td><input type="number" name="industry_visits" placeholder="#" min="0"></td>
+                        </tr>
+                        <tr>
+                            <td>Guest Lectures</td>
+                            <td><input type="number" name="guest_lectures" placeholder="#" min="0"></td>
+                        </tr>
+                    </table>
+                    <label>Industry Engagement Score: <input type="number" name="industry_engagement_score"
+                            placeholder="Score" min="0" max="100"></label>
+                </div>
+
+                <div class="section">
+                    <h2>SECTION E: QUALITY ASSURANCE METRICS</h2>
+                    <h3>E1. Assessment Quality Standards</h3>
+                    <table>
+                        <tr>
+                            <th>Quality Check</th>
+                            <th>Status</th>
+                        </tr>
+                        <tr>
+                            <td>Rubrics Standardized</td>
+                            <td><input type="checkbox" name="rubrics_yes"> Yes <input type="checkbox" name="rubrics_no">
+                                No</td>
+                        </tr>
+                        <tr>
+                            <td>Grading Consistency</td>
+                            <td><input type="checkbox" name="grading_yes"> Yes <input type="checkbox" name="grading_no">
+                                No</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="section">
+                    <h2>SECTION F: PERFORMANCE CALCULATIONS</h2>
+                    <h3>F1. Overall Faculty Performance Score</h3>
+                    <table>
+                        <tr>
+                            <th>Component</th>
+                            <th>Score</th>
+                        </tr>
+                        <tr>
+                            <td>Assessment Policy Compliance</td>
+                            <td><input type="number" name="policy_compliance_score" placeholder="Score" min="0"
+                                    max="100"></td>
+                        </tr>
+                        <tr>
+                            <td>Engagement Facilitation</td>
+                            <td><input type="number" name="engagement_facilitation_score" placeholder="Score" min="0"
+                                    max="100"></td>
+                        </tr>
+                    </table>
+                    <label>TOTAL FACULTY PERFORMANCE SCORE: <input type="number" name="total_performance_score"
+                            placeholder="Score" min="0" max="100"></label>
+                </div>
+
+                <div class="section">
+                    <h2>SECTION G: IMPROVEMENT PLANNING</h2>
+                    <h3>G1. Strengths Identified This Month</h3>
+                    <label><input type="checkbox" name="strength_engagement"> Excellent engagement facilitation</label>
+                    <label><input type="checkbox" name="strength_industry"> Strong industry connections</label>
+                    <label><input type="checkbox" name="strength_teaching"> Innovative teaching methods</label>
+                    <label><input type="checkbox" name="strength_intervention"> Effective interventions</label>
+                    <label><input type="checkbox" name="strength_assessment"> Quality assessment practices</label>
+                    <label><input type="checkbox" name="strength_support"> Outstanding junior scholar support</label>
+
+                    <h3>G2. Areas for Improvement</h3>
+                    <label><input type="checkbox" name="improve_engagement"> Increase engagement activities</label>
+                    <label><input type="checkbox" name="improve_assessment"> Improve assessment variety</label>
+                    <label><input type="checkbox" name="improve_industry"> Enhance industry integration</label>
+                    <label><input type="checkbox" name="improve_documentation"> Better documentation</label>
+                    <label><input type="checkbox" name="improve_feedback"> Faster feedback delivery</label>
+                    <label><input type="checkbox" name="improve_intervention"> More intervention support</label>
+                </div>
+
+                <div class="section">
+                    <h2>SECTION H: STAKEHOLDER FEEDBACK</h2>
+                    <h3>Junior Scholar Voice</h3>
+                    <label>Most appreciated aspect: <input type="text" name="appreciated_aspect"
+                            placeholder="Aspect"></label>
+                    <label>Suggested improvement: <input type="text" name="suggested_improvement"
+                            placeholder="Improvement"></label>
+                </div>
+
+                <div class="assessment-form-actions">
+                    <button type="submit" class="btn btn-primary">Submit Monthly Review</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-monthly-assessment-btn">Cancel</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        // UI Section switching
+        const dashboardSection = document.getElementById('dashboard-section');
+        const assessmentSection = document.getElementById('assessment-section');
+        const assessmentFormSection = document.getElementById('assessment-form-section');
+        const monthlyAssessmentFormSection = document.getElementById('monthly-assessment-form-section');
+        let facultyData = [];
+        let allFacultyData = [];
+        let filteredFacultyData = [];
+
+        async function fetchFacultyData() {
+            try {
+                const response = await fetch('/api/faculty_data');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                console.log('Fetched faculty data:', data); // Debug log
+
+                if (Array.isArray(data)) {
+                    allFacultyData = data;
+                    filteredFacultyData = [...allFacultyData];
+                    facultyData = data;
+                } else {
+                    console.error('API returned non-array data:', data);
+                    facultyData = [];
+                    allFacultyData = [];
+                    filteredFacultyData = [];
+                }
+
+                updateDashboardStats();
+                renderFacultyList();
+                populateFilterDropdowns();
+
+                return data; // Return the data for Promise chaining
+            } catch (error) {
+                console.error('Error fetching faculty data:', error);
+                facultyData = [];
+                allFacultyData = [];
+                filteredFacultyData = [];
+                // Show empty state or error message
+                renderFacultyList();
+                throw error; // Re-throw for error handling
+            }
+        }
+
+        // Call the function
+        fetchFacultyData();
+        document.getElementById('nav-dashboard').addEventListener('click', function (e) {
+            e.preventDefault();
+            showSection('dashboard');
+        });
+
+        document.getElementById('nav-assessments').addEventListener('click', function (e) {
+            e.preventDefault();
+            showSection('assessment');
+        });
+        // Dashboard stats calculation
+        function updateDashboardStats() {
+            if (!Array.isArray(allFacultyData)) {
+                console.error('facultyData is not an array:', allFacultyData);
+                return;
+            }
+
+            // Only use weekly assessments
+            const weeklyPending = allFacultyData.filter(f => !f.weekly_completed).length;
+            const weeklyCompleted = allFacultyData.filter(f => f.weekly_completed).length;
+
+            document.getElementById('weekly-pending-count').textContent = weeklyPending;
+            document.getElementById('weekly-completed-count').textContent = weeklyCompleted;
+            document.getElementById('overall-progress').textContent =
+                allFacultyData.length > 0 ? Math.round((weeklyCompleted / allFacultyData.length) * 100) + '%' : '0%';
+            document.getElementById('total-completed').textContent = weeklyCompleted;
+            document.getElementById('total-assessments').textContent = allFacultyData.length;
+            document.getElementById('faculty-under-review').textContent = allFacultyData.length;
+            document.getElementById('pending-count').textContent = weeklyPending;
+            document.getElementById('completed-count').textContent = weeklyCompleted;
+        }
+
+        // Call fetchFacultyData when page loads
+        fetchFacultyData();
+        function showSection(section) {
+            document.getElementById('nav-dashboard').classList.remove('active');
+            document.getElementById('nav-assessments').classList.remove('active');
+            if (section === 'dashboard') {
+                dashboardSection.style.display = 'block';
+                assessmentSection.style.display = 'none';
+                assessmentFormSection.style.display = 'none';
+                document.getElementById('nav-dashboard').classList.add('active');
+            } else if (section === 'assessment') {
+                dashboardSection.style.display = 'none';
+                assessmentSection.style.display = 'block';
+                assessmentFormSection.style.display = 'none';
+                document.getElementById('nav-assessments').classList.add('active');
+            }
+        }
+
+
+
+        function updateDetailedStats(weeklyPending, weeklyCompleted, monthlyPending, monthlyCompleted) {
+            // Update the first card to show weekly stats
+            const pendingCard = document.querySelector('.dashboard-card.orange');
+            pendingCard.innerHTML = `
+        <div class="icon">📋</div>
+        <h3>Weekly Assessments</h3>
+        <div class="value">${weeklyPending}</div>
+        <div class="desc">Pending weekly reviews</div>
+        <div style="font-size: 0.85em; margin-top: 8px; color: #27ae60;">
+            ✓ ${weeklyCompleted} Completed
+        </div>
+    `;
+
+            // Update the second card to show monthly stats
+            const completedCard = document.querySelector('.dashboard-card.blue');
+            completedCard.innerHTML = `
+        <div class="icon">📊</div>
+        <h3>Polaris Assessments</h3>
+        <div class="value">${monthlyPending}</div>
+        <div class="desc">Pending monthly reviews</div>
+        <div style="font-size: 0.85em; margin-top: 8px; color: #27ae60;">
+            ✓ ${monthlyCompleted} Completed
+        </div>
+    `;
+
+            // Update the third card to show summary
+            const avgCard = document.querySelector('.dashboard-card.green');
+            avgCard.innerHTML = `
+        <div class="icon">📈</div>
+        <h3>Overall Progress</h3>
+        <div class="value">${Math.round(((weeklyCompleted + monthlyCompleted) / (facultyData.length * 2)) * 100)}%</div>
+        <div class="desc">Assessment completion rate</div>
+        <div style="font-size: 0.85em; margin-top: 8px;">
+            Total: ${weeklyCompleted + monthlyCompleted}/${facultyData.length * 2}
+        </div>
+    `;
+        }
+
+        updateDashboardStats();
+
+        function populateFilterDropdowns() {
+            const schoolSelect = document.getElementById('filter-school');
+            const facultySelect = document.getElementById('filter-faculty');
+            const subjectSelect = document.getElementById('filter-subject');
+
+            // Clear existing options (except default)
+            schoolSelect.innerHTML = '<option value="">All Schools</option>';
+            facultySelect.innerHTML = '<option value="">All Faculty</option>';
+            subjectSelect.innerHTML = '<option value="">All Subjects</option>';
+
+            // Get unique schools
+            const schools = [...new Set(allFacultyData.map(f => f.school).filter(Boolean))];
+            schools.forEach(school => {
+                const option = document.createElement('option');
+                option.value = school;
+                option.textContent = school;
+                schoolSelect.appendChild(option);
+            });
+
+            // Get unique faculty names
+            const facultyNames = [...new Set(allFacultyData.map(f => f.name).filter(Boolean))];
+            facultyNames.forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                facultySelect.appendChild(option);
+            });
+
+            // Get unique subjects
+            const subjects = [...new Set(allFacultyData.map(f => f.dept).filter(Boolean))];
+            subjects.forEach(subject => {
+                const option = document.createElement('option');
+                option.value = subject;
+                option.textContent = subject;
+                subjectSelect.appendChild(option);
+            });
+        }
+
+        // Function to apply filters
+        function applyFilters() {
+            const schoolFilter = document.getElementById('filter-school').value;
+            const facultyFilter = document.getElementById('filter-faculty').value;
+            const subjectFilter = document.getElementById('filter-subject').value;
+
+            filteredFacultyData = allFacultyData.filter(faculty => {
+                const schoolMatch = !schoolFilter || (faculty.school && faculty.school.includes(schoolFilter));
+                const facultyMatch = !facultyFilter || (faculty.name && faculty.name.includes(facultyFilter));
+                const subjectMatch = !subjectFilter || (faculty.dept && faculty.dept.includes(subjectFilter));
+
+                return schoolMatch && facultyMatch && subjectMatch;
+            });
+
+            renderFacultyList();
+            updateFilterSummary();
+        }
+
+        // Function to update filter summary
+        function updateFilterSummary() {
+            const summaryDiv = document.getElementById('filter-summary');
+            const total = allFacultyData.length;
+            const filtered = filteredFacultyData.length;
+
+            const schoolFilter = document.getElementById('filter-school').value;
+            const facultyFilter = document.getElementById('filter-faculty').value;
+            const subjectFilter = document.getElementById('filter-subject').value;
+
+            let filterText = [];
+            if (schoolFilter) filterText.push(`School: ${schoolFilter}`);
+            if (facultyFilter) filterText.push(`Faculty: ${facultyFilter}`);
+            if (subjectFilter) filterText.push(`Subject: ${subjectFilter}`);
+
+            if (filterText.length > 0) {
+                summaryDiv.textContent = `Showing ${filtered} of ${total} faculty members | Filters: ${filterText.join(', ')}`;
+            } else {
+                summaryDiv.textContent = `Showing all ${total} faculty members`;
+            }
+        }
+
+        // Function to update dependent dropdowns
+        function updateDependentDropdowns() {
+            const schoolFilter = document.getElementById('filter-school').value;
+            const facultyFilter = document.getElementById('filter-faculty').value;
+
+            const facultySelect = document.getElementById('filter-faculty');
+            const subjectSelect = document.getElementById('filter-subject');
+
+            // Filter faculty based on school selection
+            if (schoolFilter) {
+                const filteredBySchool = allFacultyData.filter(f => f.school && f.school.includes(schoolFilter));
+
+                // Update faculty dropdown
+                facultySelect.innerHTML = '<option value="">All Faculty</option>';
+                const facultyNames = [...new Set(filteredBySchool.map(f => f.name).filter(Boolean))];
+                facultyNames.forEach(name => {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    if (name === facultyFilter) option.selected = true;
+                    facultySelect.appendChild(option);
+                });
+
+                facultySelect.disabled = false;
+            } else {
+                // Reset faculty dropdown to show all
+                facultySelect.innerHTML = '<option value="">All Faculty</option>';
+                const facultyNames = [...new Set(allFacultyData.map(f => f.name).filter(Boolean))];
+                facultyNames.forEach(name => {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    facultySelect.appendChild(option);
+                });
+                facultySelect.disabled = false;
+            }
+
+            // Filter subjects based on school and faculty selection
+            let dataForSubjects = allFacultyData;
+            if (schoolFilter) {
+                dataForSubjects = dataForSubjects.filter(f => f.school && f.school.includes(schoolFilter));
+            }
+            if (facultyFilter) {
+                dataForSubjects = dataForSubjects.filter(f => f.name && f.name.includes(facultyFilter));
+            }
+
+            subjectSelect.innerHTML = '<option value="">All Subjects</option>';
+            const subjects = [...new Set(dataForSubjects.map(f => f.dept).filter(Boolean))];
+            subjects.forEach(subject => {
+                const option = document.createElement('option');
+                option.value = subject;
+                option.textContent = subject;
+                subjectSelect.appendChild(option);
+            });
+
+            subjectSelect.disabled = false;
+        }
+
+
+        function renderFacultyList() {
+            const list = document.getElementById('faculty-list');
+            if (!list) {
+                console.error('Faculty list element not found');
+                return;
+            }
+
+            list.innerHTML = '';
+
+            if (!Array.isArray(filteredFacultyData) || filteredFacultyData.length === 0) {
+                const empty = document.createElement('div');
+                if (filteredFacultyData.length === 0 && allFacultyData.length > 0) {
+                    empty.textContent = 'No faculty match the selected filters.';
+                    empty.style.textAlign = 'center';
+                    empty.style.padding = '40px 20px';
+                    empty.style.color = '#888';
+
+                    // Add a button to clear filters
+                    const clearBtn = document.createElement('button');
+                    clearBtn.textContent = 'Clear Filters';
+                    clearBtn.className = 'btn btn-secondary';
+                    clearBtn.style.marginTop = '10px';
+                    clearBtn.onclick = clearAllFilters;
+                    empty.appendChild(document.createElement('br'));
+                    empty.appendChild(clearBtn);
+                } else {
+                    empty.textContent = 'No faculty available for review.';
+                    empty.style.color = '#888';
+                    empty.style.padding = '20px';
+                    empty.style.textAlign = 'center';
+                }
+                list.appendChild(empty);
+                return;
+            }
+
+            filteredFacultyData.forEach(faculty => {
+                const card = document.createElement('div');
+                card.className = 'faculty-card';
+                card.dataset.id = faculty.id;
+
+                // Determine status based on completed assessments
+                let statusClass = 'pending';
+                let statusText = 'PENDING';
+                let statusDetails = '';
+
+                const hasWeeklyCompleted = faculty.weekly_completed || false;
+                const hasMonthlyCompleted = faculty.monthly_completed || false;
+
+                if (hasWeeklyCompleted && hasMonthlyCompleted) {
+                    statusClass = 'completed';
+                    statusText = 'ALL COMPLETED';
+                    statusDetails = '<div style="font-size: 0.8em; margin-top: 4px; color: #27ae60;">✓ Weekly Assessment<br>✓ Polaris Assessment</div>';
+                } else if (hasWeeklyCompleted) {
+                    statusClass = 'partially-completed';
+                    statusText = 'WEEKLY COMPLETED';
+                    statusDetails = '<div style="font-size: 0.8em; margin-top: 4px; color: #27ae60;">✓ Weekly Assessment<br><span style="color: #f39c12;">⏳ Monthly Pending</span></div>';
+                } else if (hasMonthlyCompleted) {
+                    statusClass = 'partially-completed';
+                    statusText = 'MONTHLY COMPLETED';
+                    statusDetails = '<div style="font-size: 0.8em; margin-top: 4px; color: #f39c12;">⏳ Weekly Pending<br><span style="color: #27ae60;">✓ Polaris Assessment</span></div>';
+                } else {
+                    statusClass = 'pending';
+                    statusText = 'PENDING';
+                    statusDetails = '<div style="font-size: 0.8em; margin-top: 4px; color: #f39c12;">⏳ Weekly Pending<br>⏳ Monthly Pending</div>';
+                }
+
+                card.innerHTML = `
+            <div class="faculty-avatar">${faculty.initials || 'NA'}</div>
+            <div class="faculty-info">
+                <div class="name">${faculty.name || 'Unknown'}</div>
+                <div class="dept">${faculty.dept || 'Unknown Department'}</div>
+                <div class="courses"><i>📚</i> ${faculty.courses || 'No courses listed'}</div>
+                <div class="last"><i>📅</i> Subject End Date: ${faculty.last || 'Unknown'}</div>
+                ${faculty.school ? `<div style="font-size: 0.85em; color: #666; margin-top: 4px;"><i>🏛️</i> ${faculty.school}</div>` : ''}
+               
+            </div>
+            <div class="faculty-actions" style="position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; align-items: center;">
+                <button class="delete-faculty-btn" 
+                        onclick="event.stopPropagation(); confirmDeleteFaculty(${faculty.id}, '${faculty.name}', '${faculty.dept}')" 
+                        style="background: #e74c3c; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 0.8em; cursor: pointer; display: flex; align-items: center; gap: 4px;"
+                        title="Delete Faculty">
+                    🗑️
+                </button>
+            </div>
+        `;
+
+                // Add click event for navigation - FIXED VERSION
+                card.addEventListener('click', function (e) {
+                    // Check if clicked element is the delete button or its child
+                    if (e.target.closest('.delete-faculty-btn')) {
+                        e.stopPropagation();
+                        return;
+                    }
+                    navigateToFacultyDetail(faculty);
+                });
+
+                list.appendChild(card);
+            });
+        }
+
+        function navigateToFacultyDetail(faculty) {
+            // Store faculty data in session storage for the detail page
+            sessionStorage.setItem('selectedFaculty', JSON.stringify(faculty));
+
+            // Navigate to faculty detail page
+            window.location.href = `/reviewer/faculty/${faculty.id}`;
+        }
+        // Function to clear all filters
+        function clearAllFilters() {
+            document.getElementById('filter-school').value = '';
+            document.getElementById('filter-faculty').value = '';
+            document.getElementById('filter-subject').value = '';
+
+            // Reset dropdowns
+            document.getElementById('filter-faculty').disabled = false;
+            document.getElementById('filter-subject').disabled = false;
+
+            // Reset to show all data
+            filteredFacultyData = [...allFacultyData];
+            renderFacultyList();
+            updateFilterSummary();
+            populateFilterDropdowns();
+        }
+
+        // Event listeners for filters
+        document.addEventListener('DOMContentLoaded', function () {
+            // School filter change
+            document.getElementById('filter-school').addEventListener('change', function () {
+                updateDependentDropdowns();
+                applyFilters();
+            });
+
+            // Faculty filter change
+            document.getElementById('filter-faculty').addEventListener('change', function () {
+                updateDependentDropdowns();
+                applyFilters();
+            });
+
+            // Subject filter change
+            document.getElementById('filter-subject').addEventListener('change', function () {
+                applyFilters();
+            });
+
+            // Clear filters button
+            document.getElementById('clear-filters').addEventListener('click', clearAllFilters);
+        });
+
+        renderFacultyList();
+        // Rest of your existing JavaScript code remains the same...
+        let selectedFacultyId = null;
+
+        function selectFacultyCard(card, id) {
+            document.querySelectorAll('.faculty-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedFacultyId = id;
+            document.getElementById('start-weekly-assessment-btn').disabled = false;
+            document.getElementById('start-monthly-assessment-btn').disabled = false;
+        }
+
+
+        // Start Weekly Assessment button
+        document.getElementById('start-weekly-assessment-btn').onclick = function () {
+            if (!selectedFacultyId) return;
+            showAssessmentForm(selectedFacultyId, 'weekly');
+        };
+
+        // Start Monthly Assessment button
+        document.getElementById('start-monthly-assessment-btn').onclick = function () {
+            if (!selectedFacultyId) return;
+            showAssessmentForm(selectedFacultyId, 'monthly');
+        };
+
+        // Back to Dashboard button
+        document.getElementById('back-dashboard-btn').onclick = function () {
+            showSection('dashboard');
+        };
+
+        // Show assessment form
+        function showAssessmentForm(facultyId, assessmentType = 'weekly') {
+            const faculty = facultyData.find(f => f.id === facultyId);
+            if (!faculty) return;
+
+            dashboardSection.style.display = 'none';
+            assessmentSection.style.display = 'none';
+
+            if (assessmentType === 'monthly') {
+                // Show monthly assessment form
+                assessmentFormSection.style.display = 'none';
+                monthlyAssessmentFormSection.style.display = 'block';
+
+                document.getElementById('monthly-assessment-form-subheader').innerHTML =
+                    `<span style="color:#218c5b;font-weight:600;">Polaris Assessment:</span> ${faculty.name} - <span style="color:#38ada9">${faculty.dept}</span>`;
+
+                // Reset monthly form
+                document.getElementById('monthly-assessment-form').reset();
+
+                // Store selected faculty info
+                monthlyAssessmentFormSection.dataset.facultyId = facultyId;
+                monthlyAssessmentFormSection.dataset.facultyname = faculty.name;
+                monthlyAssessmentFormSection.dataset.facultydept = faculty.dept;
+                monthlyAssessmentFormSection.dataset.assessmentType = assessmentType;
+            } else {
+                // Show weekly assessment form (existing code)
+                monthlyAssessmentFormSection.style.display = 'none';
+                assessmentFormSection.style.display = 'block';
+
+                const assessmentTypeText = 'Weekly';
+                document.getElementById('assessment-form-subheader').innerHTML =
+                    `<span style="color:#218c5b;font-weight:600;">Assessing (${assessmentTypeText}):</span> ${faculty.name} - <span style="color:#38ada9">${faculty.dept}</span>`;
+
+                // Update form header
+                document.querySelector('.assessment-form-header').innerHTML = `<span>📝</span> Faculty ${assessmentTypeText} Performance Assessment`;
+
+                // Reset form
+                document.getElementById('assessment-form').reset();
+                document.querySelectorAll('.stars').forEach(stars => {
+                    stars.querySelectorAll('.star').forEach(star => star.classList.remove('selected'));
+                });
+
+                // Store selected faculty and assessment type for submission
+                assessmentFormSection.dataset.facultyId = facultyId;
+                assessmentFormSection.dataset.facultyname = faculty.name;
+                assessmentFormSection.dataset.facultydept = faculty.dept;
+                assessmentFormSection.dataset.assessmentType = assessmentType;
+            }
+        }
+
+        // Star rating functionality
+        let ratings = {}; // Object to store ratings
+
+        // Handle star clicking
+        document.querySelectorAll('.stars').forEach(starsContainer => {
+            const ratingName = starsContainer.dataset.rating;
+            const stars = starsContainer.querySelectorAll('.star');
+
+            stars.forEach((star, index) => {
+                star.addEventListener('click', function () {
+                    const value = parseInt(this.dataset.value);
+                    ratings[ratingName] = value;
+
+                    // Update visual feedback
+                    stars.forEach((s, i) => {
+                        if (i < value) {
+                            s.classList.add('selected');
+                        } else {
+                            s.classList.remove('selected');
+                        }
+                    });
+                });
+
+                // Add hover effects
+                star.addEventListener('mouseenter', function () {
+                    const value = parseInt(this.dataset.value);
+                    stars.forEach((s, i) => {
+                        if (i < value) {
+                            s.style.color = '#f1c40f';
+                        } else {
+                            s.style.color = '#b2bec3';
+                        }
+                    });
+                });
+            });
+
+            // Reset on mouse leave
+            starsContainer.addEventListener('mouseleave', function () {
+                const currentRating = ratings[ratingName] || 0;
+                stars.forEach((s, i) => {
+                    if (i < currentRating) {
+                        s.style.color = '#f1c40f';
+                        s.classList.add('selected');
+                    } else {
+                        s.style.color = '#b2bec3';
+                        s.classList.remove('selected');
+                    }
+                });
+            });
+        });
+        // Monthly Assessment form submit
+        document.getElementById('monthly-assessment-form').onsubmit = function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const monthlyData = {};
+
+            // Convert FormData to regular object
+            for (let [key, value] of formData.entries()) {
+                monthlyData[key] = value;
+            }
+
+            const facultyId = parseInt(monthlyAssessmentFormSection.dataset.facultyId);
+            const facultyname = monthlyAssessmentFormSection.dataset.facultyname;
+            const facultydept = monthlyAssessmentFormSection.dataset.facultydept;
+
+            // Send monthly assessment data
+            fetch('/submit_monthly_assessment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    faculty_id: facultyId,
+                    faculty_name: facultyname,
+                    faculty_dept: facultydept,
+                    assessment_type: 'monthly',
+                    ...monthlyData
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Polaris assessment submitted successfully!');
+                        showSection('dashboard');
+
+                        // Update UI
+                        const faculty = facultyData.find(f => f.id === facultyId);
+                        if (faculty) faculty.status = 'completed';
+                        updateDashboardStats();
+                        renderFacultyList();
+                        selectedFacultyId = null;
+                        document.getElementById('start-weekly-assessment-btn').disabled = true;
+                        document.getElementById('start-monthly-assessment-btn').disabled = true;
+                    } else {
+                        alert('Submission failed: ' + (data.error || 'Unknown error.'));
+                    }
+                })
+                .catch(() => {
+                    alert('Server error. Please try again later.');
+                });
+        };
+
+        // Cancel monthly and weekly assessment button
+        document.getElementById('cancel-monthly-assessment-btn').onclick = function () {
+            showSection('assessment');
+        };
+
+        document.getElementById('cancel-assessment-btn').onclick = function () {
+            showSection('assessment');
+        };
+
+
+        // Update showSection function
+        function showSection(section) {
+            document.getElementById('nav-dashboard').classList.remove('active');
+            document.getElementById('nav-assessments').classList.remove('active');
+            if (section === 'dashboard') {
+                dashboardSection.style.display = 'block';
+                assessmentSection.style.display = 'none';
+                assessmentFormSection.style.display = 'none';
+                monthlyAssessmentFormSection.style.display = 'none';
+                document.getElementById('nav-dashboard').classList.add('active');
+            } else if (section === 'assessment') {
+                dashboardSection.style.display = 'none';
+                assessmentSection.style.display = 'block';
+                assessmentFormSection.style.display = 'none';
+                monthlyAssessmentFormSection.style.display = 'none';
+                document.getElementById('nav-assessments').classList.add('active');
+            }
+        }
+        document.getElementById('assessment-form').onsubmit = function (e) {
+            e.preventDefault();
+
+            // Validate and collect ratings
+            const requiredRatings = ['policy', 'engagement', 'teaching', 'industry'];
+            const ratingValues = {};
+            for (let r of requiredRatings) {
+                if (!ratings[r]) {
+                    alert('Please provide all performance ratings.');
+                    return;
+                }
+                ratingValues[r] = ratings[r];
+            }
+
+            const week = document.getElementById('assessment-week').value;
+            const strengths = document.getElementById('strengths').value.trim();
+            const improvement = document.getElementById('improvement').value.trim();
+            const recommendations = document.getElementById('recommendations').value.trim();
+            const score = parseInt(document.getElementById('overall-score').value);
+
+            if (!week || !strengths || !improvement || !recommendations || isNaN(score)) {
+                alert('Please fill all fields.');
+                return;
+            }
+
+            const facultyId = parseInt(assessmentFormSection.dataset.facultyId);
+            const facultyname = assessmentFormSection.dataset.facultyname;
+            const facultydept = assessmentFormSection.dataset.facultydept;
+            const assessmentType = assessmentFormSection.dataset.assessmentType || 'weekly';
+
+            // Send assessment data including type
+            fetch('/submit_assessment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    faculty_id: facultyId,
+                    faculty_name: facultyname,
+                    faculty_dept: facultydept,
+                    assessment_type: assessmentType,
+                    week,
+                    policy_rating: ratingValues.policy,
+                    engagement_rating: ratingValues.engagement,
+                    teaching_rating: ratingValues.teaching,
+                    industry_rating: ratingValues.industry,
+                    strengths,
+                    improvement,
+                    recommendations,
+                    score
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`${assessmentType.charAt(0).toUpperCase() + assessmentType.slice(1)} assessment submitted successfully!`);
+                        showSection('dashboard');
+
+                        // Update UI
+                        const faculty = facultyData.find(f => f.id === facultyId);
+                        if (faculty) faculty.status = 'completed';
+                        updateDashboardStats();
+                        renderFacultyList();
+                        selectedFacultyId = null;
+                        document.getElementById('start-weekly-assessment-btn').disabled = true;
+                        document.getElementById('start-monthly-assessment-btn').disabled = true;
+                    } else {
+                        alert('Submission failed: ' + (data.error || 'Unknown error.'));
+                    }
+                })
+                .catch(() => {
+                    alert('Server error. Please try again later.');
+                });
+        };
+
+        document.getElementById('nav-dashboard').addEventListener('click', function (e) {
+            e.preventDefault();
+            showSection('dashboard');
+        });
+
+        document.getElementById('nav-assessments').addEventListener('click', function (e) {
+            e.preventDefault();
+            showSection('assessment');
+        });
+
+        // On load, show dashboard
+        showSection('dashboard');
+    </script>
+
+    <script>
+        // Modal open/close logic
+        const modal = document.getElementById('create-assessment-modal');
+
+        document.getElementById('create-assessment-btn').onclick = function () {
+            modal.style.display = 'flex';
+            loadSchools();
+        };
+
+        document.getElementById('modal-cancel-btn').onclick = function () {
+            modal.style.display = 'none';
+            resetForm();
+        };
+
+        // Load schools into dropdown
+        async function loadSchools() {
+            try {
+                const response = await fetch('/api/schools');
+                const schools = await response.json();
+
+                const schoolSelect = document.getElementById('modal-school-select');
+                schoolSelect.innerHTML = '<option value="">-- Select School --</option>';
+
+                schools.forEach(school => {
+                    const option = document.createElement('option');
+                    option.value = school;
+                    option.textContent = school;
+                    schoolSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading schools:', error);
+                alert('Error loading schools. Please try again.');
+            }
+        }
+
+        // Handle school selection
+        document.getElementById('modal-school-select').addEventListener('change', async function () {
+            const selectedSchool = this.value;
+            const facultySelect = document.getElementById('modal-faculty-select');
+            const subjectSelect = document.getElementById('modal-subject-select');
+            const facultyDetails = document.getElementById('faculty-details');
+
+            // Reset dependent dropdowns
+            facultySelect.innerHTML = '<option value="">-- Select Faculty --</option>';
+            subjectSelect.innerHTML = '<option value="">-- Select Subject --</option>';
+            facultySelect.disabled = !selectedSchool;
+            subjectSelect.disabled = true;
+            facultyDetails.style.display = 'none';
+
+            if (selectedSchool) {
+                try {
+                    const response = await fetch(`/api/faculty_by_school/${selectedSchool}`);
+                    const facultyList = await response.json();
+
+                    facultyList.forEach(faculty => {
+                        const option = document.createElement('option');
+                        option.value = JSON.stringify(faculty);
+                        option.textContent = `${faculty.name} (${faculty.position})`;
+                        facultySelect.appendChild(option);
+                    });
+                } catch (error) {
+                    console.error('Error loading faculty:', error);
+                    alert('Error loading faculty. Please try again.');
+                }
+            }
+        });
+
+        // Handle faculty selection
+        document.getElementById('modal-faculty-select').addEventListener('change', async function () {
+            const selectedValue = this.value;
+            const subjectSelect = document.getElementById('modal-subject-select');
+            const facultyDetails = document.getElementById('faculty-details');
+            const dateInput = document.getElementById('modal-date');
+            const submitButton = document.querySelector('#create-assessment-form button[type="submit"]');
+
+            // Reset subject dropdown and date field
+            subjectSelect.innerHTML = '<option value="">-- Select Subject --</option>';
+            subjectSelect.disabled = true;
+            dateInput.value = '';
+            dateInput.readOnly = false;
+            dateInput.style.backgroundColor = '';
+            dateInput.style.cursor = '';
+
+            if (selectedValue) {
+                try {
+                    const faculty = JSON.parse(selectedValue);
+
+                    // Display faculty details
+                    document.getElementById('display-name').textContent = faculty.name;
+                    document.getElementById('display-employee-id').textContent = faculty.employee_id;
+                    document.getElementById('display-school').textContent = faculty.school;
+
+                    // Load subjects for this faculty
+                    const response = await fetch(`/api/faculty_subjects/${faculty.email}/${faculty.school}`);
+                    const data = await response.json();
+
+                    if (data.success && data.subjects && data.subjects.length > 0) {
+                        // Update position with teaching position if available
+                        const displayPosition = data.teaching_position || faculty.position;
+                        document.getElementById('display-position').textContent = displayPosition;
+
+                        data.subjects.forEach(subject => {
+                            const option = document.createElement('option');
+                            option.value = `${subject.subject_name} (${subject.subject_code})`;
+                            option.textContent = `${subject.subject_name} (${subject.subject_code})`;
+                            subjectSelect.appendChild(option);
+                        });
+                        subjectSelect.disabled = false;
+
+                        // Enable submit button
+                        submitButton.disabled = false;
+                        submitButton.textContent = 'Create Assessment';
+
+                        // Remove any existing warning
+                        const existingWarning = facultyDetails.querySelector('.no-subjects-warning');
+                        if (existingWarning) {
+                            existingWarning.remove();
+                        }
+                    } else {
+                        // No subjects found
+                        document.getElementById('display-position').textContent = faculty.position;
+
+                        const option = document.createElement('option');
+                        option.value = '';
+                        option.textContent = 'No subjects assigned to this faculty';
+                        option.disabled = true;
+                        subjectSelect.appendChild(option);
+                        subjectSelect.disabled = true;
+
+                        // Disable submit button
+                        submitButton.disabled = true;
+                        submitButton.textContent = 'Cannot Create Assessment (No Subjects)';
+
+                        // Show warning message
+                        const warningDiv = document.createElement('div');
+                        warningDiv.style.color = '#e74c3c';
+                        warningDiv.style.fontSize = '0.9rem';
+                        warningDiv.style.marginTop = '8px';
+                        warningDiv.style.fontWeight = '500';
+                        warningDiv.textContent = '⚠️ This faculty member has no subjects assigned. Please assign subjects first before creating an assessment.';
+                        warningDiv.classList.add('no-subjects-warning');
+                        facultyDetails.appendChild(warningDiv);
+                    }
+
+                    // Show faculty details
+                    facultyDetails.style.display = 'block';
+
+                } catch (error) {
+                    console.error('Error loading faculty details:', error);
+                    alert('Error loading faculty details. Please try again.');
+
+                    // Disable submit button on error
+                    submitButton.disabled = true;
+                    submitButton.textContent = 'Create Assessment';
+                }
+            } else {
+                facultyDetails.style.display = 'none';
+
+                // Reset submit button
+                submitButton.disabled = false;
+                submitButton.textContent = 'Create Assessment';
+
+                // Reset date label
+                const label = document.querySelector('label[for="modal-date"]');
+                if (label) {
+                    label.textContent = 'Subject End Date';
+                    label.style.color = '';
+                }
+            }
+        });
+
+        // Subject selection: fetch end date for the selected subject
+        document.getElementById('modal-subject-select').addEventListener('change', async function () {
+            const selectedSubject = this.value;
+            const facultySelect = document.getElementById('modal-faculty-select');
+            const dateInput = document.getElementById('modal-date');
+
+            if (selectedSubject && facultySelect.value) {
+                try {
+                    const faculty = JSON.parse(facultySelect.value);
+                    const response = await fetch(`/api/subject_end_date/${faculty.email}/${faculty.school}/${encodeURIComponent(selectedSubject)}`);
+                    const data = await response.json();
+
+                    if (data.success && data.end_date) {
+                        dateInput.value = data.end_date;
+                        dateInput.readOnly = true;
+                        dateInput.style.backgroundColor = '#f8f9fa';
+                        dateInput.style.cursor = 'not-allowed';
+
+                        const label = document.querySelector('label[for="modal-date"]');
+                        if (label) {
+                            label.textContent = 'Subject End Date (Auto-filled)';
+                            label.style.color = '#6c757d';
+                        }
+                    } else {
+                        dateInput.readOnly = false;
+                        dateInput.style.backgroundColor = '';
+                        dateInput.style.cursor = '';
+                        dateInput.value = '';
+
+                        const label = document.querySelector('label[for="modal-date"]');
+                        if (label) {
+                            label.textContent = 'Subject End Date';
+                            label.style.color = '';
+                        }
+                    }
+                } catch (error) {
+                    dateInput.readOnly = false;
+                    dateInput.style.backgroundColor = '';
+                    dateInput.style.cursor = '';
+                    dateInput.value = '';
+                }
+            } else {
+                dateInput.value = '';
+                dateInput.readOnly = false;
+                dateInput.style.backgroundColor = '';
+                dateInput.style.cursor = '';
+
+                const label = document.querySelector('label[for="modal-date"]');
+                if (label) {
+                    label.textContent = 'Subject End Date';
+                    label.style.color = '';
+                }
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('create-assessment-form').onsubmit = function (e) {
+            e.preventDefault();
+
+            const facultyData = JSON.parse(document.getElementById('modal-faculty-select').value);
+            const subject = document.getElementById('modal-subject-select').value;
+            const date = document.getElementById('modal-date').value;
+
+            if (!facultyData || !subject || !date) {
+                alert('Please fill all fields.');
+                return;
+            }
+
+            // Additional check for empty subject or "No subjects assigned"
+            if (!subject.trim() || subject === 'No subjects assigned') {
+                alert('Cannot create assessment for faculty with no assigned subjects.');
+                return;
+            }
+
+            // Get current user email from the page context
+            const currentUserEmail = '{{email}}';
+
+            // Prevent self-assessment
+            if (facultyData.email === currentUserEmail) {
+                alert('You cannot create an assessment for yourself.');
+                return;
+            }
+
+            // Send to backend
+            fetch('/create_faculty_assessment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    faculty_email: facultyData.email,
+                    faculty_name: facultyData.name,
+                    employee_id: facultyData.employee_id,
+                    position: facultyData.position,
+                    school: facultyData.school,
+                    subject: subject,
+                    assessment_date: date
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Faculty assessment created successfully!');
+                        modal.style.display = 'none';
+                        resetForm();
+                        // Refresh the faculty list
+                        fetchFacultyData();
+                    } else {
+                        alert('Error: ' + (data.error || 'Could not create faculty assessment.'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Server error. Please try again.');
+                });
+        };
+
+        // Reset form function
+        function resetForm() {
+            document.getElementById('create-assessment-form').reset();
+            document.getElementById('modal-faculty-select').disabled = true;
+            document.getElementById('modal-subject-select').disabled = true;
+            document.getElementById('faculty-details').style.display = 'none';
+
+            // Reset date field
+            const dateInput = document.getElementById('modal-date');
+            dateInput.value = '';
+            dateInput.readOnly = false;
+            dateInput.style.backgroundColor = '';
+            dateInput.style.cursor = '';
+
+            // Reset date label
+            const label = document.querySelector('label[for="modal-date"]');
+            if (label) {
+                label.textContent = 'Subject End Date';
+                label.style.color = '';
+            }
+
+            // Reset submit button
+            const submitButton = document.querySelector('#create-assessment-form button[type="submit"]');
+            submitButton.disabled = false;
+            submitButton.textContent = 'Create Assessment';
+
+            // Remove any warning messages
+            const existingWarning = document.querySelector('.no-subjects-warning');
+            if (existingWarning) {
+                existingWarning.remove();
+            }
+        }
+        // Close modal when clicking outside
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+                resetForm();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Check URL hash
+            if (window.location.hash === '#assessments') {
+                showSection('assessment');
+                // Clear the hash from URL
+                history.replaceState(null, null, window.location.pathname);
+            }
+
+            // Check session storage flag
+            if (sessionStorage.getItem('showAssessmentsSection') === 'true') {
+                showSection('assessment');
+                sessionStorage.removeItem('showAssessmentsSection');
+            }
+        });
+
+
+
+
+
+
+
+        function confirmDeleteFaculty(facultyId, facultyName, subjectName) {
+            // Create custom confirmation modal
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+    `;
+
+            const modalContent = document.createElement('div');
+            modalContent.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        max-width: 500px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    `;
+
+            modalContent.innerHTML = `
+        <div style="color: #e74c3c; font-size: 3em; margin-bottom: 15px;">⚠️</div>
+        <h3 style="color: #2c3e50; margin-bottom: 15px;">Confirm Faculty Deletion</h3>
+        <p style="color: #666; margin-bottom: 20px; line-height: 1.5;">
+            You are about to delete <strong>"${facultyName}"</strong> for subject <strong>"${subjectName}"</strong>.
+        </p>
+        <div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <p style="color: #856404; margin: 0; font-weight: 600;">
+                ⚠️ Warning: This action will permanently delete:
+            </p>
+            <ul style="color: #856404; text-align: left; margin: 10px 0 0 0; padding-left: 20px;">
+                <li>Faculty member record</li>
+                <li>All weekly assessment data</li>
+                <li>All polaris assessment data</li>
+                <li>All performance history</li>
+            </ul>
+            <p style="color: #721c24; margin: 10px 0 0 0; font-weight: 600;">
+                This action cannot be undone!
+            </p>
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button id="confirmDelete" style="
+                background: #e74c3c;
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 1em;
+            ">Delete Everything</button>
+            <button id="cancelDelete" style="
+                background: #95a5a6;
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 1em;
+            ">Cancel</button>
+        </div>
+    `;
+
+            modal.appendChild(modalContent);
+            document.body.appendChild(modal);
+
+            // Add event listeners
+            document.getElementById('confirmDelete').onclick = function () {
+                deleteFaculty(facultyId);
+                document.body.removeChild(modal);
+            };
+
+            document.getElementById('cancelDelete').onclick = function () {
+                document.body.removeChild(modal);
+            };
+
+            // Close on backdrop click
+            modal.onclick = function (e) {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            };
+        }
+
+        function deleteFaculty(facultyId) {
+            // Show loading state
+            const loadingModal = showLoadingModal('Deleting faculty and all assessment data...');
+
+            fetch(`/delete_faculty/${facultyId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    // Remove loading modal
+                    document.body.removeChild(loadingModal);
+
+                    if (data.success) {
+                        // Show success message
+                        showSuccessMessage(data.message);
+
+                        // Refresh the faculty list
+                        fetchFacultyData();
+                    } else {
+                        showErrorMessage(data.error || 'Failed to delete faculty');
+                    }
+                })
+                .catch(error => {
+                    // Remove loading modal
+                    document.body.removeChild(loadingModal);
+                    console.error('Error:', error);
+                    showErrorMessage('Server error occurred while deleting faculty');
+                });
+        }
+
+        function showLoadingModal(message) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10001;
+    `;
+
+            const content = document.createElement('div');
+            content.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 300px;
+    `;
+
+            content.innerHTML = `
+        <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px;"></div>
+        <p style="margin: 0; color: #2c3e50; font-weight: 600;">${message}</p>
+    `;
+
+            // Add CSS animation
+            const style = document.createElement('style');
+            style.textContent = `
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    `;
+            document.head.appendChild(style);
+
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+
+            return modal;
+        }
+
+        function showSuccessMessage(message) {
+            const alert = document.createElement('div');
+            alert.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #27ae60;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        z-index: 10002;
+        max-width: 400px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        animation: slideIn 0.3s ease-out;
+    `;
+
+            alert.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 1.2em;">✅</span>
+            <span>${message}</span>
+        </div>
+    `;
+
+            document.body.appendChild(alert);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.style.animation = 'slideOut 0.3s ease-in';
+                    setTimeout(() => {
+                        if (alert.parentNode) {
+                            document.body.removeChild(alert);
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+
+        function showErrorMessage(message) {
+            const alert = document.createElement('div');
+            alert.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #e74c3c;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        z-index: 10002;
+        max-width: 400px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        animation: slideIn 0.3s ease-out;
+    `;
+
+            alert.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 1.2em;">❌</span>
+            <span>${message}</span>
+        </div>
+    `;
+
+            document.body.appendChild(alert);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.style.animation = 'slideOut 0.3s ease-in';
+                    setTimeout(() => {
+                        if (alert.parentNode) {
+                            document.body.removeChild(alert);
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+
+    </script>
+    <script>
+        // Add this to your existing JavaScript section
+        document.addEventListener('DOMContentLoaded', function () {
+            // Back to main dashboard functionality
+            const backButton = document.getElementById('back-to-main-dashboard');
+            if (backButton) {
+                backButton.addEventListener('click', function () {
+                    // Get user type and role from template variables
+                    const userType = '{{ user_type }}';
+                    const userRole = '{{ user_role }}';
+
+                    let redirectUrl = '/';
+
+                    if (userType === 'dean') {
+                        if (userRole === 'Dean') {
+                            redirectUrl = '/dashboard/dean';
+                        } else if (userRole === 'Vice Dean') {
+                            redirectUrl = '/dashboard/associate_dean';
+                        }
+                    } else if (userType === 'employee') {
+                        if (userRole === 'teaching') {
+                            redirectUrl = '/dashboard/employee';
+                        } else if (userRole === 'non-teaching') {
+                            redirectUrl = '/non_teaching_dashboard';
+                        } else {
+                            redirectUrl = '/dashboard/employee';
+                        }
+                    }
+
+                    // Navigate to the appropriate dashboard
+                    window.location.href = redirectUrl;
+                });
+            }
+
+            // Your existing DOMContentLoaded code...
+            // Check URL hash
+            if (window.location.hash === '#assessments') {
+                showSection('assessment');
+                history.replaceState(null, null, window.location.pathname);
+            }
+
+            if (sessionStorage.getItem('showAssessmentsSection') === 'true') {
+                showSection('assessment');
+                sessionStorage.removeItem('showAssessmentsSection');
+            }
+        });
+
+        function changeAcademicYear() {
+            const selectedYear = document.getElementById('academic-year-select').value;
+            const currentUrl = new URL(window.location);
+            currentUrl.searchParams.set('academic_year', selectedYear);
+            window.location.href = currentUrl.toString();
+        }
+        // Add keyboard shortcut for quick year navigation
+        document.addEventListener('keydown', function (e) {
+            if (e.ctrlKey && e.key === 'y') {
+                e.preventDefault();
+                document.getElementById('academic-year-select').focus();
+            }
+        });
+    </script>
+</body>
+
+</html>

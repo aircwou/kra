@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Engagement Assessment - Woxsen University</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 1.1rem;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-large {
+            padding: 18px 40px;
+            font-size: 18px;
+            width: 100%;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .quick-actions .btn {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .assessment-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .student-selector {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            height: fit-content;
+            border: 2px solid #e9ecef;
+        }
+
+        .student-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .student-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .student-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .student-item.selected {
+            background: #667eea;
+            color: white;
+            border-color: #5a6fd8;
+        }
+
+        .student-item .name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .student-item .details {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .assessment-form {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .section-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .option-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+        }
+
+        .option-group h4 {
+            margin-bottom: 15px;
+            color: #555;
+            font-size: 1.1rem;
+        }
+
+        .radio-option,
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .radio-option:hover,
+        .checkbox-option:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .radio-option input,
+        .checkbox-option input {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            accent-color: #667eea;
+        }
+
+        .radio-option.selected,
+        .checkbox-option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #5a6fd8;
+        }
+
+        .qualitative-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .rating-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .rating-scale {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .rating-scale input {
+            width: 30px;
+            height: 30px;
+            accent-color: #667eea;
+        }
+
+        .rating-scale label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .rating-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .final-score-section {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.3);
+        }
+
+        .final-score-section.conditional {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            box-shadow: 0 10px 30px rgba(255, 193, 7, 0.3);
+        }
+
+        .final-score-section.insufficient {
+            background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+            box-shadow: 0 10px 30px rgba(220, 53, 69, 0.3);
+        }
+
+        .final-score-display {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .status-message {
+            font-size: 1.3rem;
+            margin-top: 15px;
+        }
+
+        .templates-section {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .template-btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .template-excellent {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .template-good {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+        }
+
+        .template-average {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+            color: #333;
+        }
+
+        .template-clear {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+        }
+
+        .template-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-indicator {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+            padding: 18px;
+            font-size: 1.1rem;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+        }
+
+        .time-estimate {
+            text-align: center;
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 20px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #dc3545, #e83e8c);
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .assessment-container {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .section-content {
+                grid-template-columns: 1fr;
+            }
+
+            .rating-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .templates-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        .section-disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .section-disabled .toggle-button {
+            pointer-events: auto !important;
+            opacity: 1 !important;
+        }
+
+        .toggle-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 15px;
+        }
+
+        .toggle-switch input[type="checkbox"] {
+            width: 36px;
+            height: 20px;
+            accent-color: #667eea;
+            cursor: pointer;
+        }
+
+        .toggle-switch label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .toggle-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            min-width: 80px;
+        }
+
+        .toggle-button.disabled {
+            background: #dc3545;
+        }
+
+        .toggle-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-actions {
+            border-top: 1px solid #e1e5e9;
+            padding-top: 20px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive modal */
+        @media (max-width: 768px) {
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Student Engagement Assessment</h1>
+            <p>Woxsen University - Efficient Faculty Tracking System</p>
+        </div>
+        <!-- Main Assessment Dashboard -->
+        <div id="assessmentDashboard" class="hidden">
+            <div class="card fade-in">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <div>
+                        <h2 style="margin-bottom: 10px;">Faculty Assessment Dashboard</h2>
+                        <div style="color: #666; font-size: 1.1rem;">
+                            <strong>Course:</strong> <span id="displayCourse"></span> |
+                            <strong>Week:</strong> <span id="displayWeek"></span>
+                        </div>
+                    </div>
+                    <div>
+                        <p style="margin-top: 10px; margin-bottom: 0;">Please refer the reference excel format image
+                            before uploading the excel
+                        </p>
+                        <button class="btn btn-secondary"
+                            onclick="document.getElementById('studentsExcelInput').click()">🚪 Import Students</button>
+                        <input type="file" id="studentsExcelInput" accept=".xlsx,.xls" style="display:none" />
+                        <button class="btn btn-secondary" onclick="openAddStudentModal()" style="margin-left: 10px;">
+                            👤 Add Single Student
+                        </button>
+                    </div>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <div
+                        style="background: #f8f9fa; border: 1px solid #e1e5e9; border-radius: 10px; padding: 15px; margin-bottom: 10px;">
+                        <strong>Reference Excel Format:</strong>
+                        <button class="btn btn-secondary" onclick="showReferenceImage()" style="margin-top: 8px;">Show
+                            Reference Image</button>
+                        <a href="/download_demo_excel" download class="btn btn-secondary"
+                            style="margin-top: 8px; margin-left: 10px;">Download Demo Excel</a>
+                    </div>
+                    <div id="referenceImageContainer" style="display:none; text-align:center;">
+                        <img src="static/images/Student Details Demo.png" id="referenceImage" alt="Excel Reference"
+                            style="max-width:100%;border:1px solid #ccc;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1);margin-top:10px;">
+                        <br>
+                        <button class="btn btn-secondary" onclick="closeReferenceImage()"
+                            style="margin-top: 10px;">Close</button>
+                    </div>
+                </div>
+                <div class="progress-indicator">
+                    <div class="progress-bar" id="overallProgress" style="width: 0%"></div>
+                </div>
+                <div style="text-align: center; margin-bottom: 30px; color: #666;">
+                    <span id="progressText">Select a student to begin assessment</span>
+                </div>
+                <div class="assessment-container">
+                    <!-- Student Selection Panel -->
+                    <div class="student-selector">
+                        <h3 style="margin-bottom: 20px; color: #333;">📋 Select Student</h3>
+                        <button class="btn btn-danger" onclick="deleteAllStudents()">Delete All Students</button>
+                        <div class="student-list" id="studentList">
+                            <!-- Students will be populated here -->
+                        </div>
+                    </div>
+                    <!-- Assessment Form -->
+                    <div class="assessment-form" id="assessmentForm">
+                        <div style="text-align: center; padding: 50px; color: #666;">
+                            <h3>👈 Select a student from the list to begin assessment</h3>
+                            <p>The form will load automatically and can be completed in 1-2 minutes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="addStudentModal" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Add Single Student</h3>
+                        <span class="close" onclick="closeAddStudentModal()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <form id="addStudentForm">
+                            <div class="form-group">
+                                <label for="studentId">Student ID:</label>
+                                <input type="text" id="studentId" name="studentId" required
+                                    placeholder="Enter student ID"
+                                    style="width: 100%; padding: 10px; margin-bottom: 15px;">
+                            </div>
+                            <div class="form-group">
+                                <label for="studentName">Student Name:</label>
+                                <input type="text" id="studentName" name="studentName" required
+                                    placeholder="Enter student name"
+                                    style="width: 100%; padding: 10px; margin-bottom: 15px;">
+                            </div>
+                            <div class="form-actions" style="text-align: right; margin-top: 20px;">
+                                <button type="button" class="btn btn-secondary"
+                                    onclick="closeAddStudentModal()">Cancel</button>
+                                <button type="submit" class="btn btn-success" style="margin-left: 10px;">Add
+                                    Student</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script>
+        // Global variables
+        let currentCourse = {};
+        let selectedStudent = null;
+        let assessmentData = {};
+        let completedAssessments = 0;
+        let totalStudents = 0;
+        const students = [];
+        const courseName = "{{ subject_name|default('') }}";
+        const courseCode = "{{ subject_code|default('') }}";
+
+        // Section states - true means enabled, false means disabled
+        let sectionStates = {
+            projectProgressSection: true,
+            industryEngagementSection: true,
+            collaborationSection: true
+        };
+
+        document.getElementById('studentsExcelInput').addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('subject_name', courseName);
+            formData.append('subject_code', courseCode);
+            fetch('/upload_students_excel', {
+                method: 'POST',
+                body: formData
+            })
+                .then(resp => resp.json())
+                .then(data => {
+                    if (data.error) {
+                        showNotification(data.error, 'error');
+                        return;
+                    }
+                    // Replace global students array and reload list
+                    if (Array.isArray(data.students)) {
+                        let addedCount = 0;
+                        let duplicateCount = 0;
+
+                        data.students.forEach(newStudent => {
+                            const studentId = newStudent.id || newStudent.student_id || '';
+                            const studentName = newStudent.name || newStudent.student_name || '';
+
+                            // Check if student with this ID already exists
+                            const existingStudent = students.find(s => s.id === studentId);
+
+                            if (!existingStudent && studentId) {
+                                // Add new student only if ID doesn't exist
+                                students.push({
+                                    id: studentId,
+                                    name: studentName,
+                                    email: ''
+                                });
+                                addedCount++;
+                            } else if (existingStudent) {
+                                duplicateCount++;
+                            }
+                        });
+
+                        totalStudents = students.length;
+                        completedAssessments = 0;
+                        fetchAndDisplayStudents(); // Refresh the display
+                        updateProgress();
+
+                        if (addedCount > 0) {
+                            showNotification(`${addedCount} new students added from Excel!`, 'success');
+                        }
+                        if (duplicateCount > 0) {
+                            showNotification(`${duplicateCount} students skipped (IDs already exist)`, 'warning');
+                        }
+                        if (addedCount === 0 && duplicateCount === 0) {
+                            showNotification('No valid students found in Excel file', 'warning');
+                        }
+                    }
+                })
+                .catch(() => showNotification('Failed to upload or parse Excel file.', 'error'));
+        });
+
+        // Show assessment dashboard
+        function showAssessmentDashboard() {
+            document.getElementById('assessmentDashboard').classList.remove('hidden');
+            // Set course name and code from Flask variables
+            currentCourse = {
+                name: courseName,
+                code: courseCode,
+                week: getMondayOfCurrentWeek()
+            };
+            document.getElementById('displayCourse').textContent = `${currentCourse.code} - ${currentCourse.name}`;
+            document.getElementById('displayWeek').textContent = formatDate(currentCourse.week);
+        }
+
+        function getMondayOfCurrentWeek() {
+            const today = new Date();
+            const day = today.getDay();
+            const diff = today.getDate() - day + (day === 0 ? -6 : 1); // adjust when day is sunday
+            const monday = new Date(today.setDate(diff));
+            return monday.toISOString().split('T')[0];
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Set default date to current week (Monday)
+            const monday = getMondayOfCurrentWeek();
+            if (document.getElementById('weekOf')) {
+                document.getElementById('weekOf').value = monday;
+            }
+        });
+
+        // Load student list
+        function loadStudentList(assessedIds = []) {
+            const studentList = document.getElementById('studentList');
+            studentList.innerHTML = '';
+            let firstAvailableStudent = null;
+
+            students.forEach(student => {
+                const isAssessed = assessedIds.includes(student.id);
+                const studentItem = document.createElement('div');
+                studentItem.className = 'student-item' + (isAssessed ? ' section-disabled' : '');
+                studentItem.onclick = () => {
+                    if (!isAssessed) selectStudent(student);
+                };
+                studentItem.innerHTML = `
+            <div class="name">${student.name}</div>
+            <div class="details">
+                ID: ${student.id}
+                ${isAssessed ? '<span style="color:red;float:right;">Assessed</span>' : `
+                <button style="float:right; background:#dc3545; color:white; border:none; border-radius:5px; padding:2px 8px; cursor:pointer;"
+                    onclick="event.stopPropagation(); deleteStudent('${student.id}')">Delete</button>
+                `}
+            </div>
+        `;
+                studentList.appendChild(studentItem);
+
+                // Store the first available student for auto-selection
+                if (!isAssessed && !firstAvailableStudent) {
+                    firstAvailableStudent = { student, element: studentItem };
+                }
+            });
+
+            // Auto-select the first available student
+            if (firstAvailableStudent) {
+                setTimeout(() => {
+                    // First scroll the element into view
+                    firstAvailableStudent.element.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+
+                    // Then click after a small delay to ensure visibility
+                    setTimeout(() => {
+                        firstAvailableStudent.element.click();
+                    }, 200);
+                }, 100);
+            }
+        }
+
+        function fetchAndDisplayStudents() {
+            fetch(`/get_students_list?subject_name=${encodeURIComponent(courseName)}&subject_code=${encodeURIComponent(courseCode)}`)
+                .then(resp => resp.json())
+                .then(data => {
+                    students.length = 0;
+                    if (Array.isArray(data.students)) {
+                        data.students.forEach(s => students.push({
+                            id: s.id,
+                            name: s.name,
+                            email: ''
+                        }));
+                        totalStudents = students.length;
+                        completedAssessments = 0;
+                        // Fetch assessed students for this week
+                        fetch(`/get_assessed_students?subject_name=${encodeURIComponent(courseName)}&subject_code=${encodeURIComponent(courseCode)}`)
+                            .then(resp => resp.json())
+                            .then(assessData => {
+                                const assessedIds = assessData.assessed_ids || [];
+                                loadStudentList(assessedIds);
+                                updateProgress();
+                            });
+                    }
+                });
+        }
+
+        function deleteStudent(studentId) {
+            if (!confirm('Are you sure you want to delete this student?')) return;
+            fetch('/delete_student', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id: studentId,
+                    subject_name: courseName,
+                    subject_code: courseCode
+                })
+            })
+                .then(resp => resp.json())
+                .then(data => {
+                    if (data.success) {
+                        fetchAndDisplayStudents();
+                        showNotification('Student deleted!', 'success');
+                    }
+                });
+        }
+
+        // Update deleteAllStudents to refresh from backend after deletion
+        function deleteAllStudents() {
+            if (!confirm('Delete ALL students for this subject?')) return;
+            fetch('/delete_all_students', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    subject_name: courseName,
+                    subject_code: courseCode
+                })
+            })
+                .then(resp => resp.json())
+                .then(data => {
+                    if (data.success) {
+                        fetchAndDisplayStudents();
+                        showNotification('All students deleted!', 'success');
+                        window.location.reload();
+                    }
+                });
+        }
+
+        // Select student
+        function selectStudent(student) {
+            selectedStudent = student;
+
+            // Update UI - remove previous selection
+            document.querySelectorAll('.student-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+
+            // Add selection to current item and ensure it's visible
+            const currentElement = event.currentTarget;
+            currentElement.classList.add('selected');
+
+            // Scroll to selected student if not fully visible
+            currentElement.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest'
+            });
+
+            loadAssessmentForm();
+        }
+
+        // Toggle section function - completely rewritten
+        function toggleSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            const button = document.getElementById(`toggle${sectionId}Button`);
+
+            // Toggle the state
+            sectionStates[sectionId] = !sectionStates[sectionId];
+
+            if (sectionStates[sectionId]) {
+                // Section is enabled
+                section.classList.remove('section-disabled');
+                button.textContent = 'Disable';
+                button.classList.remove('disabled');
+                showNotification(`${getSectionName(sectionId)} section enabled`, 'success');
+            } else {
+                // Section is disabled
+                section.classList.add('section-disabled');
+                button.textContent = 'Enable';
+                button.classList.add('disabled');
+
+                // Clear all selections in this section
+                section.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => {
+                    input.checked = false;
+                });
+                section.querySelectorAll('.selected').forEach(el => {
+                    el.classList.remove('selected');
+                });
+
+                showNotification(`${getSectionName(sectionId)} section disabled`, 'warning');
+                calculateScores();
+            }
+        }
+
+        function getSectionName(sectionId) {
+            const names = {
+                'projectProgressSection': 'Project Progress',
+                'industryEngagementSection': 'Industry Engagement',
+                'collaborationSection': 'Collaboration & Communication'
+            };
+            return names[sectionId] || sectionId;
+        }
+
+        // Load assessment form
+        function loadAssessmentForm() {
+            const assessmentForm = document.getElementById('assessmentForm');
+            assessmentForm.innerHTML = `
+                <div class="section-header">
+                    <h3>📝 Assessment for ${selectedStudent.name}</h3>
+                    <div style="color: #666;">ID: ${selectedStudent.id}</div>
+                </div>
+                <!-- Attendance & Participation -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-title">
+                            👥 Attendance & Participation
+                        </div>
+                        <div class="score-badge" id="attendanceScore">0/25</div>
+                    </div>
+                    <div class="section-content">
+                        <div class="option-group">
+                            <h4>📅 Attendance</h4>
+                            <div class="radio-option" onclick="selectOption(this, 'attendance', 15)">
+                                <input type="radio" name="attendance" value="15">
+                                <span>Perfect attendance (all sessions) - 15 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'attendance', 12)">
+                                <input type="radio" name="attendance" value="12">
+                                <span>Good attendance (missed 1 session) - 12 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'attendance', 8)">
+                                <input type="radio" name="attendance" value="8">
+                                <span>Fair attendance (missed 2 sessions) - 8 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'attendance', 3)">
+                                <input type="radio" name="attendance" value="3">
+                                <span>Poor attendance (missed 3+ sessions) - 3 pts</span>
+                            </div>
+                        </div>
+                                                
+                        <div class="option-group">
+                            <h4>💬 Class Participation</h4>
+                            <div class="radio-option" onclick="selectOption(this, 'participation', 10)">
+                                <input type="radio" name="participation" value="10">
+                                <span>Highly active (asks questions, contributes) - 10 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'participation', 8)">
+                                <input type="radio" name="participation" value="8">
+                                <span>Active (participates when called upon) - 8 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'participation', 5)">
+                                <input type="radio" name="participation" value="5">
+                                <span>Moderate (occasional participation) - 5 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'participation', 2)">
+                                <input type="radio" name="participation" value="2">
+                                <span>Passive (minimal participation) - 2 pts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Project Progress -->
+                <div class="form-section" id="projectProgressSection">
+                    <div class="section-header">
+                        <div class="section-title">
+                            📊 Project Progress
+                        </div>
+                        <button class="toggle-button" id="toggleprojectProgressSectionButton" onclick="toggleSection('projectProgressSection')">
+                            Disable
+                        </button>
+                        <div class="score-badge" id="projectScore">0/30</div>
+                    </div>
+                    <div class="section-content">
+                        <div class="option-group">
+                            <h4>📋 Weekly Deliverables</h4>
+                            <div class="radio-option" onclick="selectOption(this, 'deliverables', 15)">
+                                <input type="radio" name="deliverables" value="15">
+                                <span>On time, excellent quality - 15 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'deliverables', 12)">
+                                <input type="radio" name="deliverables" value="12">
+                                <span>On time, good quality - 12 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'deliverables', 8)">
+                                <input type="radio" name="deliverables" value="8">
+                                <span>Late but acceptable quality - 8 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'deliverables', 0)">
+                                <input type="radio" name="deliverables" value="0">
+                                <span>Not submitted or unacceptable - 0 pts</span>
+                            </div>
+                        </div>
+                                                
+                        <div class="option-group">
+                            <h4>📝 Project Documentation</h4>
+                            <div class="radio-option" onclick="selectOption(this, 'documentation', 10)">
+                                <input type="radio" name="documentation" value="10">
+                                <span>Complete with reflection - 10 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'documentation', 7)">
+                                <input type="radio" name="documentation" value="7">
+                                <span>Good, minimal reflection - 7 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'documentation', 4)">
+                                <input type="radio" name="documentation" value="4">
+                                <span>Basic documentation only - 4 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'documentation', 0)">
+                                <input type="radio" name="documentation" value="0">
+                                <span>No documentation submitted - 0 pts</span>
+                            </div>
+                        </div>
+                                                
+                        <div class="option-group">
+                            <h4>🎯 Progress Quality</h4>
+                            <div class="radio-option" onclick="selectOption(this, 'progress', 5)">
+                                <input type="radio" name="progress" value="5">
+                                <span>Exceeds expectations - 5 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'progress', 4)">
+                                <input type="radio" name="progress" value="4">
+                                <span>Meets expectations - 4 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'progress', 2)">
+                                <input type="radio" name="progress" value="2">
+                                <span>Partially meets expectations - 2 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'progress', 0)">
+                                <input type="radio" name="progress" value="0">
+                                <span>Does not meet expectations - 0 pts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Industry Engagement -->
+                <div class="form-section" id="industryEngagementSection">
+                    <div class="section-header">
+                        <div class="section-title">
+                            🏢 Industry Engagement
+                        </div>
+                        <button class="toggle-button" id="toggleindustryEngagementSectionButton" onclick="toggleSection('industryEngagementSection')">
+                            Disable
+                        </button>
+                        <div class="score-badge" id="industryScore">0/25</div>
+                    </div>
+                    <div class="section-content">
+                        <div class="option-group">
+                            <h4>🎯 Industry Activities (Check all that apply)</h4>
+                            <div class="checkbox-option" onclick="toggleCheckbox(this, 'industry', 10)">
+                                <input type="checkbox" name="industry" value="10">
+                                <span>Attended industry visit/guest lecture with reflection - 10 pts</span>
+                            </div>
+                            <div class="checkbox-option" onclick="toggleCheckbox(this, 'industry', 5)">
+                                <input type="checkbox" name="industry" value="5">
+                                <span>Documented professional networking activity - 5 pts</span>
+                            </div>
+                            <div class="checkbox-option" onclick="toggleCheckbox(this, 'industry', 10)">
+                                <input type="checkbox" name="industry" value="10">
+                                <span>Applied course concepts in industry context - 10 pts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Collaboration & Communication -->
+                <div class="form-section" id="collaborationSection">
+                    <div class="section-header">
+                        <div class="section-title">
+                            🤝 Collaboration & Communication
+                        </div>
+                        <button class="toggle-button" id="togglecollaborationSectionButton" onclick="toggleSection('collaborationSection')">
+                            Disable
+                        </button>
+                        <div class="score-badge" id="collaborationScore">0/20</div>
+                    </div>
+                    <div class="section-content">
+                        <div class="option-group">
+                            <h4>👥 Team Participation</h4>
+                            <div class="radio-option" onclick="selectOption(this, 'teamwork', 8)">
+                                <input type="radio" name="teamwork" value="8">
+                                <span>Strong leader, supports all team members - 8 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'teamwork', 6)">
+                                <input type="radio" name="teamwork" value="6">
+                                <span>Good team player, contributes regularly - 6 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'teamwork', 4)">
+                                <input type="radio" name="teamwork" value="4">
+                                <span>Participates when required - 4 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'teamwork', 1)">
+                                <input type="radio" name="teamwork" value="1">
+                                <span>Minimal team contribution - 1 pt</span>
+                            </div>
+                        </div>
+                                                
+                        <div class="option-group">
+                            <h4>💬 Communication Quality</h4>
+                            <div class="radio-option" onclick="selectOption(this, 'communication', 6)">
+                                <input type="radio" name="communication" value="6">
+                                <span>Excellent communication artifacts - 6 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'communication', 4)">
+                                <input type="radio" name="communication" value="4">
+                                <span>Good quality communication - 4 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'communication', 2)">
+                                <input type="radio" name="communication" value="2">
+                                <span>Basic communication submitted - 2 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'communication', 0)">
+                                <input type="radio" name="communication" value="0">
+                                <span>No communication artifacts - 0 pts</span>
+                            </div>
+                        </div>
+                                                
+                        <div class="option-group">
+                            <h4>🤝 Peer Collaboration</h4>
+                            <div class="radio-option" onclick="selectOption(this, 'collaboration', 6)">
+                                <input type="radio" name="collaboration" value="6">
+                                <span>Actively helps others, shows initiative - 6 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'collaboration', 4)">
+                                <input type="radio" name="collaboration" value="4">
+                                <span>Collaborates well when asked - 4 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'collaboration', 2)">
+                                <input type="radio" name="collaboration" value="2">
+                                <span>Minimum collaboration effort - 2 pts</span>
+                            </div>
+                            <div class="radio-option" onclick="selectOption(this, 'collaboration', 0)">
+                                <input type="radio" name="collaboration" value="0">
+                                <span>Does not collaborate effectively - 0 pts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Qualitative Assessment -->
+                <div class="qualitative-section">
+                    <div class="section-header">
+                        <div class="section-title">
+                            🎯 Qualitative Assessment (30% Weight)
+                        </div>
+                        <div class="score-badge" id="qualitativeScore">0/30</div>
+                    </div>
+                                        
+                    <div class="rating-grid">
+                        <strong>🧠 Learning Depth</strong>
+                        <div class="rating-scale">
+                            <label><input type="radio" name="learning" value="1" onclick="calculateScores()">1</label>
+                            <label><input type="radio" name="learning" value="2" onclick="calculateScores()">2</label>
+                            <label><input type="radio" name="learning" value="3" onclick="calculateScores()">3</label>
+                            <label><input type="radio" name="learning" value="4" onclick="calculateScores()">4</label>
+                            <label><input type="radio" name="learning" value="5" onclick="calculateScores()">5</label>
+                        </div>
+                    </div>
+                                        
+                    <div class="rating-grid">
+                        <strong>🤔 Critical Thinking</strong>
+                        <div class="rating-scale">
+                            <label><input type="radio" name="thinking" value="1" onclick="calculateScores()">1</label>
+                            <label><input type="radio" name="thinking" value="2" onclick="calculateScores()">2</label>
+                            <label><input type="radio" name="thinking" value="3" onclick="calculateScores()">3</label>
+                            <label><input type="radio" name="thinking" value="4" onclick="calculateScores()">4</label>
+                            <label><input type="radio" name="thinking" value="5" onclick="calculateScores()">5</label>
+                        </div>
+                    </div>
+                                        
+                    <div class="rating-grid">
+                        <strong>👔 Professional Attitude</strong>
+                        <div class="rating-scale">
+                            <label><input type="radio" name="attitude" value="1" onclick="calculateScores()">1</label>
+                            <label><input type="radio" name="attitude" value="2" onclick="calculateScores()">2</label>
+                            <label><input type="radio" name="attitude" value="3" onclick="calculateScores()">3</label>
+                            <label><input type="radio" name="attitude" value="4" onclick="calculateScores()">4</label>
+                            <label><input type="radio" name="attitude" value="5" onclick="calculateScores()">5</label>
+                        </div>
+                    </div>
+                                        
+                    <div class="rating-grid">
+                        <strong>💡 Innovation & Creativity</strong>
+                        <div class="rating-scale">
+                            <label><input type="radio" name="innovation" value="1" onclick="calculateScores()">1</label>
+                            <label><input type="radio" name="innovation" value="2" onclick="calculateScores()">2</label>
+                            <label><input type="radio" name="innovation" value="3" onclick="calculateScores()">3</label>
+                            <label><input type="radio" name="innovation" value="4" onclick="calculateScores()">4</label>
+                            <label><input type="radio" name="innovation" value="5" onclick="calculateScores()">5</label>
+                        </div>
+                    </div>
+                                        
+                    <div class="rating-grid">
+                        <strong>🔄 Adaptability</strong>
+                        <div class="rating-scale">
+                            <label><input type="radio" name="adaptability" value="1" onclick="calculateScores()">1</label>
+                            <label><input type="radio" name="adaptability" value="2" onclick="calculateScores()">2</label>
+                            <label><input type="radio" name="adaptability" value="3" onclick="calculateScores()">3</label>
+                            <label><input type="radio" name="adaptability" value="4" onclick="calculateScores()">4</label>
+                            <label><input type="radio" name="adaptability" value="5" onclick="calculateScores()">5</label>
+                        </div>
+                    </div>
+                                        
+                    <div class="rating-grid">
+                        <strong>🗣️ Communication Skills</strong>
+                        <div class="rating-scale">
+                            <label><input type="radio" name="commskills" value="1" onclick="calculateScores()">1</label>
+                            <label><input type="radio" name="commskills" value="2" onclick="calculateScores()">2</label>
+                            <label><input type="radio" name="commskills" value="3" onclick="calculateScores()">3</label>
+                            <label><input type="radio" name="commskills" value="4" onclick="calculateScores()">4</label>
+                            <label><input type="radio" name="commskills" value="5" onclick="calculateScores()">5</label>
+                        </div>
+                    </div>
+                                        
+                    <div class="rating-labels">
+                        <span>Poor</span>
+                        <span>Below Average</span>
+                        <span>Average</span>
+                        <span>Good</span>
+                        <span>Excellent</span>
+                    </div>
+                </div>
+                <!-- Faculty Comments -->
+                <div class="form-group">
+                    <label for="facultyComments">💭 Faculty Comments (Optional):</label>
+                    <textarea id="facultyComments" rows="3" placeholder="Additional observations, strengths, and improvement recommendations..."></textarea>
+                </div>
+                <!-- Final Score Display -->
+                <div class="final-score-section" id="finalScoreSection">
+                    <h3>Final Weekly Score</h3>
+                    <div class="final-score-display" id="finalScore">0%</div>
+                    <div class="performance-level" id="performanceLevel" style="font-size:1.3rem; margin-top:10px;">
+                        <!-- Performance level will appear here -->
+                    </div>
+                    <div class="status-message" id="statusMessage">Complete the assessment to see final score</div>
+                </div>
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="saveAssessment()">
+                        💾 Save Assessment
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextStudent()">
+                        ➡️ Next Student
+                    </button>
+                </div>
+            `;
+
+            // Reset section states when loading new form
+            sectionStates = {
+                projectProgressSection: true,
+                industryEngagementSection: true,
+                collaborationSection: true
+            };
+        }
+
+        // Select radio option
+        function selectOption(element, name, value) {
+            // Clear previous selections for this group
+            document.querySelectorAll(`input[name="${name}"]`).forEach(input => {
+                input.closest('.radio-option').classList.remove('selected');
+            });
+            // Select current option
+            element.classList.add('selected');
+            element.querySelector('input').checked = true;
+            calculateScores();
+        }
+
+        // Toggle checkbox option
+        function toggleCheckbox(element, name, value) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            if (event.target !== checkbox) {
+                checkbox.checked = !checkbox.checked;
+            }
+            if (checkbox.checked) {
+                element.classList.add('selected');
+            } else {
+                element.classList.remove('selected');
+            }
+            calculateScores();
+        }
+
+        // Calculate scores in real-time
+        function calculateScores() {
+            // Section max scores
+            const maxScores = {
+                attendance: 25,
+                project: 30,
+                industry: 25,
+                collaboration: 20,
+                qualitative: 30 // 6 questions × 5 max each
+            };
+
+            // Attendance & Participation
+            const attendance = parseInt(document.querySelector('input[name="attendance"]:checked')?.value || 0);
+            const participation = parseInt(document.querySelector('input[name="participation"]:checked')?.value || 0);
+            const attendanceTotal = attendance + participation;
+            document.getElementById('attendanceScore').textContent = `${attendanceTotal}/${maxScores.attendance}`;
+
+            // Project Progress
+            let projectTotal = 0;
+            if (sectionStates.projectProgressSection) {
+                const deliverables = parseInt(document.querySelector('input[name="deliverables"]:checked')?.value || 0);
+                const documentation = parseInt(document.querySelector('input[name="documentation"]:checked')?.value || 0);
+                const progress = parseInt(document.querySelector('input[name="progress"]:checked')?.value || 0);
+                projectTotal = deliverables + documentation + progress;
+            }
+            document.getElementById('projectScore').textContent = sectionStates.projectProgressSection ? `${projectTotal}/${maxScores.project}` : `0/${maxScores.project}`;
+
+            // Industry Engagement
+            let industryTotal = 0;
+            if (sectionStates.industryEngagementSection) {
+                const industryCheckboxes = document.querySelectorAll('input[name="industry"]:checked');
+                industryCheckboxes.forEach(checkbox => {
+                    industryTotal += parseInt(checkbox.value);
+                });
+                industryTotal = Math.min(industryTotal, maxScores.industry);
+            }
+            document.getElementById('industryScore').textContent = sectionStates.industryEngagementSection ? `${industryTotal}/${maxScores.industry}` : `0/${maxScores.industry}`;
+
+            // Collaboration & Communication
+            let collaborationTotal = 0;
+            if (sectionStates.collaborationSection) {
+                const teamwork = parseInt(document.querySelector('input[name="teamwork"]:checked')?.value || 0);
+                const communication = parseInt(document.querySelector('input[name="communication"]:checked')?.value || 0);
+                const collaboration = parseInt(document.querySelector('input[name="collaboration"]:checked')?.value || 0);
+                collaborationTotal = teamwork + communication + collaboration;
+            }
+            document.getElementById('collaborationScore').textContent = sectionStates.collaborationSection ? `${collaborationTotal}/${maxScores.collaboration}` : `0/${maxScores.collaboration}`;
+
+            // Qualitative Assessment (always enabled)
+            const learning = parseInt(document.querySelector('input[name="learning"]:checked')?.value || 0);
+            const thinking = parseInt(document.querySelector('input[name="thinking"]:checked')?.value || 0);
+            const attitude = parseInt(document.querySelector('input[name="attitude"]:checked')?.value || 0);
+            const innovation = parseInt(document.querySelector('input[name="innovation"]:checked')?.value || 0);
+            const adaptability = parseInt(document.querySelector('input[name="adaptability"]:checked')?.value || 0);
+            const commskills = parseInt(document.querySelector('input[name="commskills"]:checked')?.value || 0);
+            const qualitativeTotal = learning + thinking + attitude + innovation + adaptability + commskills;
+            document.getElementById('qualitativeScore').textContent = `${qualitativeTotal}/${maxScores.qualitative}`;
+
+            // Calculate enabled total and student total
+            let enabledTotal = maxScores.attendance + maxScores.qualitative;
+            let studentTotal = attendanceTotal + qualitativeTotal;
+
+            if (sectionStates.projectProgressSection) {
+                enabledTotal += maxScores.project;
+                studentTotal += projectTotal;
+            }
+            if (sectionStates.industryEngagementSection) {
+                enabledTotal += maxScores.industry;
+                studentTotal += industryTotal;
+            }
+            if (sectionStates.collaborationSection) {
+                enabledTotal += maxScores.collaboration;
+                studentTotal += collaborationTotal;
+            }
+
+            // Final Score Calculation (always out of 100%)
+            let finalScore = enabledTotal > 0 ? Math.round((studentTotal / enabledTotal) * 100) : 0;
+            document.getElementById('finalScore').textContent = `${finalScore}%`;
+
+            // ...rest of your code for performance level and status...
+            const perfLevel = document.getElementById('performanceLevel');
+            if (finalScore >= 90) {
+                perfLevel.textContent = "🌟 Excellent (90-100%)";
+            } else if (finalScore >= 80) {
+                perfLevel.textContent = "👍 Good (80-89%)";
+            } else if (finalScore >= 70) {
+                perfLevel.textContent = "⭐ Average (70-79%)";
+            } else if (finalScore > 0) {
+                perfLevel.textContent = "🔴 Poor (<70%)";
+            } else {
+                perfLevel.textContent = "";
+            }
+
+            // Update status and styling
+            const finalScoreSection = document.getElementById('finalScoreSection');
+            const statusMessage = document.getElementById('statusMessage');
+            if (finalScore >= 80) {
+                finalScoreSection.className = 'final-score-section';
+                statusMessage.textContent = 'Status: ✅ Regular - Excellent Performance!';
+            } else if (finalScore >= 70) {
+                finalScoreSection.className = 'final-score-section conditional';
+                statusMessage.textContent = 'Status: ⚠️ Conditional - Faculty consultation required';
+            } else if (finalScore > 0) {
+                finalScoreSection.className = 'final-score-section insufficient';
+                statusMessage.textContent = 'Status: 🔴 Insufficient - Immediate intervention required';
+            } else {
+                finalScoreSection.className = 'final-score-section';
+                statusMessage.textContent = 'Complete the assessment to see final score';
+            }
+
+            // Store assessment data
+            assessmentData = {
+                studentId: selectedStudent.id,
+                studentName: selectedStudent.name,
+                attendance, participation,
+                deliverables: document.querySelector('input[name="deliverables"]:checked')?.value || 0,
+                documentation: document.querySelector('input[name="documentation"]:checked')?.value || 0,
+                progress: document.querySelector('input[name="progress"]:checked')?.value || 0,
+                industryEngagement: industryTotal,
+                teamwork: document.querySelector('input[name="teamwork"]:checked')?.value || 0,
+                communication: document.querySelector('input[name="communication"]:checked')?.value || 0,
+                collaboration: document.querySelector('input[name="collaboration"]:checked')?.value || 0,
+                qualitative: { learning, thinking, attitude, innovation, adaptability, commskills },
+                quantitativeScore: studentTotal, qualitativeScore: qualitativeTotal, finalScore,
+                status: finalScore >= 80 ? 'Regular' : finalScore >= 70 ? 'Conditional' : 'Insufficient',
+                comments: document.getElementById('facultyComments')?.value || ''
+            };
+        }
+
+
+        // Save assessment
+        function saveAssessment() {
+            // Validation: require all fields in enabled sections
+            let missing = [];
+
+            // Attendance & Participation (always enabled)
+            if (!document.querySelector('input[name="attendance"]:checked')) {
+                missing.push("Attendance");
+            }
+            if (!document.querySelector('input[name="participation"]:checked')) {
+                missing.push("Class Participation");
+            }
+
+            // Project Progress
+            if (sectionStates.projectProgressSection) {
+                if (!document.querySelector('input[name="deliverables"]:checked')) {
+                    missing.push("Project Deliverables");
+                }
+                if (!document.querySelector('input[name="documentation"]:checked')) {
+                    missing.push("Project Documentation");
+                }
+                if (!document.querySelector('input[name="progress"]:checked')) {
+                    missing.push("Project Progress Quality");
+                }
+            }
+
+            // Industry Engagement
+            if (sectionStates.industryEngagementSection) {
+                const checked = document.querySelectorAll('input[name="industry"]:checked');
+                if (checked.length === 0) {
+                    missing.push("At least one Industry Engagement activity");
+                }
+            }
+
+            // Collaboration & Communication
+            if (sectionStates.collaborationSection) {
+                if (!document.querySelector('input[name="teamwork"]:checked')) {
+                    missing.push("Team Participation");
+                }
+                if (!document.querySelector('input[name="communication"]:checked')) {
+                    missing.push("Communication Quality");
+                }
+                if (!document.querySelector('input[name="collaboration"]:checked')) {
+                    missing.push("Peer Collaboration");
+                }
+            }
+
+            // Qualitative Assessment (always enabled)
+            if (!document.querySelector('input[name="learning"]:checked')) {
+                missing.push("Learning Depth");
+            }
+            if (!document.querySelector('input[name="thinking"]:checked')) {
+                missing.push("Critical Thinking");
+            }
+            if (!document.querySelector('input[name="attitude"]:checked')) {
+                missing.push("Professional Attitude");
+            }
+            if (!document.querySelector('input[name="innovation"]:checked')) {
+                missing.push("Innovation & Creativity");
+            }
+            if (!document.querySelector('input[name="adaptability"]:checked')) {
+                missing.push("Adaptability");
+            }
+            if (!document.querySelector('input[name="commskills"]:checked')) {
+                missing.push("Communication Skills");
+            }
+
+            if (missing.length > 0) {
+                showNotification("Please fill: " + missing.join(", "), "error");
+                return;
+            }
+
+            if (!assessmentData.finalScore || assessmentData.finalScore === 0) {
+                showNotification('Please complete the assessment before saving!', 'error');
+                return;
+            }
+
+            const payload = {
+                subject_name: courseName,
+                subject_code: courseCode,
+                studentId: assessmentData.studentId,
+                studentName: assessmentData.studentName,
+                attendance_label: document.querySelector('input[name="attendance"]:checked')?.parentElement.innerText,
+                attendance: assessmentData.attendance,
+                participation_label: document.querySelector('input[name="participation"]:checked')?.parentElement.innerText,
+                participation: assessmentData.participation,
+                deliverables_label: sectionStates.projectProgressSection ? document.querySelector('input[name="deliverables"]:checked')?.parentElement.innerText : null,
+                deliverables: sectionStates.projectProgressSection ? assessmentData.deliverables : null,
+                documentation_label: sectionStates.projectProgressSection ? document.querySelector('input[name="documentation"]:checked')?.parentElement.innerText : null,
+                documentation: sectionStates.projectProgressSection ? assessmentData.documentation : null,
+                progress_label: sectionStates.projectProgressSection ? document.querySelector('input[name="progress"]:checked')?.parentElement.innerText : null,
+                progress: sectionStates.projectProgressSection ? assessmentData.progress : null,
+                industry_activities: sectionStates.industryEngagementSection ? Array.from(document.querySelectorAll('input[name="industry"]:checked')).map(cb => cb.parentElement.innerText) : [],
+                industryEngagement: sectionStates.industryEngagementSection ? assessmentData.industryEngagement : null,
+                teamwork_label: sectionStates.collaborationSection ? document.querySelector('input[name="teamwork"]:checked')?.parentElement.innerText : null,
+                teamwork: sectionStates.collaborationSection ? assessmentData.teamwork : null,
+                communication_label: sectionStates.collaborationSection ? document.querySelector('input[name="communication"]:checked')?.parentElement.innerText : null,
+                communication: sectionStates.collaborationSection ? assessmentData.communication : null,
+                collaboration_label: sectionStates.collaborationSection ? document.querySelector('input[name="collaboration"]:checked')?.parentElement.innerText : null,
+                collaboration: sectionStates.collaborationSection ? assessmentData.collaboration : null,
+                learning: assessmentData.qualitative.learning,
+                thinking: assessmentData.qualitative.thinking,
+                attitude: assessmentData.qualitative.attitude,
+                innovation: assessmentData.qualitative.innovation,
+                adaptability: assessmentData.qualitative.adaptability,
+                commskills: assessmentData.qualitative.commskills,
+                qualitativeScore: assessmentData.qualitativeScore,
+                quantitativeScore: assessmentData.quantitativeScore,
+                finalScore: assessmentData.finalScore,
+                status: assessmentData.status,
+                comments: document.getElementById('facultyComments')?.value || ''
+            };
+
+            fetch('/save_student_engagement', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(resp => resp.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Assessment saved to database!', 'success');
+                    } else if (data.error === 'Assessment already submitted for this student this week.') {
+                        showNotification('Assessment already submitted for this student this week.', 'error');
+                    } else {
+                        showNotification('Failed to save assessment.', 'error');
+                    }
+                });
+            // ...existing save logic...
+            assessmentData.comments = document.getElementById('facultyComments')?.value || '';
+            const assessments = JSON.parse(localStorage.getItem('assessments') || '[]');
+            assessments.push({
+                ...assessmentData,
+                course: currentCourse,
+                timestamp: new Date().toISOString(),
+                facultyId: document.getElementById('facultyId')?.value || 'faculty'
+            });
+            localStorage.setItem('assessments', JSON.stringify(assessments));
+            completedAssessments++;
+            updateProgress();
+            if (assessmentData.finalScore < 70) {
+                setTimeout(() => {
+                    showNotification(`🚨 INTERVENTION REQUIRED for ${assessmentData.studentName}! Score: ${assessmentData.finalScore}%`, 'error');
+                }, 1000);
+            } else if (assessmentData.finalScore < 80) {
+                setTimeout(() => {
+                    showNotification(`⚠️ CONDITIONAL STATUS for ${assessmentData.studentName}. Schedule consultation.`, 'warning');
+                }, 1000);
+            }
+            showNotification(`Assessment saved for ${assessmentData.studentName}!`, 'success');
+            setTimeout(() => {
+                window.location.reload();
+                nextStudent();
+            }, 2000);
+        }
+
+        // Next student
+        function nextStudent() {
+            const currentIndex = students.findIndex(s => s.id === selectedStudent.id);
+            const nextIndex = (currentIndex + 1) % students.length;
+            const nextStudent = students[nextIndex];
+
+            // Find and click the next student
+            const studentItems = document.querySelectorAll('.student-item');
+            if (studentItems[nextIndex]) {
+                // First scroll into view
+                studentItems[nextIndex].scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+
+                // Then click after ensuring visibility
+                setTimeout(() => {
+                    studentItems[nextIndex].click();
+                }, 300);
+            }
+        }
+        // Update progress
+        function updateProgress() {
+            const progress = (completedAssessments / totalStudents) * 100;
+            document.getElementById('overallProgress').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent =
+                `${completedAssessments}/${totalStudents} students assessed (${Math.round(progress)}%)`;
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+
+        showAssessmentDashboard();
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            fetchAndDisplayStudents();
+            // Set default date to current week
+            const today = new Date();
+            const monday = new Date(today.setDate(today.getDate() - today.getDay() + 1));
+            if (document.getElementById('weekOf')) {
+                document.getElementById('weekOf').value = monday.toISOString().split('T')[0];
+            }
+        });
+
+        function showReferenceImage() {
+            document.getElementById('referenceImageContainer').style.display = 'block';
+        }
+
+        function closeReferenceImage() {
+            document.getElementById('referenceImageContainer').style.display = 'none';
+        }
+
+
+        function openAddStudentModal() {
+            document.getElementById('addStudentModal').style.display = 'block';
+            // Focus on first input
+            setTimeout(() => {
+                document.getElementById('studentId').focus();
+            }, 100);
+        }
+
+        function closeAddStudentModal() {
+            document.getElementById('addStudentModal').style.display = 'none';
+            // Clear form
+            document.getElementById('addStudentForm').reset();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('addStudentModal');
+            if (event.target === modal) {
+                closeAddStudentModal();
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('addStudentForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const studentId = document.getElementById('studentId').value.trim();
+            const studentName = document.getElementById('studentName').value.trim();
+
+            if (!studentId || !studentName) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+
+            // Check if student already exists
+            const existingStudent = students.find(s => s.id === studentId);
+            if (existingStudent) {
+                showNotification('Student ID already exists', 'error');
+                return;
+            }
+
+            // Add student to database
+            addSingleStudent(studentId, studentName);
+        });
+
+        function addSingleStudent(studentId, studentName) {
+            const payload = {
+                student_id: studentId,
+                student_name: studentName,
+                subject_name: courseName,
+                subject_code: courseCode
+            };
+
+            fetch('/add_single_student', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(resp => resp.json())
+                .then(data => {
+                    if (data.success) {
+                        // Add to local students array
+                        students.push({
+                            id: studentId,
+                            name: studentName,
+                            email: ''
+                        });
+
+                        totalStudents = students.length;
+                        loadStudentList();
+                        updateProgress();
+
+                        closeAddStudentModal();
+                        showNotification('Student added successfully!', 'success');
+                    } else {
+                        showNotification(data.error || 'Failed to add student', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('Failed to add student', 'error');
+                });
+        }
+
+        // Add keyboard support for modal
+        document.addEventListener('keydown', function (e) {
+            const modal = document.getElementById('addStudentModal');
+            if (modal.style.display === 'block') {
+                if (e.key === 'Escape') {
+                    closeAddStudentModal();
+                } else if (e.key === 'Enter' && e.ctrlKey) {
+                    // Ctrl+Enter to submit
+                    document.getElementById('addStudentForm').dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

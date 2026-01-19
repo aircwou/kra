@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Self Assessment Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #6a89cc 0%, #b8a9f4 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            height: 60px;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #2d3a4b;
+        }
+
+        .navbar-left i {
+            margin-right: 10px;
+            font-size: 1.3rem;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            background: #3b82f6;
+            color: #fff;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-right: 8px;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 40px auto 0 auto;
+            padding: 0 24px;
+        }
+
+        .dashboard-header {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(60, 60, 120, 0.07);
+            padding: 32px 0 16px 0;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.3rem;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            color: #2d3a4b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .dashboard-header p {
+            color: #7b8ca7;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .dashboard-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 28px;
+            margin: 40px 0;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dashboard-card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px rgba(60, 60, 120, 0.10);
+            padding: 32px 30px;
+            text-align: center;
+            min-width: 180px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 2px solid #f0f4fa;
+            position: relative;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.18);
+            border-color: #b8a9f4;
+        }
+
+        .dashboard-card>div:first-child {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #2d3a4b;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .dashboard-card>div:last-child {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0078D4;
+            letter-spacing: 1px;
+        }
+
+        .dashboard-section-title {
+            text-align: left;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #4b5563;
+            margin: 32px 0 10px 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            margin-top: 24px;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.10);
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: translateY(-1px) scale(1.02);
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.18);
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            margin: 12px;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.10);
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-1px) scale(1.02);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.18);
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin: 40px 0;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0;
+        }
+
+        .alert.alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            border-radius: 12px;
+            padding: 20px 28px;
+            margin: 30px auto 20px auto;
+            max-width: 600px;
+            font-size: 1.15em;
+            text-align: center;
+            box-shadow: 0 4px 24px rgba(60, 60, 120, 0.07);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        select {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid #b8a9f4;
+            font-size: 1rem;
+            background: #f8fafc;
+            color: #2d3a4b;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        select:focus {
+            border: 1.5px solid #3b82f6;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-summary {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .main-container {
+                padding: 0 8px;
+            }
+
+            .dashboard-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .submit-btn,
+            .download-btn {
+                margin: 8px 0;
+            }
+        }
+
+        .dashboard-metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+            justify-content: center;
+            margin: 40px 0 0 0;
+        }
+
+        .dashboard-metrics-row-center {
+            display: flex;
+            justify-content: center;
+            margin: 28px 0 0 0;
+        }
+
+        .dashboard-card {
+            /* ...existing styles... */
+            min-width: 220px;
+        }
+
+        .bottom-space {
+            height: 60px;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-metrics-row-center {
+                margin: 18px 0 0 0;
+            }
+        }
+    </style>
+    <!-- ...existing code... -->
+
+    <div class="main-container">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-user-check"></i> Self Assessment Dashboard</h1>
+            <p>Track your self-assessment progress and performance metrics.</p>
+        </div>
+
+        <!-- Filter Section -->
+        <form method="get"
+            action="{{ url_for('self_assessment_dashboard', faculty_id=faculty.employee_id if faculty) }}">
+            <div style="display: flex; gap: 16px; justify-content: center; margin-bottom: 24px;">
+                <select name="academic_year" onchange="this.form.submit()">
+                    {% for year in available_years %}
+                    <option value="{{ year }}" {% if year==selected_year %}selected{% endif %}>{{ year }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+
+        {% if message %}
+        <div class="alert alert-warning">{{ message }}</div>
+        {% endif %}
+
+        <div class="dashboard-section-title">Performance Metrics</div>
+        <div class="dashboard-metrics-grid">
+            <div class="dashboard-card">
+                <div>Assessment</div>
+                <div>{{ assessmentScore or '--' }}</div>
+            </div>
+            <div class="dashboard-card">
+                <div>Student Engagement</div>
+                <div>{{ engagementScore or '--' }}</div>
+            </div>
+            <div class="dashboard-card">
+                <div>Teaching</div>
+                <div>{{ teachingScore or '--' }}</div>
+            </div>
+            <div class="dashboard-card">
+                <div>Industry</div>
+                <div>{{ industryScore or '--' }}</div>
+            </div>
+        </div>
+        <div class="dashboard-metrics-row-center">
+            <div class="dashboard-card">
+                <div>Overall Performance</div>
+                <div>{{ overall_score or '--' }}</div>
+            </div>
+        </div>
+
+        <div class="dashboard-section-title">Assessment Statistics</div>
+        <div class="dashboard-summary" style="margin-top: 0;">
+            <div class="dashboard-card">
+                <div>Forms Submitted</div>
+                <div>{{ forms_submitted or '--' }}</div>
+            </div>
+            <div class="dashboard-card">
+                <div>Average Score</div>
+                <div>{{ avg_score or '--' }}</div>
+            </div>
+        </div>
+        {% if faculty %}
+        <div style="text-align:center;margin-bottom: 40px;">
+            <a href="{{ url_for('self_assessment_form', faculty_id=faculty.employee_id if faculty) }}"
+                class="submit-btn">
+                <i class="fas fa-plus"></i>
+                Fill Assessment Form
+            </a>
+            {% if forms_submitted > 0 %}
+            <a href="{{ url_for('download_my_self_assessment', academic_year=selected_year or '', faculty_id=faculty.employee_id if faculty) }}"
+                class="download-btn">
+                <i class="fas fa-download"></i>
+                Download My Reports
+            </a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="alert alert-warning">Please fill the Ongoing Subjects before accessing Self Assessment.</div>
+        {% endif %}
+    </div>
+    </body>
+
+</html>

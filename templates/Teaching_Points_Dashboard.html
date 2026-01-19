@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkRA - Points Dashboard</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f9fafb;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+
+        /* Header Styles */
+        .header {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo {
+            background-color: white;
+            color: #1e3a8a;
+            height: 2rem;
+            width: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Main Content Styles */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .dashboard-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+        }
+
+        .btn-outline {
+            background-color: white;
+            border: 1px solid #d1d5db;
+            color: #4b5563;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        /* Card Styles */
+        .card {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+
+        /* Points Summary Styles */
+        .points-total {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .points-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+
+        .points-target {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+
+        .progress-container {
+            height: 0.5rem;
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            margin-bottom: 0.25rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #2563eb;
+            border-radius: 9999px;
+            width: 75.5%;
+        }
+
+        .progress-text {
+            text-align: right;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        /* Performance Rating Styles */
+        .performance-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .rating-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .rating-subtitle {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .stars {
+            display: flex;
+            margin-top: 0.5rem;
+        }
+
+        .star {
+            color: #fbbf24;
+            margin-right: 0.25rem;
+        }
+
+        .star-empty {
+            color: #d1d5db;
+            margin-right: 0.25rem;
+        }
+
+        .rating-achievement {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+
+        .trophy-icon {
+            background-color: #dbeafe;
+            padding: 0.75rem;
+            border-radius: 50%;
+            color: #2563eb;
+            font-size: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        /* Points Breakdown Styles */
+        .breakdown-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .breakdown-category {
+            display: flex;
+            align-items: center;
+        }
+
+        .category-dot {
+            height: 0.75rem;
+            width: 0.75rem;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+        }
+
+        .category-name {
+            font-size: 0.875rem;
+        }
+
+        .category-points {
+            font-weight: 500;
+        }
+
+        /* Chart Styles */
+        .chart-container {
+            height: 16rem;
+            width: 100%;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            min-width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .table-points {
+            font-weight: 500;
+        }
+
+        .view-all {
+            display: block;
+            text-align: center;
+            color: #2563eb;
+            text-decoration: none;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Rating Scale Styles */
+        .rating-scale-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .rating-scale-item {
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+        }
+
+        .rating-level {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .rating-number {
+            height: 1.5rem;
+            width: 1.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .rating-name {
+            font-weight: 500;
+        }
+
+        .rating-details {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .dashboard-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .performance-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .trophy-icon {
+                align-self: flex-start;
+            }
+
+            .rating-scale-container {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <!-- <header class="header">
+        <div class="logo-container">
+            <div class="logo">W</div>
+        </div>
+        <div>
+            <span>Dr. Rakesh Kumar</span>
+        </div>
+    </header> -->
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Points Summary</h1>
+            <!-- Add this near the top of the dashboard where appropriate -->
+            <div class="dashboard-actions">
+                <form method="get" action="{{ url_for('teaching_points_dashboard') }}" class="academic-year-form">
+                    <label for="report-year">Academic Year:</label>
+                    <select id="report-year" name="report_year" onchange="this.form.submit()">
+                        {% for year in available_years %}
+                        <option value="{{ year }}" {% if year==current_academic_year %}selected{% endif %}>{{ year }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </form>
+
+                <a href="{{ url_for('download_teaching_report') }}?year={{ current_academic_year }}"
+                    class="btn btn-success">
+                    <i class="fas fa-download"></i> Export Report
+                </a>
+            </div>
+
+        </div>
+
+        <!-- Points Summary Card -->
+        <div class="card">
+            <h2 class="card-title">Total Points</h2>
+            <div class="points-total">
+                <div class="points-value">{{ approved_points }}</div>
+                <div class="points-target">out of 11000 target</div>
+            </div>
+            <!-- Progress Bar -->
+            <!-- <div class="progress-container">
+                <div class="progress-bar" style="width: {{ percentage_complete }}%"></div>
+            </div> -->
+
+            <!-- Progress Text -->
+            <!-- <div class="progress-text">{{ percentage_complete | round(1) }}% Complete</div> -->
+        </div>
+
+        <!-- Performance Rating Card -->
+        <div class="card">
+            <h2 class="card-title">Performance Rating</h2>
+            <div class="performance-container">
+                <div>
+                    <h3 class="rating-title">{{ rating }}</h3>
+                    <p class="rating-subtitle">Based on current points</p>
+                    <div class="stars">
+                        {% for i in range(stars) %}
+                        <span class="star">★</span>
+                        {% endfor %}
+                        {% for i in range(5 - stars) %}
+                        <span class="star-empty">★</span>
+                        {% endfor %}
+                    </div>
+                    <p class="rating-achievement">Projected Achievement: {{ (approved_points / 9000 * 100) | round(1)
+                        }}%</p>
+                </div>
+                <div class="trophy-icon">🏆</div>
+            </div>
+        </div>
+
+        <!-- Points Breakdown Card -->
+        <div class="card">
+            <h2 class="card-title">Points Breakdown</h2>
+            <div>
+                <div class="breakdown-item">
+                    <div class="breakdown-category">
+                        <div class="category-dot" style="background-color: #2563eb;"></div>
+                        <span class="category-name">Teaching</span>
+                    </div>
+                    <span class="category-points">{{ approved_Teaching_points }}</span>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-category">
+                        <div class="category-dot" style="background-color: #ef4444;"></div>
+                        <span class="category-name">Research</span>
+                    </div>
+                    <span class="category-points">{{ approved_Research_points }}</span>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-category">
+                        <div class="category-dot" style="background-color: #10b981;"></div>
+                        <span class="category-name">Administration</span>
+                    </div>
+                    <span class="category-points">{{ approved_Administration_points }}</span>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-category">
+                        <div class="category-dot" style="background-color: #f59e0b;"></div>
+                        <span class="category-name">Executive Education</span>
+                    </div>
+                    <span class="category-points">{{ approved_Executive_points }}</span>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-category">
+                        <div class="category-dot" style="background-color: #8b5cf6;"></div>
+                        <span class="category-name">ERS</span>
+                    </div>
+                    <span class="category-points">{{ approved_ERS_points }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Point Trend Card -->
+        <div class="card">
+            <h2 class="card-title">Monthly Point Trend</h2>
+            <div class="chart-container">
+                <svg viewBox="0 0 800 300" width="100%" height="100%">
+                    <!-- X and Y axes -->
+                    <line x1="50" y1="250" x2="750" y2="250" stroke="#e5e7eb" stroke-width="1" />
+                    <line x1="50" y1="50" x2="50" y2="250" stroke="#e5e7eb" stroke-width="1" />
+
+                    <!-- X-axis labels -->
+                    <text x="50" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Jun</text>
+                    <text x="108" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Jul</text>
+                    <text x="166" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Aug</text>
+                    <text x="224" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Sep</text>
+                    <text x="282" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Oct</text>
+                    <text x="340" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Nov</text>
+                    <text x="398" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Dec</text>
+                    <text x="456" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Jan</text>
+                    <text x="514" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Feb</text>
+                    <text x="572" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Mar</text>
+                    <text x="630" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Apr</text>
+                    <text x="688" y="270" font-size="12" text-anchor="middle" fill="#6b7280">May</text>
+
+                    <!-- Y-axis labels -->
+                    <text x="40" y="250" font-size="12" text-anchor="end" fill="#6b7280">0</text>
+                    <text x="40" y="200" font-size="12" text-anchor="end" fill="#6b7280">550</text>
+                    <text x="40" y="150" font-size="12" text-anchor="end" fill="#6b7280">1100</text>
+                    <text x="40" y="100" font-size="12" text-anchor="end" fill="#6b7280">1650</text>
+                    <text x="40" y="50" font-size="12" text-anchor="end" fill="#6b7280">2200</text>
+                    <polyline points="
+                    {% for i in range(monthly_trend|length) %}
+                        {{ 50 + i*58 }},{{ 250 - (monthly_trend[i] / 2200 * 200) }} 
+                    {% endfor %}
+                " fill="none" stroke="#2563eb" stroke-width="2" />
+                    {% for i in range(monthly_trend|length) %}
+                    <circle cx="{{ 50 + i*58 }}" cy="{{ 250 - (monthly_trend[i] / 2200 * 200) }}" r="4"
+                        fill="#2563eb" />
+                    {% endfor %}
+                    <text x="710" y="35" font-size="12" fill="#6b7280">Points</text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Points by Category Card -->
+        <div class="card">
+            <h2 class="card-title">Points by Category</h2>
+            <div class="chart-container">
+                <!-- Replace your static <svg> block with this version -->
+                <svg viewBox="0 0 800 300" width="100%" height="100%">
+                    <!-- Axes -->
+                    <line x1="50" y1="250" x2="750" y2="250" stroke="#e5e7eb" stroke-width="1" />
+                    <line x1="50" y1="50" x2="50" y2="250" stroke="#e5e7eb" stroke-width="1" />
+
+                    <!-- Y-axis Labels -->
+                    <text x="40" y="250" font-size="12" text-anchor="end" fill="#6b7280">0</text>
+                    <text x="40" y="200" font-size="12" text-anchor="end" fill="#6b7280">800</text>
+                    <text x="40" y="150" font-size="12" text-anchor="end" fill="#6b7280">1600</text>
+                    <text x="40" y="100" font-size="12" text-anchor="end" fill="#6b7280">2400</text>
+                    <text x="40" y="50" font-size="12" text-anchor="end" fill="#6b7280">3200</text>
+
+                    {% set max_points = 3200 %}
+                    {% set scale = 200 / max_points %}
+
+                    <!-- Teaching -->
+                    {% set height = approved_Teaching_points * scale %}
+                    <rect x="100" y="{{ 250 - height }}" width="100" height="{{ height }}" fill="#2563eb" rx="4" />
+                    <text x="150" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Teaching</text>
+
+                    <!-- Research -->
+                    {% set height = approved_Research_points * scale %}
+                    <rect x="250" y="{{ 250 - height }}" width="100" height="{{ height }}" fill="#ef4444" rx="4" />
+                    <text x="300" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Research</text>
+
+                    <!-- Administration -->
+                    {% set height = approved_Administration_points * scale %}
+                    <rect x="400" y="{{ 250 - height }}" width="100" height="{{ height }}" fill="#10b981" rx="4" />
+                    <text x="450" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Administration</text>
+
+                    <!-- Executive Education -->
+                    {% set height = approved_Executive_points * scale %}
+                    <rect x="550" y="{{ 250 - height }}" width="100" height="{{ height }}" fill="#f59e0b" rx="4" />
+                    <text x="600" y="270" font-size="12" text-anchor="middle" fill="#6b7280">Executive Education</text>
+
+                    <!-- ERS -->
+                    {% set height = approved_ERS_points * scale %}
+                    <rect x="700" y="{{ 250 - height }}" width="100" height="{{ height }}" fill="#8b5cf6" rx="4" />
+                    <text x="750" y="270" font-size="12" text-anchor="middle" fill="#6b7280">ERS</text>
+                </svg>
+
+            </div>
+        </div>
+
+        <!-- Point Transactions Card -->
+        <div class="card">
+            <h2 class="card-title">Point Transactions</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>KRA ID</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Points</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for approv in approved[:5] %}
+                        {% for activity in activities %}
+                        {% if activity[0] == approv[2] %}
+                        <tr>
+                            <td>{{ activity[17] }}</td>
+                            <td>KRA-202503-0017</td>
+                            <td>{{ activity[11] }}</td>
+                            <td>{{ activity[5] }}</td>
+                            <td class="table-points">{{ approv[6] }}</td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if activities|length > 5 %}
+            <a href="/all_transactions" class="view-all">View All Transactions</a>
+            {% endif %}
+        </div>
+
+        <!-- Rating Scale Card -->
+        <div class="card">
+            <h2 class="card-title">Rating Scale & Increments</h2>
+            <div class="rating-scale-container">
+                <div class="rating-scale-item">
+                    <div class="rating-level">
+                        <div class="rating-number" style="background-color: #fee2e2; color: #ef4444;">1</div>
+                        <h3 class="rating-name" style="color: #ef4444;">Unsatisfactory</h3>
+                    </div>
+                    <p class="rating-details">Below 6,500 points</p>
+                    <p class="rating-details">Increment: N/A</p>
+                </div>
+
+                <div class="rating-scale-item">
+                    <div class="rating-level">
+                        <div class="rating-number" style="background-color: #fef3c7; color: #d97706;">2</div>
+                        <h3 class="rating-name" style="color: #d97706;">Effective</h3>
+                    </div>
+                    <p class="rating-details">6,501 - 7,500 points</p>
+                    <p class="rating-details">Increment: 8% of CTC</p>
+                </div>
+
+                <div class="rating-scale-item">
+                    <div class="rating-level">
+                        <div class="rating-number" style="background-color: #dbeafe; color: #2563eb;">3</div>
+                        <h3 class="rating-name" style="color: #2563eb;">Highly Effective</h3>
+                    </div>
+                    <p class="rating-details">7,501 - 9,000 points</p>
+                    <p class="rating-details">Increment: 11% of CTC</p>
+                </div>
+
+                <div class="rating-scale-item">
+                    <div class="rating-level">
+                        <div class="rating-number" style="background-color: #dbfff3; color: #10b981;">3</div>
+                        <h3 class="rating-name" style="color: #10b981;">Exceptional</h3>
+                    </div>
+                    <p class="rating-details">9,001 - 11,000 points</p>
+                    <p class="rating-details">Increment: 15% of CTC</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add this script at the end of your template, before the closing </body> tag -->
+    <script>
+        function updateReportYear() {
+            var year = document.getElementById('report-year').value;
+            var exportBtn = document.getElementById('export-report-btn');
+            exportBtn.href = "{{ url_for('download_teaching_report') }}?year=" + year;
+        }
+
+        // Set the initial URL with the current selected year
+        document.addEventListener('DOMContentLoaded', function () {
+            var year = document.getElementById('report-year').value;
+            var exportBtn = document.getElementById('export-report-btn');
+            exportBtn.href = "{{ url_for('download_teaching_report') }}?year=" + year;
+        });
+
+        // Also update the existing updateReportYear function if it exists
+        var originalUpdateReportYear = window.updateReportYear;
+        window.updateReportYear = function () {
+            if (originalUpdateReportYear) {
+                originalUpdateReportYear();
+            }
+
+            var year = document.getElementById('report-year').value;
+            var exportBtn = document.getElementById('export-report-btn');
+            exportBtn.href = "{{ url_for('download_teaching_report') }}?year=" + year;
+        };
+    </script>
+
+</body>
+
+</html>

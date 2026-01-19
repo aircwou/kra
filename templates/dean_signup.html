@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Dean Signup</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f1f1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .form-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+            width: 350px;
+            transition: transform 0.3s;
+        }
+
+        .form-container:hover {
+            transform: scale(1.02);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+            display: block;
+            color: #555;
+        }
+
+        input[type="email"],
+        input[type="password"],
+        input[type="text"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            border-color: #EE495C;
+            outline: none;
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .password-wrapper input {
+            padding-right: 40px; /* space for icon */
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: #888;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-password:hover {
+            color: #EE495C;
+        }
+
+        input[type="submit"] {
+            background-color: #EE495C;
+            color: white;
+            padding: 12px;
+            width: 100%;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #D83A4D;
+            transform: translateY(-2px);
+        }
+
+        .switch-link {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .switch-link a {
+            color: #007BFF;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .switch-link a:hover {
+            text-decoration: underline;
+            color: #0056b3;
+        }
+
+        .flash-messages {
+            margin-bottom: 15px;
+        }
+
+        .alert {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .alert-success {
+            color: #1dd247;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            color: #dd1e31;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="form-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <h2>Dean Signup</h2>
+        <form method="POST" action="/signup/dean">
+            <label>Name:</label>
+            <input type="text" name="Dname" required>
+
+            <label>Email:</label>
+            <input type="email" name="email" required>
+
+            <label>Password:</label>
+            <div class="password-wrapper">
+                <input type="password" name="password" id="password" required>
+                <span class="toggle-password" onclick="togglePassword()">👁️</span>
+            </div>
+
+            <label>Date of Joining:</label>
+            <input type="date" name="date_of_joining" required>
+
+            <label>Employee ID:</label>
+            <input type="text" name="employee_id" required>
+
+            <label>Dean Type:</label>
+            <select name="dean_type" required>
+                <option value="" disabled selected>Select Dean Type</option>
+                <option value="Dean">Dean</option>
+                <option value="Vice Dean">Vice Dean</option>
+            </select>
+
+            <label>School:</label>
+            <select name="school" required>
+                <option value="" disabled selected>Select School</option>
+                <option value="SOB">SOB</option>
+                <option value="SOT">SOT</option>
+                <option value="SOLAH">SOLAH</option>
+                <option value="SOAD">SOAD</option>
+                <option value="SOAP">SOAP</option>
+                <option value="SOL">SOL</option>
+                <option value="SOS">SOS</option>
+                <option value="AIRC">AIRC</option>
+            </select>
+
+            <input type="submit" value="Signup">
+        </form>
+        <div class="switch-link">
+            <p>Already signed up? <a href="/login">Log in</a></p>
+        </div>
+        <div class="switch-link">
+           <a href="/signup">Back to Signup</a>
+        </div>
+    </div>
+
+    <script>
+        // Hide flash messages after 4 seconds
+        setTimeout(function () {
+            const flashMessages = document.querySelector('.flash-messages');
+            if (flashMessages) {
+                flashMessages.style.display = 'none';
+            }
+        }, 4000);
+
+        // Toggle password visibility
+        function togglePassword() {
+            const passwordInput = document.getElementById("password");
+            const toggleIcon = document.querySelector(".toggle-password");
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                toggleIcon.textContent = "🙈";
+            } else {
+                passwordInput.type = "password";
+                toggleIcon.textContent = "👁️";
+            }
+        }
+    </script>
+</body>
+
+</html>

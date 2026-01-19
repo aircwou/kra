@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Faculty Feedback Details</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f7fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 24px rgba(44, 62, 80, 0.08);
+            padding: 32px 40px 40px 40px;
+        }
+
+        h1 {
+            color: #2f4050;
+            margin-bottom: 20px;
+            font-size: 2rem;
+            letter-spacing: 1px;
+        }
+
+        a {
+            display: inline-block;
+            margin-bottom: 24px;
+            color: #fff;
+            background: #2f4050;
+            padding: 8px 18px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        a:hover {
+            background: #1a232d;
+        }
+
+        .filter-form {
+            background: #f0f4f8;
+            padding: 18px 24px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.04);
+        }
+
+        .filter-form label {
+            font-weight: 600;
+            color: #2f4050;
+        }
+
+        .filter-form select {
+            padding: 7px 12px;
+            border-radius: 5px;
+            border: 1px solid #bfc9d1;
+            background: #fff;
+            font-size: 1rem;
+            min-width: 160px;
+        }
+
+        .filter-form button {
+            padding: 8px 22px;
+            border-radius: 5px;
+            border: none;
+            background: #2f8f83;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .filter-form button:hover {
+            background: #226e65;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.04);
+            background: #fff;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 8px;
+            min-width: 900px;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e6eaf0;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #2f4050;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) td {
+            background: #f7fafc;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #888;
+            font-size: 1.1rem;
+            padding: 24px 0;
+        }
+
+        @media (max-width: 800px) {
+            .container {
+                padding: 16px 6px;
+            }
+
+            .filter-form {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            th,
+            td {
+                font-size: 0.95rem;
+            }
+
+            .table-scroll {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Feedback for {{ faculty_email }} ({{ school }})</h1>
+        <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+
+        <form method="get" class="filter-form">
+            <label for="academic_year">Academic Year:</label>
+            <select name="academic_year" id="academic_year" required>
+                {% for year in available_academic_years %}
+                <option value="{{ year }}" {% if year==selected_academic_year %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+            <label for="month">Month:</label>
+            <select name="month" id="month">
+                <option value="">All Months</option>
+                {% for m in month_list %}
+                <option value="{{ m }}" {% if m==selected_month %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+            <!-- Preserve subject_name and subject_code as hidden fields -->
+            <input type="hidden" name="subject_name" value="{{ selected_subject }}">
+            <input type="hidden" name="subject_code" value="{{ selected_code }}">
+            <button type="submit">Show Feedback</button>
+        </form>
+
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        {% if feedback_rows %}
+                        {% for col in feedback_rows[0].keys() %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in feedback_rows %}
+                    <tr>
+                        {% for value in row.values() %}
+                        <td>{{ value }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="100%" class="no-data">No feedback found for this faculty and subject.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

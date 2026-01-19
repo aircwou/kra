@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Submissions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .back-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            color: #7f8c8d;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .approved {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .pending {
+            background-color: #fff8e1;
+            color: #f57f17;
+        }
+
+        .rejected {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .submitted {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .view-btn {
+            background-color: #f8f9fa;
+            color: #3498db;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .view-btn:hover {
+            background-color: #ecf0f1;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            th,
+            td {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.85rem;
+            }
+        }
+
+
+        .flash-messages .alert {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .alert-success {
+            background-color: #e6ffed;
+            color: #1a7f37;
+        }
+
+        .alert-error {
+            background-color: #ffe6e6;
+            color: #d93025;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="header">
+            <h1>All Submissions</h1>
+            {% if category == "non-teaching" or category == "teaching" %}
+            <a href="{{ url_for('employee_dashboard', email=activities[1], category=activities[3], school=activities[2]) }}"
+                class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            {% else %}
+            <a href="{{ url_for('associate_dean_dashboard', email=activities[1], category=activities[3], school=activities[2]) }}"
+                class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>TITLE</th>
+                            <th>CATEGORY</th>
+                            <th>DATE</th>
+                            <th>STATUS</th>
+                            <th>POINTS</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for activity in activities %}
+                        <tr>
+                            <td>{{ activity[0] }}</td>
+                            <td>{{ activity[10] }}</td>
+                            <td>{{ activity[5] }}</td>
+                            <td>{{ activity[17] }}</td>
+
+                            <!-- Status Column -->
+                            {% set ns = namespace(found=False) %}
+                            <td>
+                                {% for approv in approved %}
+                                {% if approv[2] == activity[0] %}
+                                <span class="status approved">{{ approv[7] }}</span>
+                                {% set ns.found = True %}
+                                {% endif %}
+                                {% endfor %}
+
+                                {% for pend in pending %}
+                                {% if pend[2] == activity[0] %}
+                                <span class="status pending">{{ pend[7] }}</span>
+                                {% set ns.found = True %}
+                                {% endif %}
+                                {% endfor %}
+
+                                {% for reject in rejected %}
+                                {% if reject[2] == activity[0] %}
+                                <span class="status rejected">{{ reject[7] }}</span>
+                                {% set ns.found = True %}
+                                {% endif %}
+                                {% endfor %}
+
+                                {% if not ns.found %}
+                                <span class="status submitted">Submitted</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Points Column -->
+                            {% set pts = namespace(points_found=False) %}
+                            <td>
+                                {% for approv in approved %}
+                                {% if approv[2] == activity[0] %}
+                                {{ approv[6] }}
+                                {% set pts.points_found = True %}
+                                {% endif %}
+                                {% endfor %}
+
+                                {% if not pts.points_found %}
+                                {{ activity[15] }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a href="/activity_detail/{{ activity[0] }}" class="view-btn">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        {% if activities|length == 0 %}
+                        <tr>
+                            <td colspan="7" style="text-align: center;">No submissions found.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script>
+        window.addEventListener('DOMContentLoaded', function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('updated') === 'success') {
+                // Create success message
+                let flashContainer = document.querySelector('.flash-messages');
+                if (!flashContainer) {
+                    const newFlashContainer = document.createElement('div');
+                    newFlashContainer.className = 'flash-messages';
+                    document.querySelector('.container').prepend(newFlashContainer);
+                    flashContainer = newFlashContainer;
+                }
+
+                const successMessage = document.createElement('div');
+                successMessage.className = 'alert alert-success';
+                successMessage.textContent = 'Activity updated successfully!';
+                flashContainer.appendChild(successMessage);
+
+                // Auto-hide after 4 seconds
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 4000);
+
+                // Clean URL by removing the parameter
+                const newUrl = window.location.pathname;
+                window.history.replaceState({}, document.title, newUrl);
+            }
+        });
+    </script>
+</body>
+
+</html>

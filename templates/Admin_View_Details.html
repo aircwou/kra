@@ -1,0 +1,511 @@
+<!-- dean_details.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dean Details</title>
+</head>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background-color: #f5f7fa;
+        color: #333;
+        line-height: 1.6;
+        padding: 2rem;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Stats container */
+    .stats-container {
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background-color: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-card.primary {
+        background-color: #3498db;
+        color: white;
+    }
+
+    .stat-info {
+        margin-bottom: 1rem;
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0.5rem 0;
+    }
+
+    .target {
+        opacity: 0.8;
+        font-size: 0.9rem;
+    }
+
+    .progress-bar {
+        height: 10px;
+        background-color: rgba(255, 255, 255, 0.3);
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .progress {
+        height: 100%;
+        background-color: white;
+        border-radius: 5px;
+    }
+
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .back-btn {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .back-btn:hover {
+        background-color: #2980b9;
+    }
+
+    .card {
+        background-color: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .view-all-btn {
+        background-color: transparent;
+        color: #3498db;
+        border: 1px solid #3498db;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .view-all-btn:hover {
+        background-color: #3498db;
+        color: white;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        text-align: left;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        color: #7f8c8d;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    td {
+        padding: 1rem;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 0.3rem 0.6rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .approved {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .pending {
+        background-color: #fff8e1;
+        color: #f57f17;
+    }
+
+    .rejected {
+        background-color: #ffebee;
+        color: #c62828;
+    }
+
+    .view-btn {
+        background-color: #f8f9fa;
+        color: #3498db;
+        border: none;
+        padding: 0.4rem 0.8rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background-color 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .view-btn:hover {
+        background-color: #ecf0f1;
+    }
+
+    @media (max-width: 768px) {
+        body {
+            padding: 1rem;
+        }
+
+        th,
+        td {
+            padding: 0.75rem 0.5rem;
+            font-size: 0.85rem;
+        }
+    }
+
+    /* Card Styles */
+    .card {
+        background-color: white;
+        border-radius: 0.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        width: 100%;
+    }
+
+    .card-title {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #6b7280;
+        margin-bottom: 1rem;
+    }
+
+    /* Performance Rating Styles */
+    .performance-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .rating-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #2563eb;
+    }
+
+    .rating-subtitle {
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .stars {
+        display: flex;
+        margin-top: 0.5rem;
+    }
+
+    .star {
+        color: #fbbf24;
+        margin-right: 0.25rem;
+    }
+
+    .star-empty {
+        color: #d1d5db;
+        margin-right: 0.25rem;
+    }
+
+    .rating-achievement {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-top: 0.5rem;
+    }
+
+    .trophy-icon {
+        background-color: #dbeafe;
+        padding: 0.75rem;
+        border-radius: 50%;
+        color: #2563eb;
+        font-size: 1.5rem;
+        margin-top: 1rem;
+    }
+
+    .card {
+        background-color: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .card.two-columns {
+        grid-column: span 1;
+    }
+
+    .card h3 {
+        color: #7f8c8d;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+    }
+
+    .big-number {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+    }
+
+    .status-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .pill {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .approved {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .pending {
+        background-color: #fff8e1;
+        color: #f57f17;
+    }
+
+    .rejected {
+        background-color: #ffebee;
+        color: #c62828;
+    }
+</style>
+
+<body>
+
+    <div class="header">
+        <a href="{{ url_for('admin_dashboard') }}" class="back-btn">Back to Admin Dashboard</a>
+    </div>
+<div style="margin-bottom: 20px; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+    <label for="academic-year-filter" style="font-weight: 600; margin-right: 10px;">Academic Year:</label>
+    <select id="academic-year-filter" style="width: 200px; padding: 5px;" onchange="filterByAcademicYear()">
+        {% for year in available_academic_years %}
+        <option value="{{ year }}" {% if year == current_academic_year %}selected{% endif %}>{{ year }}</option>
+        {% endfor %}
+    </select>
+</div>
+    <div class="stats-container">
+        <div class="stat-card primary">
+            <div class="stat-info">
+                <h3>Total Points</h3>
+                <div class="stat-value">{{ approved_points }}</div>
+                <!-- <div class="target">of 9,000 target</div> -->
+            </div>
+            <!-- <div class="progress-bar">
+                <div class="progress" style="width: {{ progress_percentage }}%"></div>
+            </div> -->
+        </div>
+    </div>
+
+    <div class="card submissions">
+        <h3>Submissions</h3>
+        <div class="big-number">{{ activity_count }}</div>
+        <div class="status-pills">
+            <span class="pill approved">{{ approved_count }} Approved</span>
+            <span class="pill pending">{{ pending_count }} Pending</span>
+            <span class="pill rejected">{{ rejected_count }} Rejected</span>
+        </div>
+    </div>
+
+    <!-- Performance Rating Card -->
+    <div class="card">
+        <h2 class="card-title">Performance Rating</h2>
+        <div class="performance-container">
+            <div>
+                <h3 class="rating-title">{{ rating }}</h3>
+                <p class="rating-subtitle">Based on current points</p>
+                <div class="stars">
+                    {% for i in range(stars) %}
+                    <span class="star">★</span>
+                    {% endfor %}
+                    {% for i in range(5 - stars) %}
+                    <span class="star-empty">★</span>
+                    {% endfor %}
+                </div>
+                <p class="rating-achievement">Projected Achievement: {{ (approved_points / 9000 * 100) | round(1)
+                    }}%</p>
+            </div>
+            <div class="trophy-icon">🏆</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-header">
+            <h3>Submissions</h3>
+            {% if activities|length > 5 %}
+            {% for activity in activities[:1] %}
+            <a href="{{ url_for('all_submissions_admin', email=activity[1], school=activity[2], category=activity[3]) }}"
+                class="view-all-btn">View All</a>
+            {% endfor %}
+            {% endif %}
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>TITLE</th>
+                        <th>CATEGORY</th>
+                        <th>DATE</th>
+                        <th>STATUS</th>
+                        <th>POINTS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for activity in activities[:5] %}
+                    <tr>
+                        <td>{{ activity[0] }}</td>
+                        <td>{{ activity[10] }}</td>
+                        <td>{{ activity[5] }}</td>
+                        <td>{{ activity[17] }}</td>
+
+                        <!-- Status Column -->
+                        {% set ns = namespace(found=False) %}
+                        <td>
+                            {% for approv in approved %}
+                            {% if approv[2] == activity[0] %}
+                            <span class="status approved">{{ approv[7] }}</span>
+                            {% set ns.found = True %}
+                            {% endif %}
+                            {% endfor %}
+
+                            {% for pend in pending %}
+                            {% if pend[2] == activity[0] %}
+                            <span class="status pending">{{ pend[7] }}</span>
+                            {% set ns.found = True %}
+                            {% endif %}
+                            {% endfor %}
+
+                            {% for reject in rejected %}
+                            {% if reject[2] == activity[0] %}
+                            <span class="status rejected">{{ reject[7] }}</span>
+                            {% set ns.found = True %}
+                            {% endif %}
+                            {% endfor %}
+
+                            {% if not ns.found %}
+                            <span class="status pending">Submitted</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Points Column -->
+                        {% set pts = namespace(points_found=False) %}
+                        <td>
+                            {% for approv in approved %}
+                            {% if approv[2] == activity[0] %}
+                            {{ approv[6] }}
+                            {% set pts.points_found = True %}
+                            {% endif %}
+                            {% endfor %}
+
+                            {% if not pts.points_found %}
+                            {{ activity[15] }}
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="/activity_detail_admin/{{ activity[0] }}/{{ activity[1] }}/{{ activity[2] }}/{{ activity[3] }}?from_page=dashboard"
+                                class="view-btn">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if activities|length == 0 %}
+                    <tr>
+                        <td colspan="7" style="text-align: center;">No submissions found.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+<script>
+function filterByAcademicYear() {
+    const selectedYear = document.getElementById('academic-year-filter').value;
+    
+    // Ensure the selected year is not before 2025-2026
+    if (selectedYear < "2025-2026") {
+        alert("Academic year data is only available from 2025-2026 onwards.");
+        return;
+    }
+    
+    const currentUrl = new URL(window.location);
+    currentUrl.searchParams.set('academic_year', selectedYear);
+    window.location.href = currentUrl.toString();
+}
+
+// Ensure the dropdown only shows years from 2025-2026 onwards
+document.addEventListener('DOMContentLoaded', function() {
+    const academicYearSelect = document.getElementById('academic-year-filter');
+    if (academicYearSelect) {
+        // Remove any options before 2025-2026
+        const options = academicYearSelect.options;
+        for (let i = options.length - 1; i >= 0; i--) {
+            if (options[i].value < "2025-2026") {
+                academicYearSelect.removeChild(options[i]);
+            }
+        }
+        
+        // If no option is selected and current selection is before 2025-2026, select 2025-2026
+        if (academicYearSelect.value < "2025-2026") {
+            academicYearSelect.value = "2025-2026";
+        }
+    }
+});
+</script>
+</body>
+
+</html>

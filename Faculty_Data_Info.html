@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Faculty Data Info</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f8f9fa;
+        }
+
+        h2 {
+            color: #2c3e50;
+        }
+
+        form {
+            margin-bottom: 30px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        select {
+            margin-right: 20px;
+            padding: 5px;
+        }
+
+        .section {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #eee;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #e9ecef;
+        }
+
+        .empty {
+            color: #888;
+            font-style: italic;
+        }
+
+        .points-table {
+            margin-top: 20px;
+        }
+
+        .points-table th {
+            background: #007bff;
+            color: white;
+            text-align: center;
+        }
+
+        .points-table td {
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .total-row {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+
+        .points-section {
+            margin-top: 20px;
+        }
+
+        .form-group {
+            display: inline-block;
+            margin-right: 20px;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Faculty Data Info</h2>
+    
+    <form method="get">
+        <div class="form-group">
+            <label>School:</label>
+            <select name="school" onchange="this.form.submit()">
+                <option value="">Select School</option>
+                <option value="SOB" {% if selected_school=="SOB" %}selected{% endif %}>SOB</option>
+                <option value="SOT" {% if selected_school=="SOT" %}selected{% endif %}>SOT</option>
+                <option value="SOLAH" {% if selected_school=="SOLAH" %}selected{% endif %}>SOLAH</option>
+                <option value="SOAD" {% if selected_school=="SOAD" %}selected{% endif %}>SOAD</option>
+                <option value="SOAP" {% if selected_school=="SOAP" %}selected{% endif %}>SOAP</option>
+                <option value="SOL" {% if selected_school=="SOL" %}selected{% endif %}>SOL</option>
+                <option value="SOS" {% if selected_school=="SOS" %}selected{% endif %}>SOS</option>
+                <option value="AIRC" {% if selected_school=="AIRC" %}selected{% endif %}>AIRC</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>User:</label>
+            <select name="email" onchange="this.form.submit()">
+                <option value="">Select User</option>
+                {% for name, email in users %}
+                <option value="{{ email }}" {% if email==selected_email %}selected{% endif %}>{{ name }} ({{ email }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {% if selected_email %}
+        <div class="form-group">
+            <label>Year:</label>
+            <select name="year" onchange="this.form.submit()">
+                {% for year in years %}
+                <option value="{{ year }}" {% if year==selected_year %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        
+        <!-- Hidden fields to maintain selections -->
+        <input type="hidden" name="school" value="{{ selected_school }}">
+        <input type="hidden" name="email" value="{{ selected_email }}">
+    </form>
+
+    {% if selected_email %}
+    <div class="section">
+        <h3>User Information</h3>
+        {% if signup_data %}
+        <div class="user-info">
+            <strong>Name:</strong> {{ signup_data[7] if signup_data|length > 7 else 'N/A' }}<br>
+            <strong>Email:</strong> {{ signup_data[1] if signup_data|length > 1 else 'N/A' }}<br>
+            <strong>Employee ID:</strong> {{ signup_data[4] if signup_data|length > 4 else 'N/A' }}<br>
+            <strong>School:</strong> {{ signup_data[6] if signup_data|length > 6 else signup_data[5] if signup_data|length > 5 else 'N/A' }}<br>
+            <strong>Category:</strong> {{ signup_data[5] if signup_data|length > 5 else signup_data[6] if signup_data|length > 6 else 'N/A' }}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h3>Monthly Approved Points for {{ selected_year }}</h3>
+        {% if monthly_points %}
+        <table class="points-table">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Approved Points</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for month, points in monthly_points.items() %}
+                <tr>
+                    <td>{{ month }}</td>
+                    <td>{{ points }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td><strong>Total</strong></td>
+                    <td><strong>{{ monthly_points.values() | sum }}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-data">No approved points data available for this user in {{ selected_year }}.</div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</body>
+
+</html>

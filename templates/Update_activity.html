@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f6f8;
+    }
+
+    /* Top navigation */
+    .navbar {
+        background-color: #2f3e46;
+        color: white;
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .navbar h2 {
+        margin: 0;
+        font-size: 20px;
+    }
+
+    .logout {
+        color: #FFA500;
+        text-decoration: none;
+    }
+
+    .logout:hover {
+        text-decoration: underline;
+    }
+
+    /* Secondary nav */
+    .secondary-nav {
+        display: flex;
+        justify-content: center;
+        background-color: #ffffff;
+        padding: 10px 0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        flex-wrap: wrap;
+    }
+
+    .secondary-nav a {
+        margin: 0 15px;
+        text-decoration: none;
+        color: #007BFF;
+        font-weight: 500;
+        padding: 8px 15px;
+        border-radius: 5px;
+        transition: background-color 0.3s;
+    }
+
+    .secondary-nav a:hover {
+        background-color: #f0f0f0;
+    }
+
+    .content {
+        padding: 30px;
+    }
+
+    .section {
+        background-color: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .flash-messages .alert {
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 10px;
+    }
+
+    .alert-success {
+        background-color: #e6ffed;
+        color: #1a7f37;
+    }
+
+    .alert-error {
+        background-color: #ffe6e6;
+        color: #d93025;
+    }
+
+    label {
+        display: block;
+        margin-top: 10px;
+    }
+
+    input,
+    select,
+    textarea {
+        width: 100%;
+        padding: 8px;
+        margin-top: 4px;
+        margin-bottom: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    button {
+        padding: 10px 15px;
+        background-color: #007BFF;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        margin-top: 10px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #0056b3;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .radio-group {
+        display: flex;
+        gap: 20px;
+        margin-top: 5px;
+        margin-bottom: 10px;
+    }
+
+    .radio-group label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* Responsive behavior */
+    @media (max-width: 768px) {
+
+        .navbar,
+        .secondary-nav {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .navbar h2 {
+            margin-bottom: 10px;
+        }
+
+        .secondary-nav a {
+            margin: 8px 10px;
+        }
+
+        .content {
+            padding: 15px;
+        }
+    }
+
+    #fileList {
+        list-style: none;
+        padding-left: 0;
+        margin-top: 10px;
+    }
+
+    #fileList li {
+        margin-bottom: 5px;
+    }
+
+    /* Custom dropdown styling */
+    .custom-select-wrapper {
+        position: relative;
+        width: 100%;
+        margin-bottom: 15px;
+    }
+
+    .custom-select {
+        position: relative;
+        width: 100%;
+        cursor: pointer;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 8px;
+        background-color: white;
+    }
+
+    .custom-select-options {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #ccc;
+        border-top: none;
+        border-radius: 0 0 5px 5px;
+        max-height: 300px;
+        overflow-y: auto;
+        z-index: 100;
+        display: none;
+    }
+
+    .custom-option {
+        padding: 10px;
+        border-bottom: 1px solid #f0f0f0;
+        white-space: normal;
+        word-wrap: break-word;
+    }
+
+    .custom-option:hover {
+        background-color: #f0f0f0;
+    }
+
+    .custom-option.selected {
+        background-color: #e6f7ff;
+    }
+
+    /* Hide native select but keep it in the DOM for form submission */
+    .hidden-select {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+    }
+</style>
+
+<body>
+    <div id="formSection" class="section">
+        <h3>Submit Activity</h3>
+        {% if category == 'teaching' or category == 'non-teaching' %}
+        <form action="/submit_activity" method="POST" enctype="multipart/form-data">
+            {% else %}
+            <form action="/submit_activity_dean" method="POST" enctype="multipart/form-data">
+                {% endif %}
+                <input type="hidden" name="email" value="{{ email }}">
+                <input type="hidden" id="school" name="schoolname" value="{{ school }}">
+
+                {% if category == 'teaching' or category == 'non-teaching' %}
+                <input type="hidden" id="userCategory" name="CategoryType" value="{{ category }}">
+                {% else %}
+                <input type="hidden" id="deanyype" name="deanType" value="{{ dean_type }}">
+                {% endif %}
+                <label for="academicYear">Academic Year:</label>
+                <select name="academic_year" id="academicYear" value="{{ activity[4] }}" required>
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+
+                <label for="category">Category:</label>
+                <select name="category" id="categoryDropdown" value="{{ activity[12] }}" required>
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+
+                <div id="subcategoryContainer"></div>
+
+                <label for="activity_date">Activity Date:</label>
+                <input type="date" name="activity_date" value="{{ activity[12] }}" required>
+
+                <label for="title">Title:</label>
+                <input type="text" name="title" value="{{ activity[10] }}" required>
+
+                <label for="description">Description:</label>
+                <textarea name="description" required>{{ activity[11] }}</textarea>
+
+                <label for="current_stage">Current Stage:</label>
+                <input type="text" name="current_stage" value="{{ activity[12] }}" required>
+
+                <label for="files">Upload Files:</label>
+                <input type="file" id="fileInput" multiple hidden>
+                <button type="button" id="chooseFilesBtn">Choose Files</button>
+                <ul id="fileList"></ul>
+
+                <h4>Existing Files:</h4>
+<ul id="existingFileList">
+    {% if activity[13] %}  <!-- Assuming the file paths are stored in the 13th index -->
+        {% for file in activity[13].split(',') %}
+            <li>
+                <a href="{{ url_for('uploaded_file', filename=file) }}" target="_blank">{{ file }}</a>
+                <button type="button" class="remove-file-btn" data-filename="{{ file }}">❌</button>
+            </li>
+        {% endfor %}
+    {% else %}
+        <li>No existing files.</li>
+    {% endif %}
+
+                <label>Status:</label>
+                <div class="radio-group">
+                    <!-- <label><input type="radio" name="status" value="draft" required> Save as Draft</label> -->
+                    <label><input type="radio" name="status" value="approval" required> Submit for Approval</label>
+                </div>
+                <input type="hidden" id="submitDate" name="submit_date">
+                <div id="buttonContainer">
+                    <button type="submit" id="submitBtn" class="hidden">Submit</button>
+                    <button type="submit" id="draftBtn" class="hidden">Save as Draft</button>
+                    <button type="button" class="btn-secondary" id="cancelForm">Cancel</button>
+                </div>
+            </form>
+    </div>
+</body>
+<script>
+    const formSection = document.getElementById('formSection');
+    const statusRadios = document.querySelectorAll('input[name="status"]');
+    const submitBtn = document.getElementById('submitBtn');
+    const draftBtn = document.getElementById('draftBtn');
+
+    // Show appropriate button based on selected radio
+    statusRadios.forEach(radio => {
+        radio.addEventListener('change', () => {
+            if (radio.checked && radio.value === 'draft') {
+                submitBtn.classList.add('hidden');
+                draftBtn.classList.remove('hidden');
+            } else if (radio.checked && radio.value === 'approval') {
+                draftBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            }
+        });
+    });
+
+    // Function to hide flash messages after 5 seconds
+    setTimeout(function () {
+        const flashMessages = document.querySelector('.flash-messages');
+        if (flashMessages) {
+            flashMessages.style.display = 'none';
+        }
+    }, 4000); // 5000 milliseconds = 5 seconds
+</script>
+<script>
+    let selectedFiles = [];
+
+    const fileInput = document.getElementById('fileInput');
+    const chooseFilesBtn = document.getElementById('chooseFilesBtn');
+    const fileList = document.getElementById('fileList');
+
+    // When "Choose Files" is clicked
+    chooseFilesBtn.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    // When new files are selected
+    fileInput.addEventListener('change', (e) => {
+        const newFiles = Array.from(e.target.files);
+
+        // Prevent duplicates
+        newFiles.forEach(file => {
+            if (!selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
+                selectedFiles.push(file);
+            }
+        });
+
+        updateFileList();
+        fileInput.value = ''; // Reset input so same file can be selected again if needed
+    });
+
+    // Update the list display
+    function updateFileList() {
+        fileList.innerHTML = '';
+
+        selectedFiles.forEach((file, index) => {
+            const li = document.createElement('li');
+            li.textContent = file.name;
+
+            const removeBtn = document.createElement('button');
+            removeBtn.textContent = '❌';
+            removeBtn.style.marginLeft = '10px';
+            removeBtn.style.color = 'red';
+            removeBtn.style.border = 'none';
+            removeBtn.style.background = 'transparent';
+            removeBtn.style.cursor = 'pointer';
+
+            removeBtn.addEventListener('click', () => {
+                selectedFiles.splice(index, 1);
+                updateFileList();
+            });
+
+            li.appendChild(removeBtn);
+            fileList.appendChild(li);
+        });
+    }
+
+    // On form submit: append files manually
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function (e) {
+        e.preventDefault(); // Prevent the default form submission
+        const statusInput = form.querySelector('input[name="status"]:checked');
+        const submitDateField = document.getElementById('submitDate');
+
+        if (statusInput && statusInput.value === 'approval') {
+            const today = new Date().toISOString().split('T')[0];
+            submitDateField.value = today;
+        } else {
+            submitDateField.value = '';
+        }
+
+        const formData = new FormData(form);
+
+        // Append manually selected files
+        selectedFiles.forEach(file => {
+            formData.append('files[]', file);
+        });
+
+        // Show loading indicator
+        const submitBtn = document.getElementById('submitBtn');
+        const draftBtn = document.getElementById('draftBtn');
+        if (!submitBtn.classList.contains('hidden')) {
+            submitBtn.textContent = 'Submitting...';
+            submitBtn.disabled = true;
+        }
+        if (!draftBtn.classList.contains('hidden')) {
+            draftBtn.textContent = 'Saving...';
+            draftBtn.disabled = true;
+        }
+
+        fetch('/submit_activity', {
+            method: 'POST',
+            body: formData,
+        })
+            .then(response => {
+                if (response.ok) {
+                    // Create a success message directly in the page
+                    const flashContainer = document.querySelector('.flash-messages');
+                    if (!flashContainer) {
+                        const newFlashContainer = document.createElement('div');
+                        newFlashContainer.className = 'flash-messages';
+                        document.querySelector('.content').prepend(newFlashContainer);
+                    }
+
+                    const successMessage = document.createElement('div');
+                    successMessage.className = 'alert alert-success';
+                    successMessage.textContent = 'Activity submitted successfully!';
+                    document.querySelector('.flash-messages').appendChild(successMessage);
+
+                    // Reset form and selected files
+                    form.reset();
+                    selectedFiles = [];
+                    updateFileList();
+
+                    // Auto-hide flash message after 4 seconds
+                    setTimeout(() => {
+                        successMessage.style.display = 'none';
+                    }, 4000);
+                } else {
+                    // Handle error
+                    const errorMessage = document.createElement('div');
+                    errorMessage.className = 'alert alert-error';
+                    errorMessage.textContent = 'An error occurred while submitting the activity.';
+                    document.querySelector('.flash-messages').appendChild(errorMessage);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("Submission failed.");
+            })
+            .finally(() => {
+                // Reset button state
+                if (!submitBtn.classList.contains('hidden')) {
+                    submitBtn.textContent = 'Submit';
+                    submitBtn.disabled = false;
+                }
+                if (!draftBtn.classList.contains('hidden')) {
+                    draftBtn.textContent = 'Save as Draft';
+                    draftBtn.disabled = false;
+                }
+            });
+    });
+</script>
+
+<!-- Teaching Dropdowns -->
+<script>
+    function populateCategoryDropdown() {
+        const userCategory = document.getElementById('userCategory').value;
+        const categoryDropdown = document.getElementById('categoryDropdown');
+        const subcategoryContainer = document.getElementById('subcategoryContainer');
+
+        categoryDropdown.innerHTML = '';
+        subcategoryContainer.innerHTML = '';
+
+        let options = [];
+        const defaultOption = document.createElement('option');
+        defaultOption.text = 'Select a Category';
+        defaultOption.value = '';
+        defaultOption.disabled = true;
+        defaultOption.selected = true;
+        defaultOption.hidden = true;
+        categoryDropdown.appendChild(defaultOption);
+
+        if (userCategory === 'teaching') {
+            options = ['Teaching', 'Research', 'Executive Education & Consulting', 'Administration', 'ERS', 'Others'];
+            options.forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = option;
+                opt.textContent = option;
+                categoryDropdown.appendChild(opt);
+            });
+
+            categoryDropdown.addEventListener('change', handleTeaching);
+            handleTeaching();
+        } else if (userCategory === 'non-teaching') {
+            options = ['Projects', 'Patents', 'Administration (AI Research Centre)', 'Others'];
+            options.forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = option;
+                opt.textContent = option;
+                categoryDropdown.appendChild(opt);
+            });
+
+            categoryDropdown.addEventListener('change', handleCategoryChange);
+            handleCategoryChange();
+        }
+    }
+
+    function handleCategoryChange() {
+        const selectedCategory = document.getElementById('categoryDropdown').value;
+        const subcategoryContainer = document.getElementById('subcategoryContainer');
+        subcategoryContainer.innerHTML = '';
+
+        const createDropdown = (labelText, optionsArray, name, id = '') => {
+            const wrapper = document.createElement('div');
+            if (id) wrapper.id = id;
+
+            const label = document.createElement('label');
+            label.textContent = labelText;
+
+            const select = document.createElement('select');
+            select.name = name;
+            select.required = true;
+
+            const defaultOption = document.createElement('option');
+            defaultOption.text = 'Select a Category';
+            defaultOption.value = '';
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+            select.appendChild(defaultOption);
+
+            optionsArray.forEach(opt => {
+                const o = document.createElement('option');
+                o.value = opt;
+                o.textContent = opt;
+                select.appendChild(o);
+            });
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(select);
+            subcategoryContainer.appendChild(wrapper);
+            return select;
+        };
+
+        if (selectedCategory === 'Projects') {
+            createDropdown('Project Stage:', [
+                'Design stage',
+                'Development phase',
+                'Project – Beta testing',
+                'Handed over to Manager/ Client or Deployed',
+                'Project Technical Documentation'
+            ], 'subcategory');
+        }
+
+        if (selectedCategory === 'Patents') {
+            createDropdown('Patent Stage:', [
+                'Patent Drafting and filing',
+                'Patent Published',
+                'Patent Granted'
+            ], 'subcategory');
+        }
+
+        if (selectedCategory === 'Administration (AI Research Centre)') {
+            const adminSelect = createDropdown('Administrative Task:', [
+                'Internships monitoring – per candidate',
+                'Faculty Development Programs support',
+                'Research Grant / funded project support in drafting',
+                'Guiding students in projects development – per student project',
+                'Interviews for Engineers recruitment – per candidate',
+                'Certificate courses – Revenue generation above',
+                'Research / Publication – Mentioned Below'
+            ], 'subcategory');
+
+            adminSelect.addEventListener('change', () => {
+                // Remove any old research UI
+                const existingResearch = document.getElementById('researchDropdownWrapper');
+                if (existingResearch) existingResearch.remove();
+
+                const existingDeep = document.getElementById('deepDropdownWrapper');
+                if (existingDeep) existingDeep.remove();
+
+                const existingAuthor = document.getElementById('authorDropdownWrapper');
+                if (existingAuthor) existingAuthor.remove();
+
+                if (adminSelect.value.includes('Research / Publication')) {
+                    const wrapper = document.createElement('div');
+                    wrapper.id = 'researchDropdownWrapper';
+
+                    const label = document.createElement('label');
+                    label.textContent = 'Select Research / Publication Type:';
+
+                    const researchSelect = document.createElement('select');
+                    researchSelect.name = 'admin_research_type';
+                    researchSelect.required = true;
+
+                    const researchOptions = [
+                        'Research admin load to mentor students',
+                        'Whitepaper (only 2 in academic year)',
+                        'Journal Articles (refer criticality calculation for point distribution)',
+                        'CASE Writings (refer criticality calculation for point distribution)',
+                        'Conference Proceeding'
+                    ];
+
+                    researchOptions.forEach(opt => {
+                        const o = document.createElement('option');
+                        o.value = opt;
+                        o.textContent = opt;
+                        researchSelect.appendChild(o);
+                    });
+
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(researchSelect);
+                    subcategoryContainer.appendChild(wrapper);
+
+                    researchSelect.addEventListener('change', () => {
+                        // Remove existing deep/author dropdowns
+                        const existingDeep = document.getElementById('deepDropdownWrapper');
+                        if (existingDeep) existingDeep.remove();
+
+                        const existingAuthor = document.getElementById('authorDropdownWrapper');
+                        if (existingAuthor) existingAuthor.remove();
+
+                        let deepOptions = [];
+
+                        if (researchSelect.value.includes('Journal Articles')) {
+                            deepOptions = [
+                                'SCOPUS Q4, UGC CARE (School of Business, Technology, Sciences, Liberal Arts and Humanities)',
+                                'UGC CARE (School of Design, Law, Architecture and Planning)',
+                                'SCOPUS Q4 (School of Design, Law, Architecture and Planning)',
+                                'ABDC C, IF 0 – 1 (SCI/SSCI/SCI-E)',
+                                'ABDC B, IF 1.01-4 (SCI/SSCI/SCI-E), SCOPUS Q3, Q2',
+                                'ABDC A, IF 4.01(SCI/SSCI/SCI-E) and above, SCOPUS Q1',
+                                'FT 50, ADBC A* , TRANSACTIONS, Journal with H-index above 800 (SJR)'
+                            ];
+                        } else if (researchSelect.value.includes('CASE Writings')) {
+                            deepOptions = [
+                                'CASE (HBR/ IVEY/ DARDEN/ ECCH- European Case Clearing House/Emerald)',
+                                'Other Case Centres'
+                            ];
+                        } else if (researchSelect.value.includes('Conference Proceeding')) {
+                            deepOptions = [
+                                'Conference Proceeding (UGC Care)',
+                                'Conference Proceeding (SCOPUS)',
+                                'Conference listed by the School'
+                            ];
+                        }
+
+                        // Create deep dropdown if needed
+                        if (deepOptions.length > 0) {
+                            const deepWrapper = document.createElement('div');
+                            deepWrapper.id = 'deepDropdownWrapper';
+
+                            const deepLabel = document.createElement('label');
+                            deepLabel.textContent = 'Select Subcategory (Details):';
+
+                            const deepSelect = document.createElement('select');
+                            deepSelect.name = 'criticality_detail';
+                            deepSelect.required = true;
+
+                            deepOptions.forEach(opt => {
+                                const o = document.createElement('option');
+                                o.value = opt;
+                                o.textContent = opt;
+                                deepSelect.appendChild(o);
+                            });
+
+                            deepWrapper.appendChild(deepLabel);
+                            deepWrapper.appendChild(deepSelect);
+                            subcategoryContainer.appendChild(deepWrapper);
+                        }
+
+                        // Author dropdown logic
+                        const showAuthorDropdownFor = [
+                            'Journal Articles',
+                            'CASE Writings',
+                            'Conference Proceeding',
+                            'Whitepaper',
+                            'Research admin load to mentor students'
+                        ];
+
+                        if (showAuthorDropdownFor.some(item => researchSelect.value.includes(item))) {
+                            const authorWrapper = document.createElement('div');
+                            authorWrapper.id = 'authorDropdownWrapper';
+
+                            const authorLabel = document.createElement('label');
+                            authorLabel.textContent = 'Author Position:';
+
+                            const authorSelect = document.createElement('select');
+                            authorSelect.name = 'author_position';
+                            authorSelect.required = true;
+
+                            const authorOptions = [
+                                'One Author only',
+                                'First Author',
+                                'Second Author',
+                                'Rest any other positions'
+                            ];
+
+                            authorOptions.forEach(opt => {
+                                const o = document.createElement('option');
+                                o.value = opt;
+                                o.textContent = opt;
+                                authorSelect.appendChild(o);
+                            });
+
+                            authorWrapper.appendChild(authorLabel);
+                            authorWrapper.appendChild(authorSelect);
+                            subcategoryContainer.appendChild(authorWrapper);
+                        }
+                    });
+
+                    researchSelect.dispatchEvent(new Event('change'));
+                }
+            });
+
+            adminSelect.dispatchEvent(new Event('change'));
+        }
+        if (selectedCategory === 'Others') {
+                const wrapper = document.createElement('div');
+                wrapper.id = 'othersInputWrapper';
+
+                const label = document.createElement('label');
+                label.textContent = 'Please specify the project stage:';
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = 'others_project_stage';
+                input.required = true;
+
+                const labelPoint = document.createElement('label');
+                labelPoint.textContent = 'Please specify the points:';
+                labelPoint.setAttribute('for', 'others_point');
+
+                const inputPoint = document.createElement('input');
+                inputPoint.type = 'number';
+                inputPoint.step = 'any';
+                inputPoint.name = 'others_point';
+                inputPoint.id = 'others_point';
+                inputPoint.required = true;
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(input);
+                wrapper.appendChild(labelPoint);  
+                wrapper.appendChild(inputPoint);  
+
+                subcategoryContainer.appendChild(wrapper);
+            }
+    }
+
+    function handleTeaching() {
+        const selectedCategory = document.getElementById('categoryDropdown').value;
+        const subcategoryContainer = document.getElementById('subcategoryContainer');
+        subcategoryContainer.innerHTML = '';
+
+        const createDropdown = (labelText, optionsArray, name, id = '') => {
+            const wrapper = document.createElement('div');
+            if (id) wrapper.id = id;
+
+            const label = document.createElement('label');
+            label.textContent = labelText;
+
+            const select = document.createElement('select');
+            select.name = name;
+            select.required = true;
+
+            const defaultOption = document.createElement('option');
+            defaultOption.text = 'Select a Category';
+            defaultOption.value = '';
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+            select.appendChild(defaultOption);
+
+            optionsArray.forEach(opt => {
+                const o = document.createElement('option');
+                o.value = opt;
+                o.textContent = opt;
+                select.appendChild(o);
+            });
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(select);
+            subcategoryContainer.appendChild(wrapper);
+            return select;
+        };
+
+        if (selectedCategory === 'Teaching') {
+            const teachingSelect = createDropdown('Teaching Task:', [
+                '60/75 Hours per subject/lab/studio module',
+                'Applicable to content and lecture time with partner universities (minimum 4 hours, in person)',
+                'Applicable to e-content and lecture time with partner universities (minimum 3 hours, online)',
+                'E-learning content: Development of e-learning courses on Woxsen Metaverse platform or video for e-Woxsen portal',
+                'E-learning content: Development of e-learning courses available on in-house or external platforms such as Udemy, Coursera, Swayam, among others (please refer to NAAC for the same) Per course: minimum of 10 hours Holistic development of the course',
+                'E-learning Coordinator - e-learning management, coordination with the platform ensuring the development of content and delivery of material as per the agreed timetable by the concerned faculty'
+            ], 'subcategory');
+            teachingSelect.addEventListener('change', () => {
+                // Remove any existing specific dropdown
+                const existingTeachingDetails = document.getElementById('teachingDetailDropdownWrapper');
+                if (existingTeachingDetails) existingTeachingDetails.remove();
+
+                if (teachingSelect.value === '60/75 Hours per subject/lab/studio module') {
+                    const detailWrapper = document.createElement('div');
+                    detailWrapper.id = 'teachingDetailDropdownWrapper';
+
+                    const detailLabel = document.createElement('label');
+                    detailLabel.textContent = 'Select Feedback Criteria:';
+
+                    const detailSelect = document.createElement('select');
+                    detailSelect.name = 'admin_research_type';
+                    detailSelect.required = true;
+
+                    const detailOptions = [
+                        'Total average feedback of 4.5/5',
+                        '60 Hours per subject with total average feedback between 4.0 and 4.5 out of 5'
+                    ];
+
+                    detailOptions.forEach(opt => {
+                        const o = document.createElement('option');
+                        o.value = opt;
+                        o.textContent = opt;
+                        detailSelect.appendChild(o);
+                    });
+
+                    detailWrapper.appendChild(detailLabel);
+                    detailWrapper.appendChild(detailSelect);
+                    subcategoryContainer.appendChild(detailWrapper);
+                }
+            });
+
+            // Trigger the change event to pre-load detail dropdown if the default value matches
+            teachingSelect.dispatchEvent(new Event('change'));
+        }
+
+        if (selectedCategory === 'Research') {
+            const researchOptions = [
+                'Research admin load to mentor students for their graduation criteria of research (subject to successful publication as per the criteria)',
+                'Whitepaper (only 1 in academic year)',
+                'Journal Articles (refer criticality calculation for point distribution)',
+                'CASE Writings (refer criticality calculation for point distribution)',
+                'Conference Proceeding – Faculty Publication',
+                'BOOKS (refer criticality calculation for point distribution)',
+                'INTELLECTUAL PROPERTY RIGHTS',
+                'RESEARCH CONSULTANCY',
+                'GOVT FUNDING',
+                'PHD Scholar Supervision',
+                'FDP Programs'
+            ];
+
+            const adminSelect = createDropdown('Administrative Task:', researchOptions, 'subcategory');
+
+            adminSelect.addEventListener('change', () => {
+                // Remove old subcategory and author dropdowns
+                const existingDeep = document.getElementById('deepDropdownWrapper');
+                if (existingDeep) existingDeep.remove();
+
+                const existingAuthor = document.getElementById('authorDropdownWrapper');
+                if (existingAuthor) existingAuthor.remove();
+
+                const selectedValue = adminSelect.value;
+
+                // Subcategory logic for research types
+                let deepOptions = [];
+
+                if (selectedValue.includes('Journal Articles (refer criticality calculation for point distribution)')) {
+                    deepOptions = [
+                        'SCOPUS Q4, UGC CARE (School of Business, Technology, Sciences, Liberal Arts and Humanities)',
+                        'UGC CARE (School of Design, Law, Architecture and Planning)',
+                        'SCOPUS Q4 (School of Design, Law, Architecture and Planning)',
+                        'ABDC C, IF 0 – 1 (SCI/SSCI/SCI-E)',
+                        'ABDC B, IF 1.01-4 (SCI/SSCI/SCI-E), SCOPUS Q3, Q2',
+                        'ABDC A, IF 4.01(SCI/SSCI/SCI-E) and above, SCOPUS Q1',
+                        'FT 50, ADBC A*, TRANSACTIONS, Journal with H-index above 250 (SJR)'
+                    ];
+                } else if (selectedValue.includes('CASE Writings (refer criticality calculation for point distribution)')) {
+                    deepOptions = [
+                        'CASE (HBR/ IVEY/ DARDEN/ Emerald/ Kellog/Any other with rigorous peer review)',
+                        'Case Centre'
+                    ];
+                } else if (selectedValue.includes('Conference Proceeding – Faculty Publication')) {
+                    deepOptions = [
+                        'Conference Proceeding (UGC Care)',
+                        'Conference Proceeding (SCOPUS)',
+                        'Conference Proceeding (AOM/AMA/AMS/EMA/MSI or any such top global prestigious agencies)'
+                    ];
+                } else if (selectedValue.includes('BOOKS (refer criticality calculation for point distribution)')) {
+                    deepOptions = [
+                        'Book EDITED',
+                        'BOOK AUTHORED',
+                        'Book Chapter SCOPUS (Maximum 5 book chapters per Faculty)'
+                    ];
+                } else if (selectedValue.includes('INTELLECTUAL PROPERTY RIGHTS')) {
+                    deepOptions = [
+                        'Design Registration',
+                        'Copyrights/ Trademarks',
+                        'Patent Published (financial support will be given on case to case basis, prior approval)',
+                        'Patent Granted'
+                    ];
+                } else if (selectedValue.includes('RESEARCH CONSULTANCY')) {
+                    deepOptions = [
+                        'With Funds',
+                        'Without Funds (Use Cases)'
+                    ];
+                } else if (selectedValue.includes('GOVT FUNDING')) {
+                    deepOptions = [
+                        'Project Sanctioned (Applicable Only For Project Sanctioned Year)',
+                        'Project (Ongoing)'
+                    ];
+                } else if (selectedValue.includes('PHD Scholar Supervision')) {
+                    deepOptions = [
+                        'Scholar yet to appear Coursework',
+                        'Scholar cleared Coursework',
+                        'Scholar cleared Research Proposal Presentation',
+                        'Scholar Cleared Synopsis Presentation',
+                        'Scholar Submitted Thesis'
+                    ];
+                } else if (selectedValue.includes('FDP Programs')) {
+                    deepOptions = [
+                        'Program with a total revenue generation of minimum Rs. 10,000/- and above'
+                    ];
+                }
+
+                if (deepOptions.length > 0) {
+                    const deepWrapper = document.createElement('div');
+                    deepWrapper.id = 'deepDropdownWrapper';
+
+                    const deepLabel = document.createElement('label');
+                    deepLabel.textContent = 'Select Subcategory (Details):';
+
+                    const deepSelect = document.createElement('select');
+                    deepSelect.name = 'admin_research_type';
+                    deepSelect.required = true;
+
+                    deepOptions.forEach(opt => {
+                        const o = document.createElement('option');
+                        o.value = opt;
+                        o.textContent = opt;
+                        deepSelect.appendChild(o);
+                    });
+
+                    deepWrapper.appendChild(deepLabel);
+                    deepWrapper.appendChild(deepSelect);
+                    subcategoryContainer.appendChild(deepWrapper);
+                }
+
+                // Show author dropdown if it's a research option
+                const showAuthorDropdownFor = researchOptions;
+
+                if (showAuthorDropdownFor.includes(selectedValue)) {
+                    const authorWrapper = document.createElement('div');
+                    authorWrapper.id = 'authorDropdownWrapper';
+
+                    const authorLabel = document.createElement('label');
+                    authorLabel.textContent = 'Author Position:';
+
+                    const authorSelect = document.createElement('select');
+                    authorSelect.name = 'author_position';
+                    authorSelect.required = true;
+
+                    const authorOptions = [
+                        'One Author only',
+                        'First Author',
+                        'Second Author',
+                        'Rest any other positions (up to 6 positions) '
+                    ];
+
+                    authorOptions.forEach(opt => {
+                        const o = document.createElement('option');
+                        o.value = opt;
+                        o.textContent = opt;
+                        authorSelect.appendChild(o);
+                    });
+
+                    authorWrapper.appendChild(authorLabel);
+                    authorWrapper.appendChild(authorSelect);
+                    subcategoryContainer.appendChild(authorWrapper);
+                }
+            });
+
+            adminSelect.dispatchEvent(new Event('change'));
+        }
+
+        if (selectedCategory === 'Executive Education & Consulting') {
+            createDropdown('Executive Education Task:', [
+                'Organize and drive Executive Education programmes for a minimum revenue of INR 10,00,000/- net (per program)',
+                'Industry conference and networking participation',
+                'Joint Projects and Research Programs:Collaborate with corporate partners and academic institutions to develop and implement joint projects, initiatives, and research programs',
+                'MDP / EDP / Corporate Training / Consultancy Projects - Identify business opportunities from the school’s domain and create training programs for the industry. Approach industries and professionals to pitch and close deals for such training programs',
+                'School Endowment: Identify organizations or people, pitch and close deals for school endowment fund (Up to Rs.2 Cr)',
+                'School Endowment: Identify organizations or people, pitch and close deals for school endowment fund (Rs.2 Cr – Rs.5 Cr)',
+                'School Endowment: Identify organizations or people, pitch and close deals for school endowment fund (Rs. 5 Cr & Above)',
+                'Program management + Curriculum development - Executive Education'
+            ], 'subcategory');
+        }
+
+        if (selectedCategory === 'Administration') {
+            createDropdown('Administrative Task:', [
+                '2 workshops (4 hours each) OR 8 hours for events that can be lecture series, brainstorming sessions, agglomeration of such type of events resulting for 8 hours of duration',
+                'Conference in capacity of convener (Non Scopus Proceeding)',
+                'Conference in capacity of co-convener (Non Scopus Proceeding)',
+                'Conference in capacity of team member (with documented contributions) (Non Scopus Proceeding)',
+                'Conference in capacity of convener (Scopus Proceeding)',
+                'Conference in capacity of co-convener (Scopus Proceeding)',
+                'Conference in capacity of team member (with documented contributions) (Scopus Proceeding)',
+                'Assisting faculties for MOU collaborations, accreditations, and any other related administrative tasks, without being the member in- charge of the task',
+                'Per MOU signed as leading member and activation of the same with at least 2 tangible activities',
+                'Ensuring the MOU has been operationalized and produced at least 2 tangible outcomes which may be reflected in other components of the KRA',
+                'Student club patron (ensuring a minimum of 8 activities per academic year)',
+                'NAAC Coordinator (School)',
+                'IQA Co-ordinator',
+                'IQA Auditor',
+                'AACSB/EFMD/AMBA/ABET/Other International accreditations (each,subject to successful progress) team member subject to certified contribution by the Accreditation leader',
+                'IIC/ARIIA/NIRF/ǪS (each, subject to successful progress) team member',
+                'Support in student competitions (International- top 3)',
+                'Support in student competitions (International - winner)',
+                'Organising or Supporting in student competitions (National-top 3)',
+                'Admission interviews (per-interview)',
+                'External sessions organised by the admissions team',
+                'Faculty intrapreneurship (per company registration and revenue generation of minimum INR 3,00,000/-)',
+                'Government engagement through events/initiatives not covered in other headers',
+                'COE co-chair (subject to meeting at least 60% of the required COE KRAs)',
+                'Chair Professorship – holder (subject to meeting at least 40% of the required Chair KRAs)',
+                'Program Directors: curriculum development, appointment of visiting faculty, measuring outcomes of full time/visiting/adjunct faculty, development of delivery techniques, corporate alignment within the curriculum, measuring program and course outcomes and student progression',
+                'Area Chairs',
+                'Examinations Coordinator',
+                'Examinations assistance (per school)',
+                'Faculty Lab in charge',
+                'Faculty in charge of Entrepreneurial activities and Trade Tower liaison'
+            ], 'subcategory');
+        }
+
+        if (selectedCategory === 'ERS') {
+            createDropdown('ERS Task:', [
+                'Cohort of 2 major ERS activities linked to SDGs',
+                'Cohort of 1 minor ERS activities linked to SDGs',
+                'ERS Committee member'
+            ], 'subcategory');
+        }
+        if (selectedCategory === 'Others') {
+                const wrapper = document.createElement('div');
+                wrapper.id = 'othersInputWrapper';
+
+                const label = document.createElement('label');
+                label.textContent = 'Please specify the project stage:';
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = 'others_project_stage';
+                input.required = true;
+
+                const labelPoint = document.createElement('label');
+                labelPoint.textContent = 'Please specify the points:';
+                labelPoint.setAttribute('for', 'others_point');
+
+                const inputPoint = document.createElement('input');
+                inputPoint.type = 'number';
+                inputPoint.step = 'any';
+                inputPoint.name = 'others_point';
+                inputPoint.id = 'others_point';
+                inputPoint.required = true;
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(input);
+                wrapper.appendChild(labelPoint);  
+                wrapper.appendChild(inputPoint);  
+
+                subcategoryContainer.appendChild(wrapper);
+            }
+
+    }
+
+
+    document.addEventListener('DOMContentLoaded', populateCategoryDropdown);
+</script>
+
+<script>
+    const academicYearDropdown = document.getElementById('academicYear');
+
+    function populateAcademicYears() {
+        const currentDate = new Date();
+        const currentYear = currentDate.getFullYear();
+        const currentMonth = currentDate.getMonth(); // 0 = Jan, 6 = July
+
+        // Add placeholder option first
+        const placeholderOption = document.createElement('option');
+        placeholderOption.value = '';
+        placeholderOption.textContent = 'Select the academic year';
+        placeholderOption.disabled = true;
+        placeholderOption.selected = true;
+        academicYearDropdown.appendChild(placeholderOption);
+
+        // Set a base start year
+        const startYear = 2025;
+        const maxYearsToShow = 10;
+
+        for (let year = startYear; year <= currentYear + maxYearsToShow; year++) {
+            const nextYear = year + 1;
+
+            // Show the upcoming academic year only if it's July or later
+            if (nextYear > currentYear + 1) {
+                break;
+            }
+
+            if (year === currentYear && currentMonth < 5) {
+                // Skip the next academic year if it's not July yet
+                continue;
+            }
+
+            const option = document.createElement('option');
+            option.value = `${year}-${nextYear}`;
+            option.textContent = `${year}-${nextYear}`;
+            academicYearDropdown.appendChild(option);
+        }
+    }
+
+    populateAcademicYears();
+</script>
+
+<script>
+    // Function to convert regular selects to custom dropdowns
+    function enhanceDropdowns() {
+        // Find all select elements in subcategoryContainer that haven't been enhanced yet
+        const selects = document.querySelectorAll('#subcategoryContainer select:not(.enhanced), #categoryDropdown:not(.enhanced)');
+
+        selects.forEach(select => {
+            // Mark this select as enhanced to prevent duplicate processing
+            select.classList.add('enhanced');
+
+            // Check if this select already has a custom wrapper
+            if (select.parentNode.classList.contains('custom-select-wrapper')) {
+                return; // Skip if already enhanced
+            }
+
+            // Create wrapper
+            const wrapper = document.createElement('div');
+            wrapper.className = 'custom-select-wrapper';
+            select.parentNode.insertBefore(wrapper, select);
+
+            // Create visible dropdown
+            const customSelect = document.createElement('div');
+            customSelect.className = 'custom-select';
+            customSelect.textContent = select.options[select.selectedIndex]?.textContent || 'Select an option';
+
+            // Create options container
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'custom-select-options';
+
+            // Add options
+            Array.from(select.options).forEach((option, index) => {
+                const customOption = document.createElement('div');
+                customOption.className = 'custom-option';
+                customOption.textContent = option.textContent;
+                customOption.dataset.value = option.value;
+
+                // Skip disabled options (like "Select a Category")
+                if (option.disabled) {
+                    customOption.classList.add('disabled');
+                    customOption.style.color = '#999';
+                    customOption.style.pointerEvents = 'none'; // Make it unclickable
+                }
+
+                if (index === select.selectedIndex) {
+                    customOption.classList.add('selected');
+                }
+
+                customOption.addEventListener('click', () => {
+                    // Don't process clicks on disabled options
+                    if (customOption.classList.contains('disabled')) {
+                        return;
+                    }
+
+                    // Update the select value
+                    select.value = option.value;
+
+                    // Update the custom select text
+                    customSelect.textContent = option.textContent;
+
+                    // Update selected class
+                    optionsContainer.querySelectorAll('.custom-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    customOption.classList.add('selected');
+
+                    // Close dropdown
+                    optionsContainer.style.display = 'none';
+
+                    // Trigger change event on the original select
+                    const event = new Event('change', { bubbles: true });
+                    select.dispatchEvent(event);
+                });
+
+                optionsContainer.appendChild(customOption);
+            });
+
+            // Toggle dropdown on click
+            customSelect.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = optionsContainer.style.display === 'block';
+
+                // Close all other dropdowns
+                document.querySelectorAll('.custom-select-options').forEach(container => {
+                    container.style.display = 'none';
+                });
+
+                // Toggle this dropdown
+                optionsContainer.style.display = isOpen ? 'none' : 'block';
+            });
+
+            // Add elements to DOM
+            wrapper.appendChild(customSelect);
+            wrapper.appendChild(optionsContainer);
+
+            // Hide original select but keep it in DOM
+            select.classList.add('hidden-select');
+            wrapper.appendChild(select);
+        });
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.custom-select-options').forEach(container => {
+                container.style.display = 'none';
+            });
+        });
+    }
+
+    // Modify existing event listeners to enhance dropdowns after they're created
+    const originalHandleCategoryChange = handleCategoryChange;
+    handleCategoryChange = function () {
+        originalHandleCategoryChange();
+        setTimeout(enhanceDropdowns, 0);
+    };
+
+    const originalHandleTeaching = handleTeaching;
+    handleTeaching = function () {
+        originalHandleTeaching();
+        setTimeout(enhanceDropdowns, 0);
+    };
+
+    // Enhance initial dropdowns after page load
+    document.addEventListener('DOMContentLoaded', function () {
+        populateCategoryDropdown();
+        setTimeout(enhanceDropdowns, 0);
+    });
+</script>
+
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        li {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background-color: #fafafa;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .activity-details {
+            flex: 1;
+            min-width: 70%;
+        }
+
+        .status {
+            font-weight: bold;
+            padding: 8px 12px;
+            border-radius: 20px;
+            min-width: 100px;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        .status.approved {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.pending {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .status.rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        a.activity-link {
+            font-weight: bold;
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        a.activity-link:hover {
+            text-decoration: underline;
+        }
+
+        .file-link {
+            color: #28a745;
+            text-decoration: none;
+        }
+
+        .file-link:hover {
+            text-decoration: underline;
+        }
+
+        .back-btn-container {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        /* Employee info card styles */
+        .employee-card {
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .employee-card h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+
+        .employee-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+        }
+
+        .info-item strong {
+            display: block;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .info-item span {
+            font-size: 16px;
+        }
+
+        /* Tab styles */
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-top-left-radius: 5px;
+            border-top-right-radius: 5px;
+            margin-right: 5px;
+            position: relative;
+            top: 1px;
+        }
+
+        .tab.active {
+            background-color: white;
+            border-color: #dee2e6;
+            border-bottom-color: white;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .badge {
+            display: inline-block;
+            min-width: 20px;
+            padding: 3px 7px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1;
+            color: #fff;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: middle;
+            background-color: #6c757d;
+            border-radius: 10px;
+            margin-left: 5px;
+        }
+
+        .badge.not-reviewed {
+            background-color: #6c757d;
+        }
+
+        .badge.approved {
+            background-color: #28a745;
+        }
+
+        .badge.pending {
+            background-color: #ffc107;
+        }
+
+        .badge.rejected {
+            background-color: #dc3545;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        {% if dean_type == 'Vice Dean' %}
+        <div class="back-btn-container">
+            <a href="{{ url_for('associate_dean_dashboard') }}" class="btn">← Back to Dashboard</a>
+        </div>
+        {% else %}
+        <a href="{{ url_for('dean_dashboard')}}" class="btn">
+            ← Back to Dashboard
+        </a>
+        {% endif %}
+
+        <!-- Employee Information Card -->
+        <div class="employee-card">
+            <h3>Employee Information</h3>
+            <div class="employee-info">
+                <div class="info-item">
+                    <strong>Name</strong>
+                    <span>{{ employee[7] }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Email</strong>
+                    <span>{{ employee[1] }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Employee ID</strong>
+                    <span>{{ employee[4] }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Date of Joining</strong>
+                    <span>{{ employee[3] }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>School</strong>
+                    {% if dean_type == 'Vice Dean' %}
+                    <span>{{ employee[6] }}</span>
+                    {% else %}
+                    <span>{{ employee[5] }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <h2>Activities of {{ employee[7] }}</h2>
+
+        {% if activities %}
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" data-tab="not-reviewed">
+                Not Yet Reviewed
+                <span class="badge not-reviewed" id="not-reviewed-count">{{ not_reviewed|length }}</span>
+            </div>
+            <div class="tab" data-tab="approved">
+                Approved
+                <span class="badge approved" id="approved-count">{{ approved|length }}</span>
+            </div>
+            <div class="tab" data-tab="rejected">
+                Rejected
+                <span class="badge rejected" id="rejected-count">{{ rejected|length }}</span>
+            </div>
+            <!-- <div class="tab" data-tab="pending">
+                Request Changes
+                <span class="badge pending" id="pending-count">{{ pending|length }}</span>
+            </div> -->
+        </div>
+
+        <!-- Not Yet Reviewed Tab -->
+        <div class="tab-content active" id="not-reviewed-tab">
+            <ul>
+                {% for activity in activities %}
+                {% set ns = namespace(status='Not Yet Reviewed', class='', found=false) %}
+                
+                {% for approv in approved %}
+                    {% if approv[2] == activity[0] %}
+                        {% set ns.status = approv[7] %}
+                        {% set ns.class = 'approved' %}
+                        {% set ns.found = true %}
+                    {% endif %}
+                {% endfor %}
+                
+                {% for pend in pending %}
+                    {% if pend[2] == activity[0] %}
+                        {% set ns.status = pend[7] %}
+                        {% set ns.class = 'pending' %}
+                        {% set ns.found = true %}
+                    {% endif %}
+                {% endfor %}
+                
+                {% for reject in rejected %}
+                    {% if reject[2] == activity[0] %}
+                        {% set ns.status = reject[7] %}
+                        {% set ns.class = 'rejected' %}
+                        {% set ns.found = true %}
+                    {% endif %}
+                {% endfor %}
+                
+                {% if not ns.found %}
+                <li>
+                    <div class="activity-details">
+                        <strong>Title:</strong> {{ activity[10] }}<br>
+                        <strong>Category:</strong> {{ activity[5] }}<br>
+                        <strong>Submitted Date:</strong> {{ activity[17] }}<br>
+                        <a href="/activity/{{ activity[0] }}/{{activity[1]}}/{{activity[2]}}" class="activity-link">Click Here</a>
+                    </div>
+                    <span class="status">{{ ns.status }}</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Approved Tab -->
+        <div class="tab-content" id="approved-tab">
+            <ul>
+                {% for activity in activities %}
+                {% for approv in approved %}
+                {% if approv[2] == activity[0] %}
+                <li>
+                    <div class="activity-details">
+                        <strong>Title:</strong> {{ activity[10] }}<br>
+                        <strong>Category:</strong> {{ activity[5] }}<br>
+                        <strong>Submitted Date:</strong> {{ activity[17] }}<br>
+                        <a href="/activity/{{ activity[0] }}/{{activity[1]}}/{{activity[2]}}" class="activity-link">Click Here</a>
+                    </div>
+                    <span class="status approved">{{ approv[7] }}</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Request Changes Tab -->
+        <div class="tab-content" id="pending-tab">
+            <ul>
+                {% for activity in activities %}
+                {% for pend in pending %}
+                {% if pend[2] == activity[0] %}
+                <li>
+                    <div class="activity-details">
+                        <strong>Title:</strong> {{ activity[10] }}<br>
+                        <strong>Category:</strong> {{ activity[5] }}<br>
+                        <strong>Submitted Date:</strong> {{ activity[17] }}<br>
+                        <a href="/activity/{{ activity[0] }}/{{activity[1]}}/{{activity[2]}}" class="activity-link">Click Here</a>
+                    </div>
+                    <span class="status pending">{{ pend[7] }}</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Rejected Tab -->
+        <div class="tab-content" id="rejected-tab">
+            <ul>
+                {% for activity in activities %}
+                {% for reject in rejected %}
+                {% if reject[2] == activity[0] %}
+                <li>
+                    <div class="activity-details">
+                        <strong>Title:</strong> {{ activity[10] }}<br>
+                        <strong>Category:</strong> {{ activity[5] }}<br>
+                        <strong>Submitted Date:</strong> {{ activity[17] }}<br>
+                        <a href="/activity/{{ activity[0] }}/{{activity[1]}}/{{activity[2]}}" class="activity-link">Click Here</a>
+                    </div>
+                    <span class="status rejected">{{ reject[7] }}</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+
+        <script>
+            // Tab functionality
+            document.addEventListener('DOMContentLoaded', function() {
+                const tabs = document.querySelectorAll('.tab');
+                const tabContents = document.querySelectorAll('.tab-content');
+                
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        // Remove active class from all tabs and contents
+                        tabs.forEach(t => t.classList.remove('active'));
+                        tabContents.forEach(content => content.classList.remove('active'));
+                        
+                        // Add active class to clicked tab and corresponding content
+                        tab.classList.add('active');
+                        const tabId = tab.getAttribute('data-tab');
+                        document.getElementById(`${tabId}-tab`).classList.add('active');
+                    });
+                });
+
+                // Count items in each tab and update badges
+                // document.getElementById('not-reviewed-count').textContent = 
+                //     document.querySelectorAll('#not-reviewed-tab li').length;
+                // document.getElementById('approved-count').textContent = 
+                //     document.querySelectorAll('#approved-tab li').length;
+                // document.getElementById('pending-count').textContent = 
+                //     document.querySelectorAll('#pending-tab li').length;
+                // document.getElementById('rejected-count').textContent = 
+                //     document.querySelectorAll('#rejected-tab li').length;
+            });
+        </script>
+        {% else %}
+        <p>No activities submitted by this employee.</p>
+        {% endif %}
+    </div>
+</body>
+
+</html>

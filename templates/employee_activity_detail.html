@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRA Activity Detail</title>
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #3498db;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+      --light-bg: #ecf0f1;
+      --text-dark: #2c3e50;
+      --border-color: #bdc3c7;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--light-bg);
+      color: var(--text-dark);
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 30px;
+      background: #fff;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+    }
+
+    h1 {
+      color: var(--primary);
+      margin-bottom: 25px;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 15px;
+      font-size: 28px;
+    }
+
+    .kra-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .kra-badge {
+      background-color: var(--secondary);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 14px;
+      display: inline-block;
+    }
+
+    .back-btn-container {
+      margin-bottom: 20px;
+    }
+
+    .btn,
+    .btnap,
+    .btnrc,
+    .btnrej {
+      padding: 10px 18px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #fff;
+      text-decoration: none;
+      display: inline-block;
+      font-weight: 600;
+    }
+
+    .btn {
+      background-color: var(--secondary);
+    }
+
+    .btn:hover {
+      background-color: #2980b9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .btnap {
+      background-color: var(--success);
+    }
+
+    .btnap:hover {
+      background-color: #219653;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .btnrc {
+      background-color: var(--warning);
+      color: #fff;
+    }
+
+    .btnrc:hover {
+      background-color: #e67e22;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .btnrej {
+      background-color: var(--danger);
+    }
+
+    .btnrej:hover {
+      background-color: #c0392b;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .kra-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .detail-section {
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background-color: #f8f9fa;
+      border-left: 4px solid var(--secondary);
+    }
+
+    .detail-section.title {
+      grid-column: span 2;
+    }
+
+    .detail-section.description {
+      grid-column: span 2;
+    }
+
+    .detail-section.author_name {
+      grid-column: span 2;
+    }
+
+    .detail-section strong {
+      display: block;
+      color: var(--primary);
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .detail-section p {
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .file-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .file-link {
+      display: inline-block;
+      padding: 10px 15px;
+      background-color: #f0f0f0;
+      color: var(--text-dark);
+      text-decoration: none;
+      border-radius: 6px;
+      margin: 6px 0;
+      border: 1px solid #ddd;
+      transition: all 0.3s;
+      font-size: 14px;
+    }
+
+    .file-link:hover {
+      background-color: #e0e0e0;
+      transform: translateY(-2px);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .points-container {
+      display: flex;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .points {
+      font-size: 1.8em;
+      font-weight: bold;
+      color: var(--primary);
+      background: #f0f7fa;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 2px solid #d6eaf8;
+      display: inline-block;
+    }
+
+    .points-breakdown {
+      margin-left: 15px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 99;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content {
+      background-color: #fff;
+      margin: 10% auto;
+      padding: 30px;
+      width: 90%;
+      max-width: 550px;
+      border-radius: 10px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+
+    .close {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 28px;
+      color: #888;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .close:hover {
+      color: #000;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      resize: vertical;
+      font-size: 15px;
+      font-family: inherit;
+      margin-top: 10px;
+    }
+
+    .comment-display {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f9f9f9;
+      border-left: 4px solid var(--secondary);
+      border-radius: 5px;
+      color: #333;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .flash-messages {
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 25px;
+      font-weight: bold;
+    }
+
+    .flash-success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .flash-error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .kra-status {
+      display: inline-block;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .status-pending {
+      background-color: #ffeaa7;
+      color: #6b5900;
+    }
+
+    .status-approved {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .status-rejected {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    .status-changes {
+      background-color: #e2e3e5;
+      color: #383d41;
+    }
+
+    .rating-section {
+      background-color: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border: 1px solid #ddd;
+    }
+
+    .rating-section label {
+      font-weight: bold;
+      color: var(--primary);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .rating-section input {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+      width: 100px;
+    }
+
+    .btn-journal {
+      background-color: var(--secondary);
+      color: #fff;
+      font-size: 14px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-journal:hover {
+      background-color: #2980b9;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .required-note {
+      color: #e74c3c;
+      font-size: 14px;
+      margin-top: 5px;
+      font-weight: bold;
+    }
+
+    .comment-required {
+      border: 2px solid #e74c3c !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="back-btn-container">
+      {% if activity %}
+      <a href="{{ url_for('view_employee', email=activity[1]) }}" class="btn">← Back to Employee</a>
+      {% endif %}
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash-messages flash-{{ category }}">
+      {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% if employee and activity %}
+    <div class="kra-header">
+      <h1>{{ activity[10] }}</h1>
+      <span class="kra-badge">KRA Activity</span>
+    </div>
+
+    <div class="kra-grid">
+      <div class="detail-section">
+        <strong>Category</strong>
+        <p>{{ activity[5] }}</p>
+      </div>
+
+      <div class="detail-section">
+        <strong>Department</strong>
+        <p>{{ activity[2] }}</p>
+      </div>
+
+      <div class="detail-section">
+        <strong>Submitted By</strong>
+        <p>{{ employee[7] }}</p>
+      </div>
+
+      <div class="detail-section">
+        <strong>Activity Date</strong>
+        <p>{{ activity[9] }}</p>
+      </div>
+
+      <div class="detail-section">
+        <strong>Submitted Date</strong>
+        <p>{{ activity[17] if activity[17] else 'Not specified' }}</p>
+      </div>
+
+      <div class="detail-section">
+        <strong>Current Stage</strong>
+        <p>
+          <span class="kra-status 
+            {% if activity[12] == 'Pending' %}status-pending
+            {% elif activity[12] == 'Approved' %}status-approved
+            {% elif activity[12] == 'Rejected' %}status-rejected
+            {% elif activity[12] == 'Request Changes' %}status-changes
+            {% endif %}">
+            {{ activity[12] }}
+          </span>
+        </p>
+      </div>
+
+      {% if activity[16] %}
+      <div class="detail-section">
+        <strong>Author Position</strong>
+        <p>{{ activity[16] if activity[16] else 'Not specified' }}</p>
+      </div>
+      {% endif %}
+
+      {% if activity[23] %}
+      <div class="detail-section">
+        <strong>Goal</strong>
+        <p>{{ activity[23] if activity[23] else 'Not specified' }}</p>
+      </div>
+      {% endif %}
+
+      {% if activity[24] %}
+      <div class="detail-section">
+        <strong>Paper name</strong>
+        <p>{{ activity[24] if activity[24] else 'Not specified' }}</p>
+      </div>
+      {% endif %}
+
+      {% if activity[18] %}
+      <div class="detail-section">
+        <strong>Journal ID</strong>
+        <p>{{ activity[18] if activity[18] else 'Not specified' }}</p>
+        <input type="text" id="journal-id" value="{{ activity[18] }}" readonly hidden>
+        <input type="text" id="paper-name" value="{{ activity[24] if activity[24] else '' }}" readonly hidden>
+        <button class="btn-journal" onclick="verifyJournalAndPaper()">Verify Journal & Paper</button>
+      </div>
+      <div id="verification-result"></div>
+      {% endif %}
+
+
+      {% if activity[19] %}
+      <div class="detail-section author_name">
+        <strong>Author Names</strong>
+        <p>{{ activity[19] if activity[19] else 'Not specified' }}</p>
+      </div>
+      {% endif %}
+
+      <div class="detail-section title">
+        <strong>Title</strong>
+        <p>{{ activity[10] }}</p>
+      </div>
+      <div class="detail-section description">
+        <strong>Description</strong>
+        <p>{{ activity[11] }}</p>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <strong>Files</strong>
+      {% if file_paths %}
+      <ul class="file-list">
+        {% for filepath in file_paths %}
+        <li>
+          <a href="{{ url_for('uploaded_file', filename=filepath) }}" class="file-link" target="_blank">
+            <i class="fa fa-file"></i> {{ os.path.basename(filepath) }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>No files uploaded.</p>
+      {% endif %}
+    </div>
+
+    {% if activity[20] %}
+    <div class="detail-section">
+      <strong>Project Person Count</strong>
+      <p>{{ activity[20] if activity[20] else 'Not specified' }}</p>
+    </div>
+    {% endif %}
+
+    {% if activity[21] %}
+    <div class="detail-section">
+      <strong>Actual Points</strong>
+      <p>{{ activity[21] if activity[21] else 'Not specified' }}</p>
+    </div>
+    {% endif %}
+
+    <div class="detail-section">
+      <strong>KRA Points</strong>
+      <div class="points-container">
+        <div class="points">
+          <span id="pointsDisplay">{{ activity[15] }}</span>
+          <input type="number" id="pointsInput" value="{{ activity[15] }}" min="0" step="0.1"
+            style="display: none; width: 80px; margin-left: 10px;">
+          <button type="button" id="editPointsBtn" class="btn" style="margin-left: 0px;">Edit Points</button>
+        </div>
+        <div class="points-breakdown">
+          {{ activity[5] if activity[5] else '' }}
+          {% if activity[6] %} - {{ activity[6] }} {% endif %}
+          {% if activity[7] %} - {{ activity[7] }} {% endif %}
+          {% if activity[8] %} - {{ activity[8] }} {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if activity[22] %}
+    <div class="detail-section">
+      <strong>Reason for 0 Points</strong>
+      <p>{{ activity[22] if activity[22] else 'Not specified' }}</p>
+    </div>
+    {% endif %}
+
+    {% if approved and approved|length > 8 and approved[8] %}
+    <div class="detail-section">
+      <strong>Current Feedback Comment (Approved)</strong>
+      <div class="comment-display">
+        <p>{{ approved[8] }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if rejected and rejected|length > 8 and rejected[8] %}
+    <div class="detail-section">
+      <strong>Current Feedback Comment (Rejected)</strong>
+      <div class="comment-display">
+        <p>{{ rejected[8] }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <button id="addCommentBtn" class="btn">Add Feedback Comment</button>
+    <p id="requiredNote" class="required-note" style="display: none;">* Feedback comment is required for submission</p>
+    <div id="commentDisplay" class="comment-display"></div>
+
+    <!-- Modal for Comment -->
+    <div id="commentModal" class="modal">
+      <div class="modal-content">
+        <span class="close" id="closeModal">&times;</span>
+        <h2>KRA Feedback</h2>
+        <textarea id="commentText" rows="4" cols="50" placeholder="Enter your feedback here..."></textarea><br><br>
+        <button id="submitComment" class="btn">Save Feedback</button>
+      </div>
+    </div>
+
+    <div id="ratingSection" class="rating-section" style="display: none;">
+      <label for="ratingInput">Performance Rating (1 to 5):</label>
+      <input type="number" id="ratingInput" name="ratingInput" min="0" max="5" step="0.1" required>
+      <p class="rating-note">Note: Rating will affect final KRA points calculation</p>
+
+      <p id="adjustedPointsDisplay" style="margin-top: 10px; font-weight: bold; color: red; display: none;">
+        Points Changed Based On Rating: <span id="adjustedPointsValue" style="color: rgb(0, 0, 0);">0</span>
+      </p>
+    </div>
+
+    <div class="action-buttons">
+      {% if not buttons_disabled %}
+      <form action="{{ url_for('approve_activity') }}" method="POST" onsubmit="disableButtons(this)">
+        <input type="hidden" name="email" value="{{ employee[1] }}">
+        <input type="hidden" name="schoolname" value="{{ activity[2] }}">
+        <input type="hidden" name="activity_id" value="{{ activity[0] }}">
+        <input type="hidden" name="title" value="{{ activity[10] }}">
+        <input type="hidden" name="Category" value="{{ activity[5] }}">
+        <input type="hidden" name="SubCategory" value="{{ activity[6] }}">
+        <input type="hidden" name="points" class="hiddenPointsInput" value="{{ activity[15] }}">
+        <input type="hidden" name="activity_submit_date" value="{{ activity[17] }}">
+        <input type="hidden" name="report_status" value="Approved">
+        <input type="hidden" name="rating" class="hiddenRatingInput">
+        <textarea name="comments" class="finalComment" style="display:none;"></textarea>
+        <button type="submit" class="btnap">Approve KRA</button>
+      </form>
+
+
+      <form action="{{ url_for('reject_activity') }}" method="POST" onsubmit="disableButtons(this)">
+        <input type="hidden" name="email" value="{{ employee[1] }}">
+        <input type="hidden" name="schoolname" value="{{ activity[2] }}">
+        <input type="hidden" name="activity_id" value="{{ activity[0] }}">
+        <input type="hidden" name="title" value="{{ activity[10] }}">
+        <input type="hidden" name="Category" value="{{ activity[5] }}">
+        <input type="hidden" name="SubCategory" value="{{ activity[6] }}">
+        <input type="hidden" name="points" class="hiddenPointsInput" value="{{ activity[15] }}">
+        <input type="hidden" name="activity_submit_date" value="{{ activity[17] }}">
+        <input type="hidden" name="report_status" value="Rejected">
+        <input type="hidden" name="rating" class="hiddenRatingInput">
+        <textarea name="comments" class="finalComment" style="display:none;"></textarea>
+        <button type="submit" class="btnrej">Reject KRA</button>
+      </form>
+
+      <form action="{{ url_for('request_changes') }}" method="POST" onsubmit="disableButtons(this)">
+        <input type="hidden" name="email" value="{{ employee[1] }}">
+        <input type="hidden" name="schoolname" value="{{ activity[2] }}">
+        <input type="hidden" name="activity_id" value="{{ activity[0] }}">
+        <input type="hidden" name="title" value="{{ activity[10] }}">
+        <input type="hidden" name="Category" value="{{ activity[5] }}">
+        <input type="hidden" name="SubCategory" value="{{ activity[6] }}">
+        <input type="hidden" name="points" class="hiddenPointsInput" value="{{ activity[15] }}">
+        <input type="hidden" name="activity_submit_date" value="{{ activity[17] }}">
+        <input type="hidden" name="report_status" value="Request Changes">
+        <input type="hidden" name="rating" class="hiddenRatingInput">
+        <textarea name="comments" class="finalComment" style="display:none;"></textarea>
+        <!-- <button type="submit" class="btnrc">Request Changes</button> -->
+      </form>
+
+      {% else %}
+      {% if approved and approved[7] == 'Approved' %}
+      <form action="{{ url_for('move_to_rejected') }}" method="POST" style="display:inline;">
+        <input type="hidden" name="email" value="{{ employee[1] }}">
+        <input type="hidden" name="schoolname" value="{{ activity[2] }}">
+        <input type="hidden" name="activity_id" value="{{ activity[0] }}">
+        <input type="hidden" name="title" value="{{ activity[10] }}">
+        <input type="hidden" name="Category" value="{{ activity[5] }}">
+        <input type="hidden" name="SubCategory" value="{{ activity[6] }}">
+        <input type="hidden" name="points" class="hiddenPointsInput" value="{{ activity[15] }}">
+        <input type="hidden" name="activity_submit_date" value="{{ activity[17] }}">
+        <input type="hidden" name="report_status" value="Rejected">
+        <input type="hidden" name="rating" class="hiddenRatingInput">
+        <textarea name="comments" class="finalComment" style="display:none;"></textarea>
+        <button type="submit" class="btnrej">Reject</button>
+      </form>
+      {% endif %}
+
+      <!-- Rejected Activities List -->
+      {% if rejected and rejected[7] == 'Rejected' %}
+      <form action="{{ url_for('move_to_approved') }}" method="POST" style="display:inline;">
+        <input type="hidden" name="email" value="{{ employee[1] }}">
+        <input type="hidden" name="schoolname" value="{{ activity[2] }}">
+        <input type="hidden" name="activity_id" value="{{ activity[0] }}">
+        <input type="hidden" name="title" value="{{ activity[10] }}">
+        <input type="hidden" name="Category" value="{{ activity[5] }}">
+        <input type="hidden" name="SubCategory" value="{{ activity[6] }}">
+        <input type="hidden" name="points" class="hiddenPointsInput" value="{{ activity[15] }}">
+        <input type="hidden" name="activity_submit_date" value="{{ activity[17] }}">
+        <input type="hidden" name="report_status" value="Approved">
+        <input type="hidden" name="rating" class="hiddenRatingInput">
+        <textarea name="comments" class="finalComment" style="display:none;"></textarea>
+        <button type="submit" class="btnap">Approve</button>
+      </form>
+      {% endif %}
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="detail-section">
+      <p>KRA Activity or employee information not found.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    // Get modal element
+    var modal = document.getElementById("commentModal");
+    var btn = document.getElementById("addCommentBtn");
+    var span = document.getElementById("closeModal");
+    var submitBtn = document.getElementById("submitComment");
+    var commentDisplay = document.getElementById("commentDisplay");
+
+    var rating = document.getElementById("ratingInput").value;
+    var hiddenRatings = document.querySelectorAll('.hiddenRatingInput');
+    hiddenRatings.forEach(function (input) {
+      input.value = rating;
+    });
+    // When the user clicks the button, open the modal 
+    btn.onclick = function () {
+      modal.style.display = "block";
+    }
+
+    // When the user clicks on <span> (x), close the modal
+    span.onclick = function () {
+      modal.style.display = "none";
+    }
+
+    // When the user clicks the Done button, display the comment
+    submitBtn.onclick = function () {
+      var comment = document.getElementById("commentText").value;
+      if (comment) {
+        commentDisplay.innerHTML = "<p>" + comment + "</p>";
+
+        // Update all comment fields in the forms using class selector
+        var commentFields = document.querySelectorAll('.finalComment');
+        commentFields.forEach(function (field) {
+          field.value = comment;
+        });
+
+        document.getElementById("commentText").value = ""; // Clear the textarea
+      } else {
+        alert("Please enter a comment before saving.");
+        return;
+      }
+
+      modal.style.display = "none"; // Close the modal
+    }
+
+    // Close the modal if the user clicks anywhere outside of it
+    window.onclick = function (event) {
+      if (event.target == modal) {
+        modal.style.display = "none";
+      }
+    }
+
+    function clearComment() {
+      const commentDisplay = document.getElementById("commentDisplay");
+      const commentFields = document.querySelectorAll('.finalComment');
+
+      commentDisplay.innerHTML = "";
+      commentFields.forEach(function (field) {
+        field.value = "";
+      });
+
+      // Show required note when comment is cleared
+      updateRequiredNoteVisibility();
+    }
+
+    function updateRequiredNoteVisibility() {
+      const commentDisplay = document.getElementById("commentDisplay");
+      const requiredNote = document.getElementById("requiredNote");
+      const comment = commentDisplay ? commentDisplay.textContent.trim() : "";
+
+      if (comment) {
+        requiredNote.style.display = "none";
+      } else {
+        requiredNote.style.display = "block";
+      }
+    }
+
+    // Show required note initially if no comment exists
+    document.addEventListener("DOMContentLoaded", function () {
+      updateRequiredNoteVisibility();
+    });
+
+    function validateCommentBeforeSubmit(event, actionType) {
+      const commentDisplay = document.getElementById("commentDisplay");
+      const comment = commentDisplay ? commentDisplay.textContent.trim() : "";
+
+      // Get the form that triggered the event
+      const form = event.target;
+
+      // Check if this is a move operation (move_to_rejected or move_to_approved)
+      const isApprovedToRejected = form.action.includes('move_to_rejected');
+      const isRejectedToApproved = form.action.includes('move_to_approved');
+
+      if (isApprovedToRejected || isRejectedToApproved) {
+        // For move operations, check if there are existing comments in the database
+        const hasExistingApprovedComment = `{{ approved[8] if approved and approved|length > 8 and approved[8] else '' }}`.trim();
+        const hasExistingRejectedComment = `{{ rejected[8] if rejected and rejected|length > 8 and rejected[8] else '' }}`.trim();
+
+        // If there are existing comments from previous actions, use them
+        if (hasExistingApprovedComment || hasExistingRejectedComment) {
+          const existingComment = hasExistingApprovedComment || hasExistingRejectedComment;
+
+          // If user hasn't added a new comment, use the existing one
+          if (!comment) {
+            const commentFields = document.querySelectorAll('.finalComment');
+            commentFields.forEach(function (field) {
+              field.value = existingComment;
+            });
+
+            // Update the display to show we're using existing comment
+            commentDisplay.innerHTML = `<p> ${existingComment}</p>`;
+          }
+
+          return true; // Allow submission
+        }
+
+        // If no existing comments and no new comment, require one
+        if (!comment) {
+          event.preventDefault();
+          resetButtons(form);
+          alert(`Please add a feedback comment before ${actionType} this KRA activity.`);
+
+          // Open the comment modal
+          const modal = document.getElementById("commentModal");
+          modal.style.display = "block";
+          document.getElementById("commentText").focus();
+          return false;
+        }
+      } else {
+        // For regular operations (approve, reject, request changes), always require comment
+        if (!comment) {
+          event.preventDefault();
+          resetButtons(form);
+          alert(`Please add a feedback comment before ${actionType} this KRA activity.`);
+
+          // Open the comment modal
+          const modal = document.getElementById("commentModal");
+          modal.style.display = "block";
+          document.getElementById("commentText").focus();
+          return false;
+        }
+      }
+
+      return true;
+    }
+  </script>
+  <script>
+    const activityCategory = `{{ activity[5] }}`.trim();
+    const activitySubType = `{{ activity[6] }}`.trim();
+    const activityFeedback = `{{ activity[7] }}`.trim();
+    const originalPoints = parseFloat(`{{ activity[15] }}`);
+    const currentStage = `{{ activity[12] }}`.trim();
+
+    const ratingSection = document.getElementById("ratingSection");
+    const ratingInput = document.getElementById("ratingInput");
+    const hiddenRatingInputs = document.querySelectorAll('.hiddenRatingInput');
+    const hiddenPointsInputs = document.querySelectorAll('.hiddenPointsInput');
+
+    // Show rating section only for specific activity condition
+    const showRating = (
+      activityCategory === "Teaching" &&
+      activitySubType === "60/75 Hours per subject/lab/studio module" &&
+      (activityFeedback === "Total average feedback of 4.5/5" ||
+        activityFeedback === "60 Hours per subject with total average feedback between 4.0 and 4.5 out of 5") &&
+      currentStage !== "Currently Running"
+    );
+
+    if (showRating) {
+      ratingSection.style.display = "block";
+    } else {
+      ratingSection.style.display = "none";
+    }
+
+    // Function to calculate adjusted points based on rating
+    function calculateAdjustedPoints(rating) {
+      let adjustedPoints = originalPoints;
+
+      if (showRating && rating >= 0 && rating <= 5) {
+        if (activityFeedback === "Total average feedback of 4.5/5" ||
+          activityFeedback === "60 Hours per subject with total average feedback between 4.0 and 4.5 out of 5") {
+          if (rating >= 4.5 && rating <= 5) {
+            adjustedPoints = 400;
+          } else if (rating >= 4 && rating < 4.5) {
+            adjustedPoints = 250;
+          } else if (rating >= 3.5 && rating < 4) {
+            adjustedPoints = 200;
+          } else if (rating >= 3 && rating < 3.5) {
+            adjustedPoints = 150;
+          } else if (rating >= 0 && rating < 3) {
+            adjustedPoints = 0;
+          }
+        }
+      }
+
+      return adjustedPoints;
+    }
+
+
+    // Update hidden fields when rating changes
+    ratingInput.addEventListener("input", function () {
+      const rating = parseFloat(this.value);
+
+      // Update hidden rating inputs
+      hiddenRatingInputs.forEach(function (input) {
+        input.value = rating;
+      });
+
+      // Calculate and update adjusted points
+      const adjustedPoints = calculateAdjustedPoints(rating);
+
+      // Update all hidden points inputs
+      hiddenPointsInputs.forEach(function (input) {
+        input.value = adjustedPoints;
+      });
+
+      // Update the points display on the page
+      const pointsDisplay = document.getElementById("pointsDisplay");
+      if (pointsDisplay) {
+        pointsDisplay.innerText = adjustedPoints;
+      }
+
+      // Update the points input field as well
+      const pointsInput = document.getElementById("pointsInput");
+      if (pointsInput) {
+        pointsInput.value = adjustedPoints;
+      }
+
+      const adjustedPointsDisplay = document.getElementById("adjustedPointsDisplay");
+      const adjustedPointsValue = document.getElementById("adjustedPointsValue");
+
+      if (rating < 0 || rating > 5 || isNaN(rating)) {
+        adjustedPointsDisplay.style.display = "block";
+        adjustedPointsValue.innerText = "Please enter a number between 0 and 5.";
+        adjustedPointsValue.style.color = "red";
+
+        hiddenPointsInputs.forEach(input => input.value = 0);
+        hiddenRatingInputs.forEach(input => input.value = "");
+        return;
+      }
+
+      if (adjustedPointsDisplay && adjustedPointsValue) {
+        adjustedPointsDisplay.style.display = "block";
+        adjustedPointsValue.innerText = adjustedPoints;
+        adjustedPointsValue.style.color = "black";
+      }
+    });
+
+    // Update hidden fields on form submit
+    const forms = document.querySelectorAll("form");
+    forms.forEach(function (form) {
+      form.addEventListener("submit", function (event) {
+        disableButtons(form);
+
+        const reportStatus = form.querySelector('input[name="report_status"]');
+        if (reportStatus) {
+          const action = reportStatus.value;
+          let actionText = "";
+
+          switch (action) {
+            case "Approved":
+              actionText = "approving";
+              break;
+            case "Rejected":
+              actionText = "rejecting";
+              break;
+            case "Request Changes":
+              actionText = "requesting changes for";
+              break;
+          }
+
+          if (actionText && !validateCommentBeforeSubmit(event, actionText)) {
+            return;
+          }
+        }
+
+        const rating = parseFloat(ratingInput.value) || 0;
+
+        // Check if the rating is required and not provided
+        if (form.querySelector('input[name="report_status"]').value === "Approved" &&
+          showRating && (!rating || rating < 0 || rating > 5)) {
+          event.preventDefault();
+          alert("Please provide a valid performance rating (0-5) before approving the KRA activity.");
+          return;
+        }
+
+        // Update hidden rating inputs
+        hiddenRatingInputs.forEach(function (input) {
+          input.value = rating;
+        });
+
+        // Calculate and update final points
+        const adjustedPoints = calculateAdjustedPoints(rating);
+
+        // Update all hidden points inputs with the adjusted points
+        hiddenPointsInputs.forEach(function (input) {
+          input.value = adjustedPoints;
+        });
+
+        // Make sure the comment is saved to all forms
+        const commentDisplay = document.getElementById("commentDisplay");
+        const comment = commentDisplay ? commentDisplay.textContent.trim() : "";
+        const commentFields = document.querySelectorAll('.finalComment');
+        commentFields.forEach(function (field) {
+          field.value = comment;
+        });
+      });
+    });
+  </script>
+  <script>
+    function disableButtons(form) {
+      // Get all buttons in the form
+      const buttons = form.querySelectorAll('button[type="submit"]');
+
+      // Store original button texts before disabling
+      buttons.forEach(button => {
+        if (!button.dataset.originalText) {
+          button.dataset.originalText = button.innerText;
+        }
+        button.disabled = true;
+        button.innerText = "Processing...";
+      });
+    }
+
+    function resetButtons(form) {
+      // Reset buttons to their original state
+      const buttons = form.querySelectorAll('button[type="submit"]');
+      buttons.forEach(button => {
+        button.disabled = false;
+        button.innerText = button.dataset.originalText || button.innerText;
+      });
+    }
+  </script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const editBtn = document.getElementById("editPointsBtn");
+      const pointsInput = document.getElementById("pointsInput");
+      const pointsDisplay = document.getElementById("pointsDisplay");
+      const hiddenPointsInputs = document.querySelectorAll(".hiddenPointsInput");
+
+      if (editBtn && pointsInput && pointsDisplay) {
+        editBtn.addEventListener("click", function () {
+          if (pointsInput.style.display === "none") {
+            // Switch to edit mode
+            pointsInput.style.display = "inline-block";
+            pointsInput.focus();
+            editBtn.innerText = "Save";
+            pointsDisplay.style.display = "none";
+          } else {
+            // Save mode
+            const inputVal = pointsInput.value.trim();
+
+            // Validate integer
+            const newVal = parseInt(inputVal, 10);
+            if (isNaN(newVal) || newVal < 0) {
+              alert("Please enter a valid non-negative integer for points.");
+              return;
+            }
+
+            // Update display
+            pointsDisplay.innerText = newVal;
+            pointsDisplay.style.display = "inline-block";
+            pointsInput.style.display = "none";
+            editBtn.innerText = "Edit Points";
+
+            // Update all hidden inputs
+            hiddenPointsInputs.forEach(function (input) {
+              input.value = newVal;
+            });
+          }
+        });
+      }
+
+      // Ensure form gets the updated value on submit too
+      const forms = document.querySelectorAll("form");
+      forms.forEach(function (form) {
+        form.addEventListener("submit", function () {
+          // If rating section is visible and has a value, use rating-based calculation
+          const ratingInput = document.getElementById("ratingInput");
+          if (ratingInput && ratingInput.style.display !== "none" && ratingInput.value) {
+            const rating = parseFloat(ratingInput.value);
+            const adjustedPoints = calculateAdjustedPoints(rating);
+
+            hiddenPointsInputs.forEach(function (input) {
+              input.value = adjustedPoints;
+            });
+          } else {
+            // Otherwise use manual points input
+            const inputVal = pointsInput?.value?.trim();
+            const finalVal = parseInt(inputVal, 10);
+            if (!isNaN(finalVal)) {
+              hiddenPointsInputs.forEach(function (input) {
+                input.value = finalVal;
+              });
+            }
+          }
+        });
+      });
+    });
+  </script>
+
+  <!-- <script>
+    function verifyJournalID() {
+      const id = document.getElementById('journal-id').value.trim();
+      const resultElement = document.getElementById('verification-result');
+
+      if (!id) {
+        resultElement.innerText = 'Please enter a Journal ID.';
+        return;
+      }
+
+      // Show loading message
+      resultElement.innerText = 'Verifying... Please wait.';
+
+      fetch('/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ journal_id: id }),
+        timeout: 30000 // 30 second timeout
+      })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          console.log('Response:', data);
+
+          if (data.error) {
+            resultElement.innerText = `❌ Error: ${data.error}`;
+          } else if (data.found) {
+            resultElement.innerText = `✅ Verified! Journal ID found in:\n${data.locations.join('\n')}`;
+          } else {
+            resultElement.innerText = '❌ Journal ID not found in Scopus or ABDC.';
+          }
+        })
+        .catch(error => {
+          console.error('Fetch error:', error);
+          resultElement.innerText = `❌ Error: ${error.message}`;
+        });
+    }
+  </script> -->
+
+  <script>
+    function verifyJournalAndPaper() {
+      const journalId = document.getElementById('journal-id').value.trim();
+      const paperName = document.getElementById('paper-name').value.trim();
+      const resultElement = document.getElementById('verification-result');
+
+      if (!journalId) {
+        resultElement.innerHTML = '<p style="color: red;">Please enter a Journal ID.</p>';
+        return;
+      }
+
+      // Show loading message
+      resultElement.innerHTML = '<p style="color: blue;">Verifying... Please wait.</p>';
+
+      const requestData = { journal_id: journalId };
+      if (paperName) {
+        requestData.paper_name = paperName;
+      }
+
+      fetch('/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(requestData),
+        timeout: 30000 // 30 second timeout
+      })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          console.log('Response:', data);
+
+          if (data.error) {
+            resultElement.innerHTML = `<p style="color: red;">❌ Error: ${data.error}</p>`;
+          } else {
+            let resultHtml = '<div style="border: 1px solid #ddd; padding: 15px; border-radius: 5px; margin-top: 10px;">';
+
+            // Check if both paper name and journal ID were searched
+            if (data.paper_name_searched) {
+              if (data.both_match_same_entry) {
+                // Perfect match - both ID and name found in same journal entry
+                resultHtml += '<p style="color: green; font-weight: bold;">✅ PERFECT MATCH: Journal ID and Paper Name belong to the same journal!</p>';
+                resultHtml += `<p style="color: green;">Found matching entries in:<br>${data.matching_entries.join('<br>')}</p>`;
+              } else {
+                // Check individual results
+                resultHtml += '<p style="color: orange; font-weight: bold;">⚠️ MISMATCH: Journal ID and Paper Name do not belong to the same journal entry</p>';
+
+                if (data.journal_found) {
+                  resultHtml += `<p style="color: blue;">📋 Journal ID found separately in:<br>${data.journal_locations.join('<br>')}</p>`;
+                } else {
+                  resultHtml += '<p style="color: red;">❌ Journal ID not found in database</p>';
+                }
+
+                if (data.paper_found) {
+                  resultHtml += `<p style="color: blue;">📄 Paper Name found separately in:<br>${data.paper_locations.join('<br>')}</p>`;
+                } else {
+                  resultHtml += '<p style="color: red;">❌ Paper Name not found in database</p>';
+                }
+
+                resultHtml += '<p style="color: red; font-weight: bold;">⚠️ This suggests the Journal ID and Paper Name may not be correctly matched.</p>';
+              }
+            } else {
+              // Only journal ID verification
+              if (data.journal_found) {
+                resultHtml += `<p style="color: green;">✅ Journal ID Verified! Found in:<br>${data.journal_locations.join('<br>')}</p>`;
+              } else {
+                resultHtml += '<p style="color: red;">❌ Journal ID not found in Scopus or ABDC.</p>';
+              }
+            }
+
+            resultHtml += '</div>';
+            resultElement.innerHTML = resultHtml;
+          }
+        })
+        .catch(error => {
+          console.error('Fetch error:', error);
+          resultElement.innerHTML = `<p style="color: red;">❌ Error: ${error.message}</p>`;
+        });
+    }
+  </script>
+
+</body>
+
+</html>
